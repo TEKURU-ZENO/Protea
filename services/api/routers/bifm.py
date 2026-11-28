@@ -120,6 +120,14 @@ def run_benchmarks():
         raise HTTPException(status_code=503, detail=str(e))
 
 
+@router.get("/baselines", summary="Retrieve empirical benchmark comparison against non-GNN baselines")
+def get_baselines():
+    try:
+        return service.get_baseline_comparison()
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+
+
 @router.get("/models", summary="List BIFM foundation models and release status")
 def list_models():
     card = service.get_model_card()

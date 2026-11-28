@@ -103,6 +103,10 @@ class BIFMService:
         """Alias for evaluate_benchmarks."""
         return self.evaluate_benchmarks()
 
+    def get_baseline_comparison(self) -> Dict[str, Any]:
+        """Returns empirical comparison against non-GNN baselines (Logistic ESM-2, MLP, Common Neighbors)."""
+        return self.model.get_baseline_comparison()
+
     def get_model_card(self) -> Dict[str, Any]:
         """Returns verified foundation model transparency card."""
         card = self.model.get_model_card()

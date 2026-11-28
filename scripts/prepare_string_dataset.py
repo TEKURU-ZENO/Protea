@@ -1,118 +1,205 @@
 # scripts/prepare_string_dataset.py
+"""
+STRING v12 Realistic Subgraph Preparation & ESM-2 Feature Extraction
+Extracts a 2,000-protein human interactome subgraph from official STRING v12 physical links
+and computes 640-dimensional ESM-2 (150M) protein sequence embeddings.
+"""
 import os
 import sys
 sys.path.insert(0, os.path.abspath("."))
-
+import gzip
 import json
 import time
-import urllib.request
+from collections import Counter
 import torch
-from ai.protein_foundation.registry import registry
+from ai.protein_foundation.model_manager import model_manager
 
-def get_unique_proteins():
-    with open("data/string/string_human_ppi_raw.json", "r", encoding="utf-8") as f:
-        edges = json.load(f)
-    proteins = sorted(list(set([e["preferredName_A"] for e in edges] + [e["preferredName_B"] for e in edges])))
-    return proteins, edges
+def load_info_and_sequences():
+    print("Loading STRING v12 protein metadata and sequences...")
+    ensp_to_name = {}
+    name_to_ensp = {}
+    with gzip.open("data/string/raw/9606.protein.info.v12.0.txt.gz", "rt", encoding="utf-8") as f:
+        _ = f.readline()
+        for line in f:
+            parts = line.strip().split("\t")
+            if len(parts) >= 2:
+                ensp = parts[0]
+                name = parts[1]
+                ensp_to_name[ensp] = name
+                if name not in name_to_ensp:
+                    name_to_ensp[name] = ensp
 
-def fetch_sequences(proteins):
-    seq_file = "data/string/protein_sequences.json"
-    if os.path.exists(seq_file):
-        with open(seq_file, "r", encoding="utf-8") as f:
-            sequences = json.load(f)
-    else:
-        sequences = {}
+    sequences_by_ensp = {}
+    with gzip.open("data/string/raw/9606.protein.sequences.v12.0.fa.gz", "rt", encoding="utf-8") as f:
+        curr_id = None
+        chunks = []
+        for line in f:
+            line = line.strip()
+            if line.startswith(">"):
+                if curr_id and chunks:
+                    sequences_by_ensp[curr_id] = "".join(chunks)
+                curr_id = line[1:].split()[0]
+                chunks = []
+            else:
+                chunks.append(line)
+        if curr_id and chunks:
+            sequences_by_ensp[curr_id] = "".join(chunks)
 
-    missing = [p for p in proteins if p not in sequences]
-    print(f"Total proteins: {len(proteins)}, cached: {len(sequences)}, missing to fetch: {len(missing)}")
+    print(f"Loaded {len(ensp_to_name)} protein mappings and {len(sequences_by_ensp)} sequences.")
+    return ensp_to_name, name_to_ensp, sequences_by_ensp
 
-    for i, g in enumerate(missing):
-        url = f"https://rest.uniprot.org/uniprotkb/search?query=gene_exact:{g}+AND+organism_id:9606+AND+reviewed:true&format=json&size=1"
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Protea/1.0"})
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                res = json.loads(resp.read().decode())
-                if res.get("results"):
-                    entry = res["results"][0]
-                    sequences[g] = {
-                        "uniprot_id": entry["primaryAccession"],
-                        "sequence": entry["sequence"]["value"]
-                    }
-                    print(f"[{i+1}/{len(missing)}] {g} -> {entry['primaryAccession']} (len {len(entry['sequence']['value'])})")
-                else:
-                    # Fallback query without gene_exact
-                    fallback_url = f"https://rest.uniprot.org/uniprotkb/search?query={g}+AND+organism_id:9606+AND+reviewed:true&format=json&size=1"
-                    req2 = urllib.request.Request(fallback_url, headers={"User-Agent": "Protea/1.0"})
-                    with urllib.request.urlopen(req2, timeout=10) as resp2:
-                        res2 = json.loads(resp2.read().decode())
-                        if res2.get("results"):
-                            entry = res2["results"][0]
-                            sequences[g] = {
-                                "uniprot_id": entry["primaryAccession"],
-                                "sequence": entry["sequence"]["value"]
-                            }
-                            print(f"[{i+1}/{len(missing)}] {g} (fuzzy) -> {entry['primaryAccession']} (len {len(entry['sequence']['value'])})")
-        except Exception as e:
-            print(f"Error fetching {g}: {e}")
-        time.sleep(0.05)
+def select_subgraph(target_nodes=2000, min_score=700):
+    ensp_to_name, name_to_ensp, sequences_by_ensp = load_info_and_sequences()
 
-    with open(seq_file, "w", encoding="utf-8") as f:
-        json.dump(sequences, f, indent=2)
-    return sequences
+    # Load 110 core seed proteins from previous dataset to maintain backwards compatibility
+    seed_proteins = set()
+    raw_old = "data/string/string_human_ppi_raw.json"
+    if os.path.exists(raw_old):
+        with open(raw_old, "r", encoding="utf-8") as f:
+            old_edges = json.load(f)
+            for e in old_edges:
+                seed_proteins.add(e["preferredName_A"])
+                seed_proteins.add(e["preferredName_B"])
+    print(f"Core seed proteins: {len(seed_proteins)}")
 
-def generate_embeddings(proteins, sequences):
+    # Parse high-confidence physical interactions
+    print(f"Reading physical links (min score {min_score})...")
+    edges_raw = []
+    degrees = Counter()
+    with gzip.open("data/string/raw/9606.protein.physical.links.v12.0.txt.gz", "rt", encoding="utf-8") as f:
+        _ = f.readline()
+        for line in f:
+            p1, p2, score = line.strip().split()
+            score = int(score)
+            if score >= min_score and p1 < p2:
+                name1 = ensp_to_name.get(p1)
+                name2 = ensp_to_name.get(p2)
+                # Ensure both proteins have valid sequences
+                if name1 and name2 and p1 in sequences_by_ensp and p2 in sequences_by_ensp:
+                    degrees[name1] += 1
+                    degrees[name2] += 1
+                    edges_raw.append((name1, name2, score))
+
+    print(f"Total candidate high-confidence physical edges: {len(edges_raw)}")
+
+    # Select top target_nodes proteins (seeds prioritized)
+    selected_proteins = set(seed_proteins)
+    ranked = [p for p, _ in degrees.most_common() if p not in selected_proteins]
+    for p in ranked:
+        if len(selected_proteins) >= target_nodes:
+            break
+        selected_proteins.add(p)
+
+    selected_list = sorted(list(selected_proteins))
+    selected_set = set(selected_list)
+    print(f"Selected {len(selected_list)} proteins for realistic STRING subgraph.")
+
+    # Induce subgraph edges
+    subgraph_edges = []
+    for u, v, s in edges_raw:
+        if u in selected_set and v in selected_set:
+            subgraph_edges.append((u, v, s))
+
+    print(f"Induced subgraph has {len(subgraph_edges)} unique physical edges (avg degree: {2 * len(subgraph_edges) / len(selected_list):.1f}).")
+
+    # Map sequences
+    protein_sequences = {}
+    for p in selected_list:
+        ensp = name_to_ensp.get(p)
+        seq = sequences_by_ensp.get(ensp, "")
+        protein_sequences[p] = {
+            "ensp": ensp,
+            "sequence": seq
+        }
+
+    return selected_list, subgraph_edges, protein_sequences
+
+def compute_esm2_embeddings(proteins, protein_sequences, batch_size=16):
     emb_file = "data/string/esm2_embeddings.pt"
+    existing_embs = {}
     if os.path.exists(emb_file):
-        print("Loading cached ESM-2 embeddings from", emb_file)
-        return torch.load(emb_file)
+        existing_embs = torch.load(emb_file, map_location="cpu")
+        print(f"Loaded {len(existing_embs)} existing ESM-2 embeddings from {emb_file}.")
 
-    print("Initializing ESM-2 model from registry...")
-    esm = registry.get("esm2")
-    
-    emb_dict = {}
-    for i, p in enumerate(proteins):
-        if p in sequences:
-            seq = sequences[p]["sequence"]
-            seq_trunc = seq[:1022]
-            res = esm.embed(seq_trunc)
-            emb_dict[p] = torch.tensor(res["pooled"], dtype=torch.float)
-            print(f"Embedded {i+1}/{len(proteins)}: {p} (dim {len(res['pooled'])})")
-        else:
-            emb_dict[p] = torch.zeros(640, dtype=torch.float)
+    missing = [p for p in proteins if p not in existing_embs]
+    print(f"Missing embeddings to compute: {len(missing)} (already cached: {len(proteins) - len(missing)})")
 
-    torch.save(emb_dict, emb_file)
-    print("Saved ESM-2 embeddings to", emb_file)
-    return emb_dict
+    if missing:
+        print("Initializing ESM-2 model (facebook/esm2_t30_150M_UR50D) on GPU/Device...")
+        model, tokenizer = model_manager.get_model_and_tokenizer("esm2")
+        device = model_manager.device
+        model.eval()
+
+        t0 = time.time()
+        for idx in range(0, len(missing), batch_size):
+            batch_proteins = missing[idx:idx + batch_size]
+            batch_seqs = [protein_sequences[p]["sequence"][:1022] for p in batch_proteins]
+            
+            inputs = tokenizer(batch_seqs, return_tensors="pt", padding=True, truncation=True, max_length=1024)
+            inputs = {k: v.to(device) for k, v in inputs.items()}
+            
+            with torch.no_grad():
+                outputs = model(**inputs)
+                # Mean pool representations over token dimension, masking out padding tokens
+                attention_mask = inputs["attention_mask"].unsqueeze(-1) # [B, L, 1]
+                hidden = outputs.last_hidden_state # [B, L, D]
+                # Zero out padding tokens
+                masked_hidden = hidden * attention_mask
+                sum_hidden = masked_hidden.sum(dim=1) # [B, D]
+                counts = attention_mask.sum(dim=1).clamp(min=1) # [B, 1]
+                pooled = sum_hidden / counts # [B, D]
+                pooled_cpu = pooled.cpu()
+
+            for i, p in enumerate(batch_proteins):
+                existing_embs[p] = pooled_cpu[i].to(torch.float32)
+
+            if (idx // batch_size) % 10 == 0 or idx + batch_size >= len(missing):
+                elapsed = time.time() - t0
+                pct = min(100.0, 100.0 * (idx + len(batch_proteins)) / len(missing))
+                print(f"  [{idx + len(batch_proteins)}/{len(missing)}] {pct:.1f}% done in {elapsed:.1f}s")
+
+        print("Saving complete ESM-2 embeddings cache...")
+        torch.save(existing_embs, emb_file)
+        print(f"Saved {len(existing_embs)} embeddings to {emb_file}.")
+
+    return existing_embs
 
 def main():
     os.makedirs("data/string", exist_ok=True)
-    proteins, raw_edges = get_unique_proteins()
-    sequences = fetch_sequences(proteins)
-    embeddings = generate_embeddings(proteins, sequences)
+    proteins, edges, sequences = select_subgraph(target_nodes=2000, min_score=700)
 
-    # Build node mapping
+    # Save sequence metadata
+    with open("data/string/protein_sequences.json", "w", encoding="utf-8") as f:
+        json.dump(sequences, f, indent=2)
+
+    # Compute genuine ESM-2 embeddings
+    embeddings = compute_esm2_embeddings(proteins, sequences, batch_size=16)
+
+    # Build node indexing
     node_to_idx = {p: i for i, p in enumerate(proteins)}
     idx_to_node = {i: p for i, p in enumerate(proteins)}
-    
-    # Feature matrix X
+
+    # Construct feature matrix X [2000, 640]
     feat_dim = len(next(iter(embeddings.values())))
-    X = torch.zeros((len(proteins), feat_dim), dtype=torch.float)
+    X = torch.zeros((len(proteins), feat_dim), dtype=torch.float32)
     for p, idx in node_to_idx.items():
-        if p in embeddings:
-            X[idx] = embeddings[p]
+        X[idx] = embeddings[p]
 
-    # Deduplicated undirected positive edges
-    edge_pairs = set()
-    for e in raw_edges:
-        u = e["preferredName_A"]
-        v = e["preferredName_B"]
-        if u != v and u in node_to_idx and v in node_to_idx:
-            i, j = node_to_idx[u], node_to_idx[v]
-            edge_pairs.add((min(i, j), max(i, j)))
+    # Map edges to indices
+    pos_edges = []
+    edge_scores = {}
+    for u, v, s in edges:
+        i, j = node_to_idx[u], node_to_idx[v]
+        pair = (min(i, j), max(i, j))
+        pos_edges.append(pair)
+        edge_scores[pair] = s
 
-    pos_edges = sorted(list(edge_pairs))
-    print(f"Total nodes: {len(proteins)}, Feature shape: {X.shape}")
-    print(f"Total unique positive edges: {len(pos_edges)}")
+    pos_edges = sorted(list(set(pos_edges)))
+    print("\n--- Realistic STRING Subgraph Summary ---")
+    print(f"  Nodes: {len(proteins)}")
+    print(f"  Feature Matrix (ESM-2 150M) Shape: {X.shape}")
+    print(f"  Unique High-Confidence Physical Edges: {len(pos_edges)}")
+    print(f"  Mean Degree: {2.0 * len(pos_edges) / len(proteins):.2f}")
 
     processed_data = {
         "x": X,
@@ -120,10 +207,11 @@ def main():
         "proteins": proteins,
         "node_to_idx": node_to_idx,
         "idx_to_node": idx_to_node,
+        "edge_scores": edge_scores,
         "sequences": sequences
     }
     torch.save(processed_data, "data/string/processed_string_graph.pt")
-    print("Saved processed graph data to data/string/processed_string_graph.pt")
+    print("Successfully saved scaled graph to data/string/processed_string_graph.pt!")
 
 if __name__ == "__main__":
     main()

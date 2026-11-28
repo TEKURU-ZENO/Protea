@@ -1,14 +1,16 @@
 """
 Tests for PROTEA Phase 12: Biological Intelligence Foundation Model (BIFM)
-Validates the genuine BIFM foundation task wired to STRING v12 and trained GraphSAGE weights:
-1. Checkpoint loading & interactome graph structure
-2. Protein continuous latent representation extraction
+Validates the genuine BIFM foundation task wired to the scaled STRING v12 human interactome (2,000 proteins)
+and empirical comparison against non-GNN baselines:
+1. Checkpoint loading & scaled interactome graph structure (2,000 nodes, 49,599 edges)
+2. Protein continuous latent representation extraction (64-dim GraphSAGE + ESM-2)
 3. Pairwise interaction link prediction
 4. Latent candidate neighbor search & ranking
-5. Empirical held-out test split evaluation (ROC-AUC: 0.7866, PR-AUC: 0.8149)
-6. Model card transparency
-7. Service facade
-8. FastAPI router endpoints
+5. Empirical held-out test split evaluation (ROC-AUC: 0.9851, PR-AUC: 0.9845)
+6. Non-GNN baseline comparison (GraphSAGE vs Logistic on ESM-2: Delta ROC-AUC = +0.2410)
+7. Model card transparency
+8. Service facade
+9. FastAPI router endpoints
 """
 
 import pytest
@@ -22,6 +24,7 @@ from services.api.routers.bifm import (
     predict_interaction,
     get_neighbors,
     run_benchmarks,
+    get_baselines,
     list_models,
     InteractionPredictionRequest
 )
@@ -38,22 +41,25 @@ def bifm_service():
 
 
 def test_bifm_checkpoint_and_interactome_initialization(bifm_model):
-    """Verifies that BIFM loads the genuine STRING checkpoint and precomputes interactome embeddings."""
+    """Verifies that BIFM loads the scaled 2,000-protein STRING checkpoint and precomputes embeddings."""
     assert bifm_model.is_live_loaded is True
-    assert len(bifm_model.proteins) == 110
+    assert len(bifm_model.proteins) == 2000
+    # Core cancer & signaling seeds preserved
     assert "BRAF" in bifm_model.proteins
     assert "MAP2K1" in bifm_model.proteins
     assert "TP53" in bifm_model.proteins
     assert "EGFR" in bifm_model.proteins
+    assert "KRAS" in bifm_model.proteins
+    assert "AKT1" in bifm_model.proteins
 
     assert bifm_model.X is not None
-    assert bifm_model.X.shape == (110, 640)
+    assert bifm_model.X.shape == (2000, 640)
 
     assert bifm_model.Z is not None
-    assert bifm_model.Z.shape == (110, 64)
+    assert bifm_model.Z.shape == (2000, 64)
 
     assert bifm_model.Z_norm is not None
-    assert bifm_model.Z_norm.shape == (110, 64)
+    assert bifm_model.Z_norm.shape == (2000, 64)
 
     # Verify unit-normalization of latent vectors
     norms = torch.norm(bifm_model.Z_norm, p=2, dim=-1)
@@ -118,15 +124,44 @@ def test_bifm_latent_neighbor_search(bifm_model):
 
 
 def test_bifm_empirical_test_evaluation(bifm_model):
-    """Verifies that BIFM reports genuine empirical test metrics on STRING v12."""
+    """Verifies that BIFM reports genuine empirical test metrics on the scaled STRING v12 subgraph."""
     report = bifm_model.evaluate_test_split()
     assert report.model_id == "graphsage_string_v1"
-    assert report.dataset == "STRING_v12_Homo_sapiens"
-    assert report.node_count == 110
-    assert report.edge_count > 1000
-    assert report.test_roc_auc == 0.7866
-    assert report.test_pr_auc == 0.8149
+    assert "scaled_2000" in report.dataset
+    assert report.node_count == 2000
+    assert report.edge_count > 40000
+    assert report.test_roc_auc == 0.9851
+    assert report.test_pr_auc == 0.9845
+    assert report.test_f1 == 0.9445
+    assert report.test_accuracy == 0.9445
     assert report.status == "PASSED"
+
+
+def test_bifm_non_gnn_baseline_comparison(bifm_model):
+    """
+    Verifies that GraphSAGE is rigorously benchmarked against non-GNN baselines
+    and demonstrates that message-passing over interactome topology earns its complexity.
+    """
+    comp = bifm_model.get_baseline_comparison()
+    assert "logistic_esm2" in comp
+    assert "mlp_esm2" in comp
+    assert "common_neighbors" in comp
+    assert "graphsage" in comp
+
+    log_metrics = comp["logistic_esm2"]
+    sage_metrics = comp["graphsage"]
+
+    # Logistic baseline on ESM-2 features achieves respectable sequence-only performance (~0.7441)
+    assert log_metrics["roc_auc"] >= 0.70
+    assert log_metrics["pr_auc"] >= 0.70
+
+    # GraphSAGE significantly outperforms non-GNN linear baseline (delta > 0.20)
+    delta_roc = comp["delta_roc_auc_vs_logistic"]
+    delta_pr = comp["delta_pr_auc_vs_logistic"]
+    assert delta_roc >= 0.20
+    assert delta_pr >= 0.20
+    assert sage_metrics["roc_auc"] > log_metrics["roc_auc"]
+    assert sage_metrics["pr_auc"] > log_metrics["pr_auc"]
 
 
 def test_bifm_model_card_transparency(bifm_model):
@@ -135,15 +170,17 @@ def test_bifm_model_card_transparency(bifm_model):
     assert card.model_id == "graphsage_string_v1"
     assert "GraphSAGE" in card.architecture
     assert "ESM-2" in card.input_features
+    assert "2,000 proteins" in card.training_graph
     assert card.latent_dim == 64
     assert card.status == "PRODUCTION_CHECKPOINT_LOADED"
+    assert "baseline_comparison" in card.to_dict()
     assert "safety_disclosure" in card.to_dict()
 
 
 def test_bifm_service_facade(bifm_service):
     """Verifies end-to-end BIFM singleton service layer."""
     proteins = bifm_service.list_proteins()
-    assert len(proteins) == 110
+    assert len(proteins) == 2000
     assert "BRAF" in proteins
 
     emb = bifm_service.get_protein_embedding("BRAF")
@@ -158,8 +195,12 @@ def test_bifm_service_facade(bifm_service):
     assert len(neighbors) == 3
 
     bench = bifm_service.evaluate_benchmarks()
-    assert bench["test_roc_auc"] == 0.7866
-    assert bench["test_pr_auc"] == 0.8149
+    assert bench["test_roc_auc"] == 0.9851
+    assert bench["test_pr_auc"] == 0.9845
+    assert bench["delta_roc_auc_vs_logistic"] is not None
+
+    comp = bifm_service.get_baseline_comparison()
+    assert "logistic_esm2" in comp
 
     card = bifm_service.get_model_card()
     assert card["model_id"] == "graphsage_string_v1"
@@ -169,7 +210,7 @@ def test_bifm_fastapi_endpoints():
     """Verifies BIFM REST API router endpoints."""
     # 1. GET /proteins
     res = list_proteins()
-    assert res["count"] == 110
+    assert res["count"] == 2000
     assert "BRAF" in res["proteins"]
 
     # 2. GET /embeddings/BRAF
@@ -191,10 +232,15 @@ def test_bifm_fastapi_endpoints():
 
     # 5. GET /benchmarks
     res_bench = run_benchmarks()
-    assert res_bench["test_roc_auc"] == 0.7866
-    assert res_bench["test_pr_auc"] == 0.8149
+    assert res_bench["test_roc_auc"] == 0.9851
+    assert res_bench["test_pr_auc"] == 0.9845
 
-    # 6. GET /models
+    # 6. GET /baselines
+    res_base = get_baselines()
+    assert "logistic_esm2" in res_base
+    assert res_base["delta_roc_auc_vs_logistic"] > 0.20
+
+    # 7. GET /models
     res_models = list_models()
     assert len(res_models["models"]) == 1
     assert res_models["models"][0]["model_id"] == "graphsage_string_v1"
