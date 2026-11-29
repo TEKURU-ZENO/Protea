@@ -27,7 +27,9 @@ data/*
 !data/benchmarks/
 !data/string/
 data/string/raw/
+data/string/mouse_raw/
 data/string/esm2_embeddings.pt
+data/string/mouse_esm2_embeddings.pt
 postgres_data/
 neo4j_data/
 redis_data/

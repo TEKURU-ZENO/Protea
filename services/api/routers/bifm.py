@@ -128,6 +128,14 @@ def get_baselines():
         raise HTTPException(status_code=503, detail=str(e))
 
 
+@router.get("/cross-species", summary="Retrieve cross-interactome generalization benchmarks on Mouse (10090)")
+def get_cross_species():
+    try:
+        return service.get_cross_species_benchmarks()
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+
+
 @router.get("/models", summary="List BIFM foundation models and release status")
 def list_models():
     card = service.get_model_card()

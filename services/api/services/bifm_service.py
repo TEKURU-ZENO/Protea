@@ -107,6 +107,10 @@ class BIFMService:
         """Returns empirical comparison against non-GNN baselines (Logistic ESM-2, MLP, Common Neighbors)."""
         return self.model.get_baseline_comparison()
 
+    def get_cross_species_benchmarks(self) -> Dict[str, Any]:
+        """Returns empirical cross-interactome generalization benchmarks on Mouse (10090)."""
+        return self.model.get_cross_species_benchmarks()
+
     def get_model_card(self) -> Dict[str, Any]:
         """Returns verified foundation model transparency card."""
         card = self.model.get_model_card()

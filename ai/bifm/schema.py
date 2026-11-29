@@ -81,6 +81,7 @@ class BIFMEvaluationReport:
     baseline_comparison: Dict[str, Any] = field(default_factory=dict)
     stratified_topology: Dict[str, Any] = field(default_factory=dict)
     cold_start_inductive: Dict[str, Any] = field(default_factory=dict)
+    cross_species_evaluation: Dict[str, Any] = field(default_factory=dict)
     status: str = "PASSED"
     evaluation_type: str = "genuine_test_split_evaluation"
     evaluated_at: str = field(default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat())
@@ -107,6 +108,7 @@ class BIFMModelCard:
     baseline_comparison: Dict[str, Any] = field(default_factory=dict)
     stratified_topology: Dict[str, Any] = field(default_factory=dict)
     cold_start_inductive: Dict[str, Any] = field(default_factory=dict)
+    cross_species_evaluation: Dict[str, Any] = field(default_factory=dict)
     status: str = "PRODUCTION_CHECKPOINT_LOADED"
     safety_disclosure: str = (
         "PROTEA Foundation Model Disclaimer: Predictions represent in-silico computational hypotheses "

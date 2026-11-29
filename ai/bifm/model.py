@@ -250,14 +250,25 @@ class BIFMFoundationModel:
         """Returns the full multi-regime benchmark comparison against non-GNN baselines."""
         return self.baseline_comparison
 
+    def get_cross_species_benchmarks(self) -> Dict[str, Any]:
+        """Returns empirical cross-interactome evaluation on Mouse (Mus musculus - 10090)."""
+        cross_path = "data/benchmarks/cross_species_mouse_eval.json"
+        if os.path.exists(cross_path):
+            import json
+            with open(cross_path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        return {}
+
     def get_model_card(self) -> BIFMModelCard:
         """Returns transparent, verified model card documenting architecture and metrics."""
         stratified = self.baseline_comparison.get("stratified_topology", {})
         cold_start = self.baseline_comparison.get("cold_start_inductive", {})
+        cross_species = self.get_cross_species_benchmarks()
         return BIFMModelCard(
             model_id="graphsage_string_v1",
             measured_metrics=self.genuine_metrics,
             baseline_comparison=self.baseline_comparison,
             stratified_topology=stratified,
-            cold_start_inductive=cold_start
+            cold_start_inductive=cold_start,
+            cross_species_evaluation=cross_species
         )

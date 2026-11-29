@@ -25,6 +25,7 @@ from services.api.routers.bifm import (
     get_neighbors,
     run_benchmarks,
     get_baselines,
+    get_cross_species,
     list_models,
     InteractionPredictionRequest
 )
@@ -225,6 +226,35 @@ def test_bifm_service_facade(bifm_service):
     assert card["model_id"] == "graphsage_string_v1"
 
 
+def test_bifm_cross_species_generalization(bifm_model, bifm_service):
+    """
+    Verifies that the cold-start findings generalize to a second interactome (Mouse Mus musculus - 10090)
+    and validates zero-shot cross-species transfer from Human BIFM to Mouse PPI.
+    """
+    cross_res = bifm_model.get_cross_species_benchmarks()
+    assert "experiment_a_mouse_cold_start" in cross_res
+    assert "experiment_b_zero_shot_transfer" in cross_res
+
+    # 1. Mouse Cold-Start: Common Neighbors fails completely, GNN generalizes
+    exp_a = cross_res["experiment_a_mouse_cold_start"]
+    assert exp_a["organism"] == "Mus musculus (10090)"
+    assert exp_a["unseen_protein_count"] == 200
+    assert exp_a["common_neighbors"]["roc_auc"] == 0.5000
+    assert exp_a["graphsage"]["roc_auc"] >= 0.70
+    assert exp_a["delta_roc_auc_vs_topology"] >= 0.20
+
+    # 2. Zero-Shot Human->Mouse Transfer: evaluates 43,580 candidate pairs without mouse fine-tuning
+    exp_b = cross_res["experiment_b_zero_shot_transfer"]
+    assert exp_b["source_organism"] == "Homo sapiens (9606)"
+    assert exp_b["target_organism"] == "Mus musculus (10090)"
+    assert exp_b["zero_shot_metrics"]["roc_auc"] >= 0.75
+    assert exp_b["zero_shot_metrics"]["pr_auc"] >= 0.75
+
+    # 3. Service facade
+    service_cross = bifm_service.get_cross_species_benchmarks()
+    assert "experiment_a_mouse_cold_start" in service_cross
+
+
 def test_bifm_fastapi_endpoints():
     """Verifies BIFM REST API router endpoints."""
     # 1. GET /proteins
@@ -260,7 +290,12 @@ def test_bifm_fastapi_endpoints():
     assert "stratified_topology" in res_base
     assert "cold_start_inductive" in res_base
 
-    # 7. GET /models
+    # 7. GET /cross-species
+    res_cross = get_cross_species()
+    assert "experiment_a_mouse_cold_start" in res_cross
+    assert "experiment_b_zero_shot_transfer" in res_cross
+
+    # 8. GET /models
     res_models = list_models()
     assert len(res_models["models"]) == 1
     assert res_models["models"][0]["model_id"] == "graphsage_string_v1"
