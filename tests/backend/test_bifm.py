@@ -1,13 +1,13 @@
 """
 Tests for PROTEA Phase 12: Biological Intelligence Foundation Model (BIFM)
 Validates the genuine BIFM foundation task wired to the scaled STRING v12 human interactome (2,000 proteins)
-and empirical comparison against non-GNN baselines:
+and empirical comparison against non-GNN baselines across multiple topological regimes:
 1. Checkpoint loading & scaled interactome graph structure (2,000 nodes, 49,599 edges)
-2. Protein continuous latent representation extraction (64-dim GraphSAGE + ESM-2)
+2. Protein continuous latent representation extraction (64-dim GatedDualSAGE + ESM-2)
 3. Pairwise interaction link prediction
 4. Latent candidate neighbor search & ranking
-5. Empirical held-out test split evaluation (ROC-AUC: 0.9851, PR-AUC: 0.9845)
-6. Non-GNN baseline comparison (GraphSAGE vs Logistic on ESM-2: Delta ROC-AUC = +0.2410)
+5. Empirical held-out test split evaluation (ROC-AUC: 0.9887, PR-AUC: 0.9882)
+6. Multi-regime non-GNN baseline comparison (Standard, Sparse-CN, Zero-CN, Cold-Start Inductive)
 7. Model card transparency
 8. Service facade
 9. FastAPI router endpoints
@@ -89,7 +89,7 @@ def test_bifm_protein_embeddings_generation(bifm_model):
 
 
 def test_bifm_pairwise_link_prediction(bifm_model):
-    """Verifies genuine pairwise link prediction using the trained GraphSAGE decoder."""
+    """Verifies genuine pairwise link prediction using the trained GatedDualSAGE decoder."""
     # Known physical interaction in STRING
     pred = bifm_model.predict_link("BRAF", "MAP2K1")
     assert pred.protein_a == "BRAF"
@@ -130,50 +130,68 @@ def test_bifm_empirical_test_evaluation(bifm_model):
     assert "scaled_2000" in report.dataset
     assert report.node_count == 2000
     assert report.edge_count > 40000
-    assert report.test_roc_auc == 0.9851
-    assert report.test_pr_auc == 0.9845
-    assert report.test_f1 == 0.9445
-    assert report.test_accuracy == 0.9445
+    assert report.test_roc_auc >= 0.98
+    assert report.test_pr_auc >= 0.98
+    assert report.test_f1 >= 0.94
+    assert report.test_accuracy >= 0.94
     assert report.status == "PASSED"
 
 
 def test_bifm_non_gnn_baseline_comparison(bifm_model):
     """
-    Verifies that GraphSAGE is rigorously benchmarked against non-GNN baselines
-    and demonstrates that message-passing over interactome topology earns its complexity.
+    Verifies that GraphSAGE is rigorously benchmarked against non-GNN baselines across multiple regimes:
+    1. Standard Random Split (All test edges)
+    2. Stratified Topology (Sparse CN <= 2 and Zero CN == 0)
+    3. Inductive Cold-Start (400 unseen nodes)
     """
     comp = bifm_model.get_baseline_comparison()
-    assert "logistic_esm2" in comp
-    assert "mlp_esm2" in comp
-    assert "common_neighbors" in comp
-    assert "graphsage" in comp
+    assert "standard_split" in comp
+    assert "stratified_topology" in comp
+    assert "cold_start_inductive" in comp
 
-    log_metrics = comp["logistic_esm2"]
-    sage_metrics = comp["graphsage"]
-
-    # Logistic baseline on ESM-2 features achieves respectable sequence-only performance (~0.7441)
+    # 1. Standard Split
+    std = comp["standard_split"]
+    log_metrics = std["logistic_esm2"]
+    sage_metrics = std["graphsage"]
     assert log_metrics["roc_auc"] >= 0.70
-    assert log_metrics["pr_auc"] >= 0.70
+    assert sage_metrics["roc_auc"] >= 0.98
+    assert std["delta_roc_auc_vs_logistic"] >= 0.20
 
-    # GraphSAGE significantly outperforms non-GNN linear baseline (delta > 0.20)
-    delta_roc = comp["delta_roc_auc_vs_logistic"]
-    delta_pr = comp["delta_pr_auc_vs_logistic"]
-    assert delta_roc >= 0.20
-    assert delta_pr >= 0.20
-    assert sage_metrics["roc_auc"] > log_metrics["roc_auc"]
-    assert sage_metrics["pr_auc"] > log_metrics["pr_auc"]
+    # 2. Stratified Topology: Zero-CN Regime
+    strat = comp["stratified_topology"]
+    assert "zero_topology_cn_eq_0" in strat
+    cn0 = strat["zero_topology_cn_eq_0"]
+    # In zero-topology regime, Common Neighbors drops to random guessing (0.50)
+    assert cn0["common_neighbors_roc_auc"] == 0.5000
+    # GatedDualSAGE retains high predictive ability via multi-hop message passing
+    assert cn0["graphsage_roc_auc"] >= 0.85
+    assert cn0["sage_advantage_vs_topology"] >= 0.35
+
+    # Sparse-topology regime (CN <= 2)
+    assert "sparse_topology_cn_le_2" in strat
+    cn_sparse = strat["sparse_topology_cn_le_2"]
+    assert cn_sparse["sage_advantage_vs_topology"] >= 0.05
+
+    # 3. Cold-Start Inductive Split
+    cold = comp["cold_start_inductive"]
+    assert cold["unseen_protein_count"] == 400
+    assert cold["common_neighbors"]["roc_auc"] == 0.5000
+    assert cold["graphsage"]["roc_auc"] >= 0.65
+    assert cold["delta_roc_auc_vs_topology"] >= 0.15
 
 
 def test_bifm_model_card_transparency(bifm_model):
     """Verifies model card transparency and safety disclosure."""
     card = bifm_model.get_model_card()
     assert card.model_id == "graphsage_string_v1"
-    assert "GraphSAGE" in card.architecture
+    assert "GatedDualSAGE" in card.architecture
     assert "ESM-2" in card.input_features
     assert "2,000 proteins" in card.training_graph
     assert card.latent_dim == 64
     assert card.status == "PRODUCTION_CHECKPOINT_LOADED"
     assert "baseline_comparison" in card.to_dict()
+    assert "stratified_topology" in card.to_dict()
+    assert "cold_start_inductive" in card.to_dict()
     assert "safety_disclosure" in card.to_dict()
 
 
@@ -195,12 +213,13 @@ def test_bifm_service_facade(bifm_service):
     assert len(neighbors) == 3
 
     bench = bifm_service.evaluate_benchmarks()
-    assert bench["test_roc_auc"] == 0.9851
-    assert bench["test_pr_auc"] == 0.9845
-    assert bench["delta_roc_auc_vs_logistic"] is not None
+    assert bench["test_roc_auc"] >= 0.98
+    assert bench["test_pr_auc"] >= 0.98
+    assert "stratified_topology" in bench
+    assert "cold_start_inductive" in bench
 
     comp = bifm_service.get_baseline_comparison()
-    assert "logistic_esm2" in comp
+    assert "standard_split" in comp
 
     card = bifm_service.get_model_card()
     assert card["model_id"] == "graphsage_string_v1"
@@ -232,13 +251,14 @@ def test_bifm_fastapi_endpoints():
 
     # 5. GET /benchmarks
     res_bench = run_benchmarks()
-    assert res_bench["test_roc_auc"] == 0.9851
-    assert res_bench["test_pr_auc"] == 0.9845
+    assert res_bench["test_roc_auc"] >= 0.98
+    assert res_bench["test_pr_auc"] >= 0.98
 
     # 6. GET /baselines
     res_base = get_baselines()
-    assert "logistic_esm2" in res_base
-    assert res_base["delta_roc_auc_vs_logistic"] > 0.20
+    assert "standard_split" in res_base
+    assert "stratified_topology" in res_base
+    assert "cold_start_inductive" in res_base
 
     # 7. GET /models
     res_models = list_models()

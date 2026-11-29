@@ -1,10 +1,10 @@
 """
 PROTEA Phase 12: Biological Intelligence Foundation Model (BIFM) - Schemas
 Clean, production-grade schema contracts for the real BIFM interactome foundation task:
-- Protein latent representations (64-dim GraphSAGE + ESM-2)
+- Protein latent representations (64-dim GatedDualSAGE + ESM-2)
 - Pairwise link prediction & functional association
 - Interactome candidate discovery & latent similarity ranking
-- Genuine STRING v12 test split evaluation & baseline comparison
+- Genuine STRING v12 test split evaluation & multi-regime baseline comparison
 - Foundation model card & provenance
 """
 
@@ -20,7 +20,7 @@ class ProteinEmbedding:
     protein_symbol: str
     embedding: List[float]
     dim: int = 64
-    model_name: str = "GraphSAGE_STRING_v1"
+    model_name: str = "GatedDualSAGE_STRING_v1"
     provenance: str = "STRING_v12_genuine"
     created_at: str = field(default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat())
 
@@ -41,7 +41,7 @@ class InteractionPrediction:
     is_interacting: bool
     ground_truth_in_string: bool
     confidence_tier: str
-    model_backend: str = "GraphSAGE_STRING_v12_genuine"
+    model_backend: str = "GatedDualSAGE_STRING_v12_genuine"
     interaction_types: Dict[str, float] = field(default_factory=dict)
     provenance_tier: str = "predicted_foundation_link"
 
@@ -79,6 +79,8 @@ class BIFMEvaluationReport:
     delta_roc_auc_vs_logistic: Optional[float] = None
     delta_pr_auc_vs_logistic: Optional[float] = None
     baseline_comparison: Dict[str, Any] = field(default_factory=dict)
+    stratified_topology: Dict[str, Any] = field(default_factory=dict)
+    cold_start_inductive: Dict[str, Any] = field(default_factory=dict)
     status: str = "PASSED"
     evaluation_type: str = "genuine_test_split_evaluation"
     evaluated_at: str = field(default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat())
@@ -96,17 +98,19 @@ class BIFMModelCard:
     """Truthful model card documenting architecture, training data, and empirical metrics."""
     model_id: str = "graphsage_string_v1"
     model_name: str = "PROTEA Biological Foundation Model (BIFM) - Interactome Transfer"
-    version: str = "2.0.0"
-    architecture: str = "GraphSAGE (2-layer SAGEConv mean aggregation + symmetrical link MLP decoder)"
+    version: str = "2.1.0"
+    architecture: str = "GatedDualSAGE (2-layer SAGEConv mean aggregation + ESM-2 adaptive gating + symmetrical link MLP)"
     input_features: str = "ESM-2 150M sequence representations (640-dim)"
     training_graph: str = "STRING v12 Homo sapiens (2,000 proteins, 49,599 high-confidence physical interactions)"
     latent_dim: int = 64
     measured_metrics: Dict[str, float] = field(default_factory=dict)
     baseline_comparison: Dict[str, Any] = field(default_factory=dict)
+    stratified_topology: Dict[str, Any] = field(default_factory=dict)
+    cold_start_inductive: Dict[str, Any] = field(default_factory=dict)
     status: str = "PRODUCTION_CHECKPOINT_LOADED"
     safety_disclosure: str = (
         "PROTEA Foundation Model Disclaimer: Predictions represent in-silico computational hypotheses "
-        "derived from GraphSAGE link prediction on STRING v12 and ESM-2 sequence embeddings. "
+        "derived from GatedDualSAGE link prediction on STRING v12 and ESM-2 sequence embeddings. "
         "Intended strictly for scientific research and prioritization."
     )
 
