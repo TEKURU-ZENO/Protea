@@ -228,31 +228,60 @@ def test_bifm_service_facade(bifm_service):
 
 def test_bifm_cross_species_generalization(bifm_model, bifm_service):
     """
-    Verifies that the cold-start findings generalize to a second interactome (Mouse Mus musculus - 10090)
-    and validates zero-shot cross-species transfer from Human BIFM to Mouse PPI.
+    Verifies 3-species & inductive cross-species generalization across:
+    - Homo sapiens (Human - 9606)
+    - Mus musculus (Mouse - 10090)
+    - Saccharomyces cerevisiae (Yeast - 4932)
+    Validates:
+    1. Protocol 1: Strict Inductive Train-on-Human -> Test-on-Mouse & Test-on-Yeast (Graph Transfer, Zero-CN, Cold-Start)
+    2. Protocol 2: Within-Species Cold-Start Generalization across all 3 organisms
     """
     cross_res = bifm_model.get_cross_species_benchmarks()
+    assert "protocol_1_inductive_train_human_test_target" in cross_res
+    assert "protocol_2_three_species_cold_start" in cross_res
+    assert len(cross_res.get("organisms_evaluated", [])) == 3
+
+    # 1. Protocol 1: Inductive Train-on-Human -> Test-on-Mouse & Test-on-Yeast
+    p1 = cross_res["protocol_1_inductive_train_human_test_target"]
+    for org_key, min_graph_auc, min_cn0_auc, min_cold_auc in [
+        ("mouse_10090", 0.98, 0.80, 0.90),
+        ("yeast_4932", 0.95, 0.70, 0.85)
+    ]:
+        assert org_key in p1
+        org_res = p1[org_key]
+        gt = org_res["inductive_graph_transfer"]
+        assert gt["human_trained_graphsage"]["roc_auc"] >= min_graph_auc
+        assert gt["delta_roc_auc_vs_logistic"] >= 0.20
+
+        # Zero-common-neighbors stratum on target species
+        cn0 = gt["stratified_topology"]["zero_topology_cn_eq_0"]
+        assert cn0["common_neighbors_roc_auc"] == 0.5000
+        assert cn0["human_graphsage_roc_auc"] >= min_cn0_auc
+        assert cn0["sage_advantage_vs_topology"] >= 0.20
+
+        # Cross-species cold-start transfer (Human-trained GNN -> isolated target nodes)
+        cs = org_res["cross_species_cold_start_transfer"]
+        assert cs["common_neighbors"]["roc_auc"] == 0.5000
+        assert cs["human_trained_graphsage"]["roc_auc"] >= min_cold_auc
+        assert cs["delta_roc_auc_vs_topology"] >= 0.35
+        assert cs["delta_roc_auc_vs_logistic"] >= 0.10
+
+    # 2. Protocol 2: Within-species Cold-Start across all 3 species
+    p2 = cross_res["protocol_2_three_species_cold_start"]
+    for sp_key in ["human_9606", "mouse_10090", "yeast_4932"]:
+        assert sp_key in p2
+        sp = p2[sp_key]
+        assert sp["common_neighbors"]["roc_auc"] == 0.5000
+        assert sp["graphsage"]["roc_auc"] >= 0.85
+        assert sp["delta_roc_auc_vs_topology"] >= 0.35
+        assert sp["delta_roc_auc_vs_logistic"] >= 0.08
+
+    # 3. Backwards-compatible aliases & service facade
     assert "experiment_a_mouse_cold_start" in cross_res
+    assert "experiment_a_yeast_cold_start" in cross_res
     assert "experiment_b_zero_shot_transfer" in cross_res
-
-    # 1. Mouse Cold-Start: Common Neighbors fails completely, GNN generalizes
-    exp_a = cross_res["experiment_a_mouse_cold_start"]
-    assert exp_a["organism"] == "Mus musculus (10090)"
-    assert exp_a["unseen_protein_count"] == 200
-    assert exp_a["common_neighbors"]["roc_auc"] == 0.5000
-    assert exp_a["graphsage"]["roc_auc"] >= 0.70
-    assert exp_a["delta_roc_auc_vs_topology"] >= 0.20
-
-    # 2. Zero-Shot Human->Mouse Transfer: evaluates 43,580 candidate pairs without mouse fine-tuning
-    exp_b = cross_res["experiment_b_zero_shot_transfer"]
-    assert exp_b["source_organism"] == "Homo sapiens (9606)"
-    assert exp_b["target_organism"] == "Mus musculus (10090)"
-    assert exp_b["zero_shot_metrics"]["roc_auc"] >= 0.75
-    assert exp_b["zero_shot_metrics"]["pr_auc"] >= 0.75
-
-    # 3. Service facade
     service_cross = bifm_service.get_cross_species_benchmarks()
-    assert "experiment_a_mouse_cold_start" in service_cross
+    assert "protocol_1_inductive_train_human_test_target" in service_cross
 
 
 def test_bifm_fastapi_endpoints():

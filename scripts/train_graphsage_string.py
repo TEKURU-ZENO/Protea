@@ -77,10 +77,12 @@ class MLPLinkPredictor(nn.Module):
 
 class GraphSageLinkPredictor(nn.Module):
     """
-    Gated Dual-Representation GraphSAGE (GatedDualSAGE).
+    Degree-Aware Gated Dual-Representation GraphSAGE (GatedDualSAGE).
     Combines 2-layer GraphSAGE message passing over interactome topology with
-    direct ESM-2 sequence foundation projections via adaptive gating.
-    This guarantees robust inference across both dense-topology and sparse/cold-start regimes.
+    direct ESM-2 sequence foundation projections via degree-aware adaptive gating.
+    - When a protein has rich interactome connectivity (deg > 0), blends multi-hop GNN + ESM-2.
+    - When a protein is isolated/cold-start (deg == 0), routes cleanly through the aligned ESM-2
+      sequence representation without zero-neighbor distribution shift.
     """
     def __init__(self, in_channels: int = 640, hidden_channels: int = 128, out_channels: int = 64):
         super().__init__()
@@ -89,17 +91,19 @@ class GraphSageLinkPredictor(nn.Module):
         self.norm_gnn = nn.LayerNorm(out_channels)
         self.dropout = nn.Dropout(0.2)
 
-        # Sequence foundation projection branch
+        # Sequence foundation projection branch (aligned to same latent space)
         self.seq_proj = nn.Sequential(
-            nn.Linear(in_channels, out_channels),
-            nn.LayerNorm(out_channels),
+            nn.Linear(in_channels, hidden_channels),
+            nn.LayerNorm(hidden_channels),
             nn.ReLU(),
-            nn.Dropout(0.2)
+            nn.Dropout(0.2),
+            nn.Linear(hidden_channels, out_channels),
+            nn.LayerNorm(out_channels)
         )
 
         # Adaptive gating between topology and sequence
         self.gate = nn.Sequential(
-            nn.Linear(out_channels * 2, out_channels),
+            nn.Linear(out_channels * 2 + 1, out_channels),
             nn.Sigmoid()
         )
         self.final_norm = nn.LayerNorm(out_channels)
@@ -112,13 +116,35 @@ class GraphSageLinkPredictor(nn.Module):
             nn.Linear(64, 1)
         )
 
-    def encode(self, x: torch.Tensor, edge_index: torch.Tensor) -> torch.Tensor:
-        h1 = self.dropout(F.relu(self.conv1(x, edge_index)))
-        h2 = self.conv2(h1, edge_index)
-        z_gnn = self.norm_gnn(h2)
+    def encode_sequence_only(self, x: torch.Tensor) -> torch.Tensor:
+        return self.final_norm(self.seq_proj(x))
+
+    def encode(self, x: torch.Tensor, edge_index: torch.Tensor, node_mask: torch.Tensor = None) -> torch.Tensor:
+        num_nodes = x.shape[0]
+        if edge_index.numel() > 0:
+            deg = torch.zeros(num_nodes, dtype=x.dtype, device=x.device)
+            deg.scatter_add_(0, edge_index[1], torch.ones(edge_index.shape[1], dtype=x.dtype, device=x.device))
+        else:
+            deg = torch.zeros(num_nodes, dtype=x.dtype, device=x.device)
+
+        if node_mask is not None:
+            deg = deg * node_mask
+
+        # Degree availability ratio: 0.0 when deg == 0 (cold-start), -> 1.0 as deg grows
+        deg_ratio = (deg / (deg + 3.0)).unsqueeze(-1)
+        has_neighbors = (deg > 0).to(x.dtype).unsqueeze(-1)
+
+        if edge_index.numel() > 0:
+            h1 = self.dropout(F.relu(self.conv1(x, edge_index)))
+            h2 = self.conv2(h1, edge_index)
+            z_gnn = self.norm_gnn(h2)
+        else:
+            z_gnn = torch.zeros((num_nodes, 64), dtype=x.dtype, device=x.device)
 
         z_seq = self.seq_proj(x)
-        alpha = self.gate(torch.cat([z_seq, z_gnn], dim=-1))
+        raw_gate = self.gate(torch.cat([z_seq, z_gnn, deg_ratio], dim=-1))
+        # Strictly zero out GNN branch when node has 0 observed edges
+        alpha = has_neighbors * deg_ratio * raw_gate
         z = alpha * z_gnn + (1.0 - alpha) * z_seq
         return self.final_norm(z)
 
@@ -325,8 +351,24 @@ def train_graphsage(data: dict, epochs: int = 100) -> tuple:
     for ep in range(1, epochs + 1):
         model.train()
         optimizer.zero_grad()
-        logits = model(X, msg_edge_index, train_edges)
-        loss = criterion(logits, train_labels)
+
+        # 1. Full degree-aware graph message-passing + sequence gated prediction
+        z_full = model.encode(X, msg_edge_index)
+        logits_full = model.decode(z_full, train_edges)
+        loss_full = criterion(logits_full, train_labels)
+
+        # 2. Stochastic node-isolation (simulates 25% cold-start isolated nodes so z_seq <-> z_gnn align)
+        node_mask = (torch.rand(X.shape[0], device=device) > 0.25).to(X.dtype)
+        z_iso = model.encode(X, msg_edge_index, node_mask=node_mask)
+        logits_iso = model.decode(z_iso, train_edges)
+        loss_iso = criterion(logits_iso, train_labels)
+
+        # 3. Pure sequence-space alignment loss
+        z_seq = model.encode_sequence_only(X)
+        logits_seq = model.decode(z_seq, train_edges)
+        loss_seq = criterion(logits_seq, train_labels)
+
+        loss = 0.50 * loss_full + 0.25 * loss_iso + 0.25 * loss_seq
         loss.backward()
         optimizer.step()
 
@@ -475,13 +517,23 @@ def run_cold_start_inductive_benchmark(data: dict) -> dict:
     with torch.no_grad():
         log_probs = torch.sigmoid(log_model(X, test_edges)).cpu().numpy()
 
-    # 3. GatedDualSAGE
+    # 3. GatedDualSAGE with degree-aware cold-start alignment
     model = GraphSageLinkPredictor(in_channels=X.shape[1], hidden_channels=128, out_channels=64).to(device)
     opt = optim.AdamW(model.parameters(), lr=0.002, weight_decay=1e-3)
     for _ in range(60):
         model.train()
         opt.zero_grad()
-        loss = crit(model(X, msg_edge_index, train_edges), train_labels)
+        z_full = model.encode(X, msg_edge_index)
+        loss_full = crit(model.decode(z_full, train_edges), train_labels)
+
+        node_mask = (torch.rand(X.shape[0], device=device) > 0.25).to(X.dtype)
+        z_iso = model.encode(X, msg_edge_index, node_mask=node_mask)
+        loss_iso = crit(model.decode(z_iso, train_edges), train_labels)
+
+        z_seq = model.encode_sequence_only(X)
+        loss_seq = crit(model.decode(z_seq, train_edges), train_labels)
+
+        loss = 0.50 * loss_full + 0.25 * loss_iso + 0.25 * loss_seq
         loss.backward()
         opt.step()
 

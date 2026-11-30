@@ -1,7 +1,7 @@
 {
   "dataset": "STRING v12 Realistic Human Interactome Subgraph",
   "taxonomy_id": 9606,
-  "evaluation_timestamp": "2026-11-29 12:39:43",
+  "evaluation_timestamp": "2026-11-30 10:20:48",
   "graph_statistics": {
     "num_proteins": 2000,
     "total_positive_edges": 49599,
@@ -30,10 +30,10 @@
       "accuracy": 0.7136
     },
     "gated_dual_sage_gnn": {
-      "roc_auc": 0.9887,
-      "pr_auc": 0.9882,
-      "f1": 0.9513,
-      "accuracy": 0.9511
+      "roc_auc": 0.9867,
+      "pr_auc": 0.9862,
+      "f1": 0.9464,
+      "accuracy": 0.946
     }
   },
   "stratified_topology_analysis": {
@@ -43,9 +43,9 @@
       "neg_count": 178,
       "common_neighbors_roc_auc": 0.8582,
       "logistic_esm2_roc_auc": 0.5794,
-      "graphsage_roc_auc": 0.9029,
-      "sage_advantage_vs_topology": 0.0447,
-      "sage_advantage_vs_sequence": 0.3235
+      "graphsage_roc_auc": 0.8937,
+      "sage_advantage_vs_topology": 0.0356,
+      "sage_advantage_vs_sequence": 0.3143
     },
     "moderate_topology_cn_le_5": {
       "pair_count": 8161,
@@ -53,9 +53,9 @@
       "neg_count": 7263,
       "common_neighbors_roc_auc": 0.9133,
       "logistic_esm2_roc_auc": 0.4424,
-      "graphsage_roc_auc": 0.9458,
-      "sage_advantage_vs_topology": 0.0325,
-      "sage_advantage_vs_sequence": 0.5034
+      "graphsage_roc_auc": 0.937,
+      "sage_advantage_vs_topology": 0.0236,
+      "sage_advantage_vs_sequence": 0.4945
     },
     "sparse_topology_cn_le_2": {
       "pair_count": 7623,
@@ -63,9 +63,9 @@
       "neg_count": 7170,
       "common_neighbors_roc_auc": 0.8434,
       "logistic_esm2_roc_auc": 0.3766,
-      "graphsage_roc_auc": 0.9226,
-      "sage_advantage_vs_topology": 0.0792,
-      "sage_advantage_vs_sequence": 0.5461
+      "graphsage_roc_auc": 0.9127,
+      "sage_advantage_vs_topology": 0.0692,
+      "sage_advantage_vs_sequence": 0.5361
     },
     "zero_topology_cn_eq_0": {
       "pair_count": 6837,
@@ -73,9 +73,9 @@
       "neg_count": 6719,
       "common_neighbors_roc_auc": 0.5,
       "logistic_esm2_roc_auc": 0.3251,
-      "graphsage_roc_auc": 0.8902,
-      "sage_advantage_vs_topology": 0.3902,
-      "sage_advantage_vs_sequence": 0.565
+      "graphsage_roc_auc": 0.8711,
+      "sage_advantage_vs_topology": 0.3711,
+      "sage_advantage_vs_sequence": 0.546
     }
   },
   "cold_start_inductive_benchmark": {
@@ -86,19 +86,19 @@
       "pr_auc": 0.5
     },
     "logistic_esm2": {
-      "roc_auc": 0.7384,
-      "pr_auc": 0.7508,
-      "f1": 0.6558,
-      "accuracy": 0.6768
+      "roc_auc": 0.7436,
+      "pr_auc": 0.7549,
+      "f1": 0.6697,
+      "accuracy": 0.6825
     },
     "graphsage": {
-      "roc_auc": 0.6754,
-      "pr_auc": 0.6422,
-      "f1": 0.1408,
-      "accuracy": 0.5254
+      "roc_auc": 0.9019,
+      "pr_auc": 0.9064,
+      "f1": 0.8129,
+      "accuracy": 0.8168
     },
-    "delta_roc_auc_vs_topology": 0.1754,
-    "delta_roc_auc_vs_logistic": -0.063
+    "delta_roc_auc_vs_topology": 0.4019,
+    "delta_roc_auc_vs_logistic": 0.1583
   },
   "core_scientific_findings": {
     "dense_regime": "When candidate protein pairs have dense shared interactome context (CN > 5), Common Neighbors achieves high rank correlation (0.9839), explaining why simple topology is competitive on standard random splits.",
