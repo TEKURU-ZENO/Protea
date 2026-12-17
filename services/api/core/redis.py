@@ -3,6 +3,7 @@ from typing import Optional
 from services.api.core.config import settings
 from services.api.core.logging import logger
 
+
 class RedisManager:
     def __init__(self):
         self.client: Optional[aioredis.Redis] = None
@@ -13,10 +14,12 @@ class RedisManager:
                 host=settings.REDIS_HOST,
                 port=settings.REDIS_PORT,
                 db=0,
-                decode_responses=True
+                decode_responses=True,
             )
             await self.client.ping()
-            logger.info("Successfully established Redis client and verified connection.")
+            logger.info(
+                "Successfully established Redis client and verified connection."
+            )
         except Exception as e:
             logger.error(f"Redis connection failed: {e}")
             raise e
@@ -34,5 +37,6 @@ class RedisManager:
         except Exception as e:
             logger.error(f"Redis health check failed: {e}")
             return False
+
 
 redis_client = RedisManager()

@@ -10,7 +10,7 @@ from ai.moeie.schema import (
     OmicsMeasurement,
     OmicsModality,
     EvidenceProvenance,
-    ConservationTier
+    ConservationTier,
 )
 from ai.moeie.ingestion.adapters import ModalityIngestionAdapters
 from ai.moeie.ingestion.identifiers import CrossSpeciesIdentifierResolver
@@ -30,9 +30,13 @@ from ai.moeie.regulatory.protein_rna_discordance import ProteinRNADiscordanceAna
 from ai.moeie.evolution.orthology import OrthologyInferenceEngine
 from ai.moeie.evolution.conservation import SequenceConservationEngine
 from ai.moeie.evolution.phylogeny import PhylogeneticEngine
-from ai.moeie.evolutionary_interactome.cross_species_mapping import CrossSpeciesMappingEngine
+from ai.moeie.evolutionary_interactome.cross_species_mapping import (
+    CrossSpeciesMappingEngine,
+)
 from ai.moeie.evolutionary_interactome.network_alignment import NetworkAlignmentEngine
-from ai.moeie.evolutionary_interactome.coverage_uncertainty import CoverageUncertaintyEstimator
+from ai.moeie.evolutionary_interactome.coverage_uncertainty import (
+    CoverageUncertaintyEstimator,
+)
 from ai.moeie.prediction.evolution_ppi_transfer import EvolutionPPITransferEngine
 from ai.moeie.prediction.evolution_mutation import EvolutionMutationPredictor
 from ai.moeie.systems.pathway_evolution import PathwayEvolutionEngine
@@ -107,7 +111,7 @@ class MOEIEService:
         self,
         name: str,
         matrix: Dict[str, Dict[str, float]],
-        metadata: Optional[Dict[str, Any]] = None
+        metadata: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         res = self.adapters.ingest_transcriptomics(name, matrix, metadata)
         self.registry.register_dataset(res["dataset"])
@@ -115,7 +119,7 @@ class MOEIEService:
             "dataset": res["dataset"].to_dict(),
             "sample_ids": res["sample_ids"],
             "features_count": res["features_count"],
-            "measurements_count": res["measurements_count"]
+            "measurements_count": res["measurements_count"],
         }
 
     # 2. Preprocessing & Quality Control
@@ -124,9 +128,7 @@ class MOEIEService:
         return self.qc_engine.evaluate_quality(measurements)
 
     def preprocess_measurements(
-        self,
-        measurements_data: List[Dict[str, Any]],
-        modality: str = "transcriptomics"
+        self, measurements_data: List[Dict[str, Any]], modality: str = "transcriptomics"
     ) -> List[Dict[str, Any]]:
         measurements = [OmicsMeasurement.from_dict(m) for m in measurements_data]
         mod_enum = OmicsModality(modality)
@@ -135,31 +137,32 @@ class MOEIEService:
 
     # 3. Representation Learning
     def compute_latent_representation(
-        self,
-        entity_id: str,
-        modality_profiles: Dict[str, List[float]]
+        self, entity_id: str, modality_profiles: Dict[str, List[float]]
     ) -> Dict[str, Any]:
         latent_rep = self.latent_model.encode(entity_id, modality_profiles)
         return latent_rep.to_dict()
 
     # 4. Cellular Intelligence
     def annotate_cells(
-        self,
-        dataset_id: str,
-        detected_genes: List[str],
-        total_cells: int = 5000
+        self, dataset_id: str, detected_genes: List[str], total_cells: int = 5000
     ) -> List[Dict[str, Any]]:
-        populations = self.cell_annotation.annotate_subpopulations(dataset_id, detected_genes, total_cells)
+        populations = self.cell_annotation.annotate_subpopulations(
+            dataset_id, detected_genes, total_cells
+        )
         return [p.to_dict() for p in populations]
 
-    def infer_trajectory(self, populations: List[str], root_population: str) -> Dict[str, Any]:
+    def infer_trajectory(
+        self, populations: List[str], root_population: str
+    ) -> Dict[str, Any]:
         return self.trajectory_engine.infer_trajectory(populations, root_population)
 
     def infer_cell_communication(self, active_populations: List[str]) -> Dict[str, Any]:
         return self.cell_communication.infer_communication_network(active_populations)
 
     # 5. Spatial Intelligence
-    def analyze_spatial_tissue(self, sample_id: str, n_spots: int = 100) -> Dict[str, Any]:
+    def analyze_spatial_tissue(
+        self, sample_id: str, n_spots: int = 100
+    ) -> Dict[str, Any]:
         regions = self.spatial_graph.segment_tissue_domains(sample_id, n_spots)
         coords = [(r.x_microns, r.y_microns) for r in regions]
         graph = self.spatial_graph.build_spatial_neighborhood_graph(coords)
@@ -167,31 +170,32 @@ class MOEIEService:
             "sample_id": sample_id,
             "total_regions": len(regions),
             "regions": [r.to_dict() for r in regions],
-            "neighborhood_graph": graph
+            "neighborhood_graph": graph,
         }
 
     def discover_spatial_programs(self) -> List[Dict[str, Any]]:
         return self.spatial_programs.discover_spatial_programs()
 
     # 6. Regulatory Intelligence
-    def infer_tf_activity(self, expression_profile: Dict[str, float]) -> List[Dict[str, Any]]:
+    def infer_tf_activity(
+        self, expression_profile: Dict[str, float]
+    ) -> List[Dict[str, Any]]:
         return self.tf_engine.infer_tf_activity(expression_profile)
 
     def reconstruct_grn(self, focal_gene: str) -> Dict[str, Any]:
         grn = self.grn_engine.reconstruct_local_network(focal_gene)
         chromatin_links = self.grn_engine.link_chromatin_to_genes(focal_gene)
-        return {
-            "gene_regulatory_network": grn,
-            "chromatin_peaks": chromatin_links
-        }
+        return {"gene_regulatory_network": grn, "chromatin_peaks": chromatin_links}
 
     def analyze_rna_protein_discordance(
         self,
         rna_expression: Dict[str, float],
         protein_abundance: Dict[str, float],
-        phospho_abundance: Optional[Dict[str, float]] = None
+        phospho_abundance: Optional[Dict[str, float]] = None,
     ) -> List[Dict[str, Any]]:
-        return self.discordance_analyzer.analyze_discordance(rna_expression, protein_abundance, phospho_abundance)
+        return self.discordance_analyzer.analyze_discordance(
+            rna_expression, protein_abundance, phospho_abundance
+        )
 
     # 7. Evolutionary Genomics
     def get_orthology(self, gene_symbol: str) -> Dict[str, Any]:
@@ -199,41 +203,43 @@ class MOEIEService:
         canonical = self.identifier_resolver.resolve_identifier(gene_symbol)
         return {
             "ortholog_group": og.to_dict(),
-            "canonical_identity": canonical.to_dict()
+            "canonical_identity": canonical.to_dict(),
         }
 
     def evaluate_conservation(self, gene_symbol: str, position: int) -> Dict[str, Any]:
-        residue_res = self.conservation_engine.evaluate_residue_conservation(gene_symbol, position)
+        residue_res = self.conservation_engine.evaluate_residue_conservation(
+            gene_symbol, position
+        )
         constraint = self.conservation_engine.get_gene_constraint_metrics(gene_symbol)
-        return {
-            "residue_conservation": residue_res,
-            "gene_constraint": constraint
-        }
+        return {"residue_conservation": residue_res, "gene_constraint": constraint}
 
     def build_phylogeny(self, gene_symbol: str) -> Dict[str, Any]:
         tree = self.phylogeny_engine.build_tree(gene_symbol)
         events = self.phylogeny_engine.infer_evolutionary_events(gene_symbol)
         return {
             "phylogenetic_tree": tree.to_dict(),
-            "evolutionary_events": [e.to_dict() for e in events]
+            "evolutionary_events": [e.to_dict() for e in events],
         }
 
     # 8. Evolutionary Interactome
-    def align_interactomes(self, query_species: str, target_species: str, subsystem: str) -> Dict[str, Any]:
-        analysis = self.network_alignment.align_interactomes(query_species, target_species, subsystem)
+    def align_interactomes(
+        self, query_species: str, target_species: str, subsystem: str
+    ) -> Dict[str, Any]:
+        analysis = self.network_alignment.align_interactomes(
+            query_species, target_species, subsystem
+        )
         modules = self.network_alignment.get_evolutionary_modules()
         return {
             "comparative_analysis": analysis.to_dict(),
-            "evolutionary_modules": [m.to_dict() for m in modules]
+            "evolutionary_modules": [m.to_dict() for m in modules],
         }
 
     def evaluate_coverage_uncertainty(
-        self,
-        pair: str,
-        observed: List[int],
-        unobserved: List[int]
+        self, pair: str, observed: List[int], unobserved: List[int]
     ) -> Dict[str, Any]:
-        return self.coverage_estimator.evaluate_conservation_with_coverage(pair, observed, unobserved)
+        return self.coverage_estimator.evaluate_conservation_with_coverage(
+            pair, observed, unobserved
+        )
 
     # 9. Evolution-Aware Prediction
     def predict_evolutionary_ppi_transfer(
@@ -241,31 +247,37 @@ class MOEIEService:
         protein_a: str,
         protein_b: str,
         source_taxid: int = 9606,
-        target_taxid: int = 10090
+        target_taxid: int = 10090,
     ) -> Dict[str, Any]:
         return self.evolution_ppi_transfer.predict_cross_species_transfer(
             protein_a, protein_b, source_taxid, target_taxid
         )
 
     def predict_evolutionary_mutation(
-        self,
-        gene: str,
-        wt: str,
-        pos: int,
-        mut: str,
-        esm_score: float = -7.5
+        self, gene: str, wt: str, pos: int, mut: str, esm_score: float = -7.5
     ) -> Dict[str, Any]:
-        return self.evolution_mutation.predict_evolutionary_impact(gene, wt, pos, mut, esm_score)
+        return self.evolution_mutation.predict_evolutionary_impact(
+            gene, wt, pos, mut, esm_score
+        )
 
     # 10. Systems & Therapeutics
-    def compare_pathway_evolution(self, pathway_id: str, pathway_name: str) -> Dict[str, Any]:
-        return self.pathway_evolution.compare_pathway_conservation(pathway_id, pathway_name)
+    def compare_pathway_evolution(
+        self, pathway_id: str, pathway_name: str
+    ) -> Dict[str, Any]:
+        return self.pathway_evolution.compare_pathway_conservation(
+            pathway_id, pathway_name
+        )
 
     def prioritize_target_evolution(self, gene: str) -> Dict[str, Any]:
         return self.therapeutic_prioritizer.prioritize_target_evolution(gene)
 
     # 11. Validation & Benchmarks
-    def audit_partitions(self, train: List[Dict[str, Any]], test: List[Dict[str, Any]], key: str = "donor_id") -> Dict[str, Any]:
+    def audit_partitions(
+        self,
+        train: List[Dict[str, Any]],
+        test: List[Dict[str, Any]],
+        key: str = "donor_id",
+    ) -> Dict[str, Any]:
         return self.leakage_guard.audit_partitions(train, test, key)
 
     def run_benchmarks(self) -> Dict[str, Any]:

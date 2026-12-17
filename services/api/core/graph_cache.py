@@ -3,6 +3,7 @@ from typing import Optional, List, Dict, Any
 from services.api.core.redis import redis_client
 from services.api.core.logging import logger
 
+
 class GraphCache:
     def __init__(self, ttl_seconds: int = 3600):
         self.ttl = ttl_seconds
@@ -54,5 +55,6 @@ class GraphCache:
             await r.set(key, json.dumps(neighbors), ex=self.ttl)
         except Exception as e:
             logger.warning(f"Error setting Redis graph neighbors cache: {e}")
+
 
 graph_cache = GraphCache()

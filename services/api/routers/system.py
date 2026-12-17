@@ -3,6 +3,7 @@ from services.api.core.config import settings
 
 router = APIRouter(prefix="/system", tags=["System"])
 
+
 @router.get("/info")
 def get_system_info():
     return {
@@ -10,5 +11,5 @@ def get_system_info():
         "version": "2.0.0",
         "environment": settings.ENVIRONMENT,
         "debug_mode": settings.DEBUG,
-        "api_docs_url": "/docs"
+        "api_docs_url": "/docs",
     }

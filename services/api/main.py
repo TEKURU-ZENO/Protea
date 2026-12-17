@@ -16,7 +16,21 @@ from services.api.core.storage import storage_client
 
 # Import sub-routers
 from services.api.routers import (
-    system, graph, protein, interaction, pathway, simulation, twins, agents, prediction, reasoning, research, therapeutics, moeie, bifm
+    system,
+    graph,
+    protein,
+    interaction,
+    pathway,
+    simulation,
+    twins,
+    agents,
+    prediction,
+    reasoning,
+    research,
+    therapeutics,
+    moeie,
+    bifm,
+    execution,
 )
 
 # Metrics definitions
@@ -27,51 +41,68 @@ REQUEST_LATENCY = Histogram(
     "http_request_duration_seconds", "HTTP request latency", ["endpoint"]
 )
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup: Initialize all database connections
     logger.info("Initializing PROTEA platform services...")
-    
+    settings.validate_production_policy()
+    strict_db = bool(settings.STARTUP_REQUIRE_DB)
+    failures: list[str] = []
+
     # 1. Postgres
     try:
         await postgres_client.connect()
     except Exception as e:
-        logger.warning(f"Lifespan Postgres connection failed (ignoring for bootstrap): {e}")
+        failures.append(f"postgres: {e}")
+        logger.warning(f"Lifespan Postgres connection failed: {e}")
 
     # 2. Neo4j
     try:
         neo4j_client.connect()
     except Exception as e:
-        logger.warning(f"Lifespan Neo4j connection failed (ignoring for bootstrap): {e}")
+        failures.append(f"neo4j: {e}")
+        logger.warning(f"Lifespan Neo4j connection failed: {e}")
 
     # 3. Redis
     try:
         await redis_client.connect()
     except Exception as e:
-        logger.warning(f"Lifespan Redis connection failed (ignoring for bootstrap): {e}")
+        failures.append(f"redis: {e}")
+        logger.warning(f"Lifespan Redis connection failed: {e}")
 
     # 4. Qdrant
     try:
         qdrant_client.connect()
     except Exception as e:
-        logger.warning(f"Lifespan Qdrant connection failed (ignoring for bootstrap): {e}")
+        failures.append(f"qdrant: {e}")
+        logger.warning(f"Lifespan Qdrant connection failed: {e}")
 
     # 5. MinIO Storage
     try:
         storage_client.connect()
+        storage_client.ensure_buckets(["protea-artifacts", "mlflow-artifacts"])
     except Exception as e:
-        logger.warning(f"Lifespan S3/MinIO connection failed (ignoring for bootstrap): {e}")
+        failures.append(f"storage: {e}")
+        logger.warning(f"Lifespan S3/MinIO connection failed: {e}")
+
+    if strict_db and failures:
+        raise RuntimeError(
+            f"Startup aborted by STARTUP_REQUIRE_DB policy: {'; '.join(failures)}"
+        )
 
     logger.info("PROTEA platform services initialization completed.")
     yield
-    
+
     # Shutdown: Disconnect databases
     logger.info("Shutting down PROTEA platform services...")
     await postgres_client.disconnect()
     neo4j_client.disconnect()
     await redis_client.disconnect()
     qdrant_client.disconnect()
+    storage_client.disconnect()
     logger.info("PROTEA platform services offline.")
+
 
 app = FastAPI(
     title="PROTEA Platform API",
@@ -80,17 +111,18 @@ app = FastAPI(
     lifespan=lifespan,
     docs_url="/docs",
     redoc_url="/redoc",
-    openapi_url="/openapi.json"
+    openapi_url="/openapi.json",
 )
 
 # CORS Middleware setup
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
 )
+
 
 # Request logger/metrics middleware
 @app.middleware("http")
@@ -98,7 +130,7 @@ async def monitor_requests(request: Request, call_next):
     start_time = time.time()
     endpoint = request.url.path
     method = request.method
-    
+
     try:
         response = await call_next(request)
         status_code = str(response.status_code)
@@ -110,6 +142,7 @@ async def monitor_requests(request: Request, call_next):
         latency = time.time() - start_time
         REQUEST_COUNT.labels(method=method, endpoint=endpoint, status=status_code).inc()
         REQUEST_LATENCY.labels(endpoint=endpoint).observe(latency)
+
 
 # API Version 1 Routers mounting
 api_v1_prefix = "/api/v1"
@@ -127,18 +160,22 @@ app.include_router(research.router, prefix=api_v1_prefix)
 app.include_router(therapeutics.router, prefix=api_v1_prefix)
 app.include_router(moeie.router, prefix=api_v1_prefix)
 app.include_router(bifm.router, prefix=api_v1_prefix)
+app.include_router(execution.router, prefix=api_v1_prefix)
 
 # --- Kubernetes-ready Health Checks & Observability ---
+
 
 @app.get("/health", tags=["Health"])
 async def get_health():
     """General aggregated health check."""
     return {"status": "ok", "timestamp": time.time()}
 
+
 @app.get("/liveness", tags=["Health"])
 async def get_liveness():
     """Liveness probe - checks if API process is up."""
     return {"status": "alive"}
+
 
 @app.get("/readiness", tags=["Health"])
 async def get_readiness():
@@ -150,16 +187,13 @@ async def get_readiness():
         "qdrant": qdrant_client.check_health(),
         "minio": storage_client.check_health(),
     }
-    
+
     # Degraded or ready check
     ready = all(db_states.values())
     status = "ready" if ready else "degraded"
-    
-    return {
-        "status": status,
-        "timestamp": time.time(),
-        "services": db_states
-    }
+
+    return {"status": status, "timestamp": time.time(), "services": db_states}
+
 
 @app.get("/metrics", tags=["Observability"])
 def get_metrics():

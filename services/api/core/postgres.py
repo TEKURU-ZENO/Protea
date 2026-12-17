@@ -3,6 +3,7 @@ from typing import Optional
 from services.api.core.config import settings
 from services.api.core.logging import logger
 
+
 class PostgresManager:
     def __init__(self):
         self.pool: Optional[asyncpg.Pool] = None
@@ -10,9 +11,7 @@ class PostgresManager:
     async def connect(self):
         try:
             self.pool = await asyncpg.create_pool(
-                settings.POSTGRES_URL,
-                min_size=5,
-                max_size=20
+                settings.POSTGRES_URL, min_size=5, max_size=20
             )
             logger.info("Successfully established PostgreSQL connection pool.")
         except Exception as e:
@@ -34,5 +33,6 @@ class PostgresManager:
         except Exception as e:
             logger.error(f"PostgreSQL health check failed: {e}")
             return False
+
 
 postgres_client = PostgresManager()

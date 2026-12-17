@@ -3,6 +3,7 @@ from typing import Optional
 from services.api.core.config import settings
 from services.api.core.logging import logger
 
+
 class Neo4jManager:
     def __init__(self):
         self.driver: Optional[Driver] = None
@@ -10,11 +11,12 @@ class Neo4jManager:
     def connect(self):
         try:
             self.driver = GraphDatabase.driver(
-                settings.NEO4J_URI,
-                auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD)
+                settings.NEO4J_URI, auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD)
             )
             self.driver.verify_connectivity()
-            logger.info("Successfully established Neo4j connection and verified connectivity.")
+            logger.info(
+                "Successfully established Neo4j connection and verified connectivity."
+            )
         except Exception as e:
             logger.error(f"Neo4j connection failed: {e}")
             raise e
@@ -35,5 +37,6 @@ class Neo4jManager:
         except Exception as e:
             logger.error(f"Neo4j health check failed: {e}")
             return False
+
 
 neo4j_client = Neo4jManager()

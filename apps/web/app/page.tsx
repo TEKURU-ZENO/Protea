@@ -35,6 +35,9 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { PanelCard } from "@protea/ui";
+import { BifmStudioPanel } from "@/components/BifmStudioPanel";
+import { AiScientistStudioPanel } from "@/components/AiScientistStudioPanel";
+import { API_BASE_URL, extractApiError, moeieApi, mtieApi } from "@/lib/api";
 
 export default function BiologicalDiscoveryStudio() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -73,6 +76,7 @@ export default function BiologicalDiscoveryStudio() {
   const [isSearching, setIsSearching] = useState(false);
 
   const [apiOnline, setApiOnline] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
 
   // Graph state variables
   const [graphQuery, setGraphQuery] = useState(
@@ -214,7 +218,6 @@ export default function BiologicalDiscoveryStudio() {
     primary_entities: ["EGFR", "STAT3"],
     confidence: 0.94,
   });
-  const [isAiScientistRunning, setIsAiScientistRunning] = useState(false);
   const [humanApprovalRequired, setHumanApprovalRequired] = useState(false);
   const [researchTimeline] = useState<any[]>([
     {
@@ -502,29 +505,11 @@ export default function BiologicalDiscoveryStudio() {
   const [selectedMoeieTaxon, setSelectedMoeieTaxon] = useState("10090");
   const [moeieSpatialNiche, setMoeieSpatialNiche] = useState("Tumor_Core");
 
-  // Phase 12: Biological Intelligence Foundation Model (BIFM) State
-  const [activeBifmSubtab, setActiveBifmSubtab] = useState("command");
-  const [selectedBifmModality, setSelectedBifmModality] = useState("sequence");
-  const [selectedBifmGene, setSelectedBifmGene] = useState("BRAF");
-  const [selectedBifmPartner, setSelectedBifmPartner] = useState("MAP2K1");
-  const [selectedBifmIntervention, setSelectedBifmIntervention] = useState(
-    "small_molecule_inhibition",
-  );
-  const [bifmInterventionMagnitude, setBifmInterventionMagnitude] =
-    useState(0.1);
-  const [isBifmRunning, setIsBifmRunning] = useState(false);
-  const [bifmBenchmarkResult, setBifmBenchmarkResult] = useState<any>(null);
-  const [bifmInvestigationResult, setBifmInvestigationResult] =
-    useState<any>(null);
-  const [bifmQuestionInput, setBifmQuestionInput] = useState(
-    "How does the BRAF V600E mutation disrupt the MAPK cascade, alter downstream pathway flux, and confer therapeutic vulnerability?",
-  );
-
   // Check API health
   useEffect(() => {
     const checkApi = async () => {
       try {
-        const res = await axios.get("http://localhost:8000/readiness");
+        const res = await axios.get(`${API_BASE_URL}/readiness`);
         if (res.data && res.data.status === "ready") {
           setApiOnline(true);
           setSystemStatus((prev) => ({
@@ -541,8 +526,19 @@ export default function BiologicalDiscoveryStudio() {
         } else {
           setApiOnline(false);
         }
-      } catch (err) {
+      } catch {
         setApiOnline(false);
+        setSystemStatus((prev) => ({
+          ...prev,
+          services: {
+            postgres: "offline",
+            neo4j: "offline",
+            redis: "offline",
+            qdrant: "offline",
+            minio: "offline",
+            mlflow: "offline",
+          },
+        }));
       }
     };
 
@@ -551,27 +547,17 @@ export default function BiologicalDiscoveryStudio() {
     return () => clearInterval(interval);
   }, []);
 
-  // System uptime simulation
+  // Honest UI session uptime counter (no fabricated online services)
   useEffect(() => {
     const timer = setInterval(() => {
       setSystemStatus((prev) => ({
         ...prev,
         uptime: prev.uptime + 1,
-        services: apiOnline
-          ? prev.services
-          : {
-              postgres: prev.uptime > 2 ? "online" : "loading",
-              neo4j: prev.uptime > 3 ? "online" : "loading",
-              redis: prev.uptime > 1 ? "online" : "loading",
-              qdrant: prev.uptime > 4 ? "online" : "loading",
-              minio: prev.uptime > 2 ? "online" : "loading",
-              mlflow: prev.uptime > 3 ? "online" : "loading",
-            },
       }));
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [apiOnline]);
+  }, []);
 
   const addLog = (msg: string) => {
     setLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
@@ -600,28 +586,11 @@ export default function BiologicalDiscoveryStudio() {
       addLog(
         `Embedding generation completed. Dimension: ${res.data.embedding_dimension}. Cache Status: ${res.data.cache_status.toUpperCase()}.`,
       );
-    } catch (err: any) {
-      addLog(
-        `Error generating embedding: ${err.message}. Running fallback mock calculations...`,
-      );
-      setTimeout(() => {
-        setEmbeddingResult({
-          uniprot_id: uniprotId,
-          name: proteinName,
-          sequence_length: sequence.length,
-          model_used: selectedModel,
-          embedding_dimension: selectedModel === "esm2" ? 1280 : 1024,
-          cache_status: "miss",
-          fused_status: pdbFileContent ? "cross_attention_fused" : "none",
-          pooled_vector_preview: [0.124, -0.412, 0.941, -0.015, 0.518],
-          structure_summary: pdbFileContent
-            ? {
-                num_residues: sequence.length,
-                secondary_structure_summary: ["H", "H", "C", "E"],
-              }
-            : {},
-        });
-      }, 1000);
+    } catch (err: unknown) {
+      const msg = extractApiError(err, "Protein embedding failed");
+      addLog(msg);
+      setApiError(msg);
+      setEmbeddingResult(null);
     } finally {
       setIsProcessing(false);
     }
@@ -633,57 +602,21 @@ export default function BiologicalDiscoveryStudio() {
     addLog(`Searching nearest topological neighbors for input sequence...`);
 
     try {
-      const res = await axios.post(
-        "http://localhost:8000/api/v1/protein/search",
-        {
-          sequence: sequence,
-          limit: 5,
-          collection: `proteins_${selectedModel}`,
-        },
-      );
+      const res = await axios.post(`${API_BASE_URL}/api/v1/protein/search`, {
+        sequence: sequence,
+        limit: 5,
+        collection: `proteins_${selectedModel}`,
+      });
 
       setSearchResults(res.data.results);
       addLog(
         `Nearest neighbor search completed. Found ${res.data.results.length} neighbors.`,
       );
-    } catch (err: any) {
-      addLog(
-        `Neighbor search failed: ${err.message}. Generating mock comparison neighbors...`,
-      );
-      setTimeout(() => {
-        setSearchResults([
-          {
-            id: "OPSD_BOVIN",
-            score: 0.985,
-            payload: {
-              name: "Rhodopsin (Bovine)",
-              length: 348,
-              organism: "Bos taurus",
-              gene: "RHO",
-            },
-          },
-          {
-            id: "OPSD_MOUSE",
-            score: 0.942,
-            payload: {
-              name: "Rhodopsin (Mouse)",
-              length: 348,
-              organism: "Mus musculus",
-              gene: "Rho",
-            },
-          },
-          {
-            id: "OPN4_HUMAN",
-            score: 0.712,
-            payload: {
-              name: "Melanopsin",
-              length: 478,
-              organism: "Homo sapiens",
-              gene: "OPN4",
-            },
-          },
-        ]);
-      }, 1000);
+    } catch (err: unknown) {
+      const msg = extractApiError(err, "Neighbor search failed");
+      addLog(msg);
+      setApiError(msg);
+      setSearchResults([]);
     } finally {
       setIsSearching(false);
     }
@@ -694,26 +627,15 @@ export default function BiologicalDiscoveryStudio() {
     setIsGraphLoading(true);
     addLog(`Executing Cypher query: ${graphQuery}`);
     try {
-      const res = await axios.post("http://localhost:8000/api/v1/graph/query", {
+      const res = await axios.post(`${API_BASE_URL}/api/v1/graph/query`, {
         query: graphQuery,
       });
       setGraphQueryResult(res.data.records);
-    } catch (err: any) {
-      addLog(
-        `Graph query failed: ${err.message}. Generating mock query results...`,
-      );
-      setTimeout(() => {
-        setGraphQueryResult([
-          {
-            p: { id: "P01308", name: "Insulin" },
-            i: { id: "int_992", combined_score: 0.96 },
-          },
-          {
-            p: { id: "Q15345", name: "BARD1" },
-            i: { id: "int_114", combined_score: 0.92 },
-          },
-        ]);
-      }, 1000);
+    } catch (err: unknown) {
+      const msg = extractApiError(err, "Graph query failed");
+      addLog(msg);
+      setApiError(msg);
+      setGraphQueryResult([]);
     } finally {
       setIsGraphLoading(false);
     }
@@ -723,54 +645,31 @@ export default function BiologicalDiscoveryStudio() {
   const handlePathwayQuery = async () => {
     addLog(`Tracing shortest path from ${pathSource} to ${pathTarget}...`);
     try {
-      const res = await axios.post("http://localhost:8000/api/v1/graph/paths", {
+      const res = await axios.post(`${API_BASE_URL}/api/v1/graph/paths`, {
         source: pathSource,
         target: pathTarget,
       });
       setPathResult(res.data.path);
-    } catch (err: any) {
-      addLog(
-        `Pathway trace failed: ${err.message}. Loading mock pathway connections...`,
-      );
-      setTimeout(() => {
-        setPathResult([
-          {
-            id: "n1",
-            label: "Protein",
-            properties: { id: pathSource, name: pathSource },
-          },
-          {
-            id: "n2",
-            label: "InteractionContext",
-            properties: { tissue: "Brain" },
-          },
-          {
-            id: "n3",
-            label: "Protein",
-            properties: { id: pathTarget, name: pathTarget },
-          },
-        ]);
-      }, 1000);
+    } catch (err: unknown) {
+      const msg = extractApiError(err, "Pathway trace failed");
+      addLog(msg);
+      setApiError(msg);
+      setPathResult([]);
     }
   };
 
   // Run Text Search Query
   const handleNodeSearch = async () => {
     try {
-      const res = await axios.post(
-        "http://localhost:8000/api/v1/graph/search",
-        { term: searchNodeTerm },
-      );
+      const res = await axios.post(`${API_BASE_URL}/api/v1/graph/search`, {
+        term: searchNodeTerm,
+      });
       setSearchNodeResult(res.data.results);
-    } catch (err) {
-      setSearchNodeResult([
-        {
-          id: "P01308",
-          label: "Protein",
-          name: "Insulin (Mock)",
-          organism: "Homo sapiens",
-        },
-      ]);
+    } catch (err: unknown) {
+      const msg = extractApiError(err, "Graph node search failed");
+      addLog(msg);
+      setApiError(msg);
+      setSearchNodeResult([]);
     }
   };
 
@@ -781,46 +680,20 @@ export default function BiologicalDiscoveryStudio() {
       `Predicting GNN interaction between ${predSource} and ${predTarget} using ${predModel}...`,
     );
     try {
-      const res = await axios.post(
-        "http://localhost:8000/api/v1/predictions/link",
-        {
-          source: predSource,
-          target: predTarget,
-          model_name: predModel,
-        },
-      );
+      const res = await axios.post(`${API_BASE_URL}/api/v1/predictions/link`, {
+        source: predSource,
+        target: predTarget,
+        model_name: predModel,
+      });
       setLinkPredictionResult(res.data);
       addLog(
         `IPE GNN prediction completed. Calibrated probability: ${(res.data.calibrated_probability * 100).toFixed(2)}%`,
       );
-    } catch (err: any) {
-      addLog(
-        `GNN link prediction failed: ${err.message}. Generating fallback calibration metrics...`,
-      );
-      setTimeout(() => {
-        setLinkPredictionResult({
-          source_node: predSource,
-          target_node: predTarget,
-          raw_probability: 0.88,
-          calibrated_probability: 0.824,
-          interaction_type_probabilities: {
-            binds: 0.85,
-            activates: 0.05,
-            inhibits: 0.05,
-            phosphorylates: 0.02,
-            "complex formation": 0.02,
-            unknown: 0.01,
-          },
-          explanation: {
-            reasoning_path: `${predSource} participates in phosphorylation of P53, triggering downstream AKT1 complex binds with ${predTarget}.`,
-            attention_weights: [
-              { edge: `${predSource}->P53`, weight: 0.78 },
-              { edge: `P53->AKT1`, weight: 0.52 },
-              { edge: `AKT1->${predTarget}`, weight: 0.88 },
-            ],
-          },
-        });
-      }, 1000);
+    } catch (err: unknown) {
+      const msg = extractApiError(err, "GNN link prediction failed");
+      addLog(msg);
+      setApiError(msg);
+      setLinkPredictionResult(null);
     } finally {
       setIsPredicting(false);
     }
@@ -831,25 +704,16 @@ export default function BiologicalDiscoveryStudio() {
     setIsNodeClassifying(true);
     addLog(`Predicting node GO terms classifications for ${nodePredictId}...`);
     try {
-      const res = await axios.post(
-        "http://localhost:8000/api/v1/predictions/node",
-        {
-          protein_id: nodePredictId,
-          model_name: predModel,
-        },
-      );
+      const res = await axios.post(`${API_BASE_URL}/api/v1/predictions/node`, {
+        protein_id: nodePredictId,
+        model_name: predModel,
+      });
       setNodePredictionResult(res.data.functional_annotations);
-    } catch (err: any) {
-      addLog(
-        `GNN node classification failed: ${err.message}. Loading mock multi-label annotations...`,
-      );
-      setTimeout(() => {
-        setNodePredictionResult({
-          "GO:0005515 (protein binding)": 0.88,
-          "GO:0005829 (cytosol)": 0.74,
-          "GO:0005634 (nucleus)": 0.32,
-        });
-      }, 1000);
+    } catch (err: unknown) {
+      const msg = extractApiError(err, "GNN node classification failed");
+      addLog(msg);
+      setApiError(msg);
+      setNodePredictionResult(null);
     } finally {
       setIsNodeClassifying(false);
     }
@@ -859,28 +723,13 @@ export default function BiologicalDiscoveryStudio() {
   const handleFetchBenchmarks = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:8000/api/v1/predictions/benchmark",
+        `${API_BASE_URL}/api/v1/predictions/benchmark`,
       );
       setBenchmarksData(res.data.benchmarks);
-    } catch (err) {
-      setBenchmarksData([
-        {
-          model: "GraphSAGE",
-          roc_auc: 0.895,
-          pr_auc: 0.874,
-          f1: 0.842,
-          mcc: 0.684,
-        },
-        { model: "GATv2", roc_auc: 0.912, pr_auc: 0.898, f1: 0.865, mcc: 0.72 },
-        {
-          model: "Graph Transformer",
-          roc_auc: 0.941,
-          pr_auc: 0.923,
-          f1: 0.902,
-          mcc: 0.792,
-        },
-        { model: "SEAL", roc_auc: 0.924, pr_auc: 0.905, f1: 0.884, mcc: 0.751 },
-      ]);
+    } catch (err: unknown) {
+      const msg = extractApiError(err, "Prediction benchmark fetch failed");
+      addLog(msg);
+      setBenchmarksData([]);
     }
   };
 
@@ -908,52 +757,9 @@ export default function BiologicalDiscoveryStudio() {
       addLog(
         `Signaling cascade resolved. Net effect: ${res.data.net_effect} across ${res.data.length} regulatory steps.`,
       );
-    } catch (err: any) {
-      addLog(`Cascade analysis fallback to local synthesis: ${err.message}`);
-      setCascadeResult({
-        path: [cascadeSource, "GRB2", "SOS1", "KRAS", "BRAF", cascadeTarget],
-        length: 5,
-        net_sign: 1,
-        net_effect: "Activation",
-        cumulative_confidence: 0.93,
-        steps: [
-          {
-            source: cascadeSource,
-            target: "GRB2",
-            mechanism: "activates",
-            sign: 1,
-            confidence: 0.98,
-          },
-          {
-            source: "GRB2",
-            target: "SOS1",
-            mechanism: "complex_formation",
-            sign: 1,
-            confidence: 0.95,
-          },
-          {
-            source: "SOS1",
-            target: "KRAS",
-            mechanism: "activates",
-            sign: 1,
-            confidence: 0.93,
-          },
-          {
-            source: "KRAS",
-            target: "BRAF",
-            mechanism: "activates",
-            sign: 1,
-            confidence: 0.91,
-          },
-          {
-            source: "BRAF",
-            target: cascadeTarget,
-            mechanism: "phosphorylates",
-            sign: 1,
-            confidence: 0.94,
-          },
-        ],
-      });
+    } catch (err: unknown) {
+      addLog(extractApiError(err, "Cascade analysis failed"));
+      setCascadeResult(null);
     } finally {
       setIsTracingCascade(false);
     }
@@ -970,7 +776,7 @@ export default function BiologicalDiscoveryStudio() {
     );
     try {
       const res = await axios.post(
-        "http://localhost:8000/api/v1/pathways/enrichment",
+        `${API_BASE_URL}/api/v1/pathways/enrichment`,
         {
           genes: geneArr,
           p_value_cutoff: 0.05,
@@ -980,40 +786,9 @@ export default function BiologicalDiscoveryStudio() {
       addLog(
         `Enrichment complete. Found ${res.data.results.length} statistically enriched pathways.`,
       );
-    } catch (err: any) {
-      addLog(`Enrichment fallback to local baseline: ${err.message}`);
-      setEnrichmentData([
-        {
-          pathway_id: "R-HSA-109581",
-          name: "Apoptosis",
-          p_value: 0.000042,
-          q_value: 0.00012,
-          overlap_count: 5,
-          pathway_size: 12,
-          fold_enrichment: 24.3,
-          overlap_genes: ["TP53", "BAX", "CASP3", "CASP8", "BCL2"],
-        },
-        {
-          pathway_id: "R-HSA-1257604",
-          name: "PIP3 activates AKT signaling",
-          p_value: 0.0012,
-          q_value: 0.0031,
-          overlap_count: 3,
-          pathway_size: 10,
-          fold_enrichment: 18.2,
-          overlap_genes: ["AKT1", "PTEN", "MTOR"],
-        },
-        {
-          pathway_id: "R-HSA-69278",
-          name: "Cell Cycle Checkpoints",
-          p_value: 0.0045,
-          q_value: 0.0089,
-          overlap_count: 4,
-          pathway_size: 16,
-          fold_enrichment: 12.1,
-          overlap_genes: ["TP53", "CDK2", "CDKN1A", "ATM"],
-        },
-      ]);
+    } catch (err: unknown) {
+      addLog(extractApiError(err, "Enrichment API unavailable"));
+      setEnrichmentData([]);
     } finally {
       setIsEnriching(false);
     }
@@ -1025,52 +800,19 @@ export default function BiologicalDiscoveryStudio() {
       "Executing Louvain & Markov Cluster Algorithm (MCL) on interactome...",
     );
     try {
-      const res = await axios.post(
-        "http://localhost:8000/api/v1/pathways/discover",
-        {
-          algorithm: "louvain",
-          include_dark_matter: true,
-        },
-      );
+      const res = await axios.post(`${API_BASE_URL}/api/v1/pathways/discover`, {
+        algorithm: "louvain",
+        include_dark_matter: true,
+      });
       setDiscoveredCommunities(res.data.communities);
       setDarkMatterCandidates(res.data.dark_matter_candidates);
       addLog(
         `Discovered ${res.data.communities_count} dense functional modules and ${res.data.dark_matter_candidates_count} candidate novel dark-matter pathways.`,
       );
-    } catch (err: any) {
-      addLog(`Discovery fallback: ${err.message}`);
-      setDiscoveredCommunities([
-        {
-          community_id: "COMM_1",
-          size: 6,
-          density: 0.85,
-          proteins: ["TP53", "BAX", "BCL2", "CASP3", "CASP8", "CASP9"],
-        },
-        {
-          community_id: "COMM_2",
-          size: 6,
-          density: 0.82,
-          proteins: ["EGFR", "GRB2", "SOS1", "KRAS", "BRAF", "MAPK1"],
-        },
-        {
-          community_id: "COMM_3",
-          size: 5,
-          density: 0.88,
-          proteins: ["PIK3CA", "AKT1", "PTEN", "MTOR", "GSK3B"],
-        },
-      ]);
-      setDarkMatterCandidates([
-        {
-          cluster_id: "NOVEL-PW-001",
-          size: 4,
-          density: 0.83,
-          annotation_ratio: 0.0,
-          dark_matter_score: 0.83,
-          candidate_hypothesis:
-            "Hypothesized functional module linked to 'stress-induced DNA damage response'",
-          all_members: ["C1orf112", "FAM175A", "ABRAXAS2", "SHLD1"],
-        },
-      ]);
+    } catch (err: unknown) {
+      addLog(extractApiError(err, "Community discovery API unavailable"));
+      setDiscoveredCommunities([]);
+      setDarkMatterCandidates([]);
     } finally {
       setIsDiscovering(false);
     }
@@ -1083,7 +825,7 @@ export default function BiologicalDiscoveryStudio() {
     );
     try {
       const res = await axios.post(
-        "http://localhost:8000/api/v1/pathways/cross-species",
+        `${API_BASE_URL}/api/v1/pathways/cross-species`,
         {
           pathway_id: pathwayId,
         },
@@ -1092,40 +834,9 @@ export default function BiologicalDiscoveryStudio() {
       addLog(
         `Evolutionary analysis complete. Stability score: ${res.data.evolutionary_stability_score}.`,
       );
-    } catch (err: any) {
-      setEvolutionSpeciesData({
-        pathway_id: pathwayId,
-        pathway_name: selectedPathway.name,
-        human_size: 12,
-        evolutionary_stability_score: 0.82,
-        evolutionary_category: "Ancient Core Metazoan",
-        species_comparison: {
-          mouse: {
-            target_species: "mouse",
-            conservation_ratio: 0.95,
-            mean_sequence_identity: 0.88,
-            conserved_orthologs_count: 11,
-          },
-          zebrafish: {
-            target_species: "zebrafish",
-            conservation_ratio: 0.83,
-            mean_sequence_identity: 0.74,
-            conserved_orthologs_count: 10,
-          },
-          drosophila: {
-            target_species: "drosophila",
-            conservation_ratio: 0.67,
-            mean_sequence_identity: 0.52,
-            conserved_orthologs_count: 8,
-          },
-          yeast: {
-            target_species: "yeast",
-            conservation_ratio: 0.42,
-            mean_sequence_identity: 0.45,
-            conserved_orthologs_count: 5,
-          },
-        },
-      });
+    } catch (err: unknown) {
+      addLog(extractApiError(err, "Cross-species pathway API unavailable"));
+      setEvolutionSpeciesData(null);
     } finally {
       setIsAnalyzingEvolution(false);
     }
@@ -1137,64 +848,12 @@ export default function BiologicalDiscoveryStudio() {
     );
     try {
       const res = await axios.get(
-        `http://localhost:8000/api/v1/pathways/${pathwayId}/evidence`,
+        `${API_BASE_URL}/api/v1/pathways/${pathwayId}/evidence`,
       );
       setEvidenceData(res.data);
-    } catch (err: any) {
-      setEvidenceData({
-        pathway_id: pathwayId,
-        pathway_name: selectedPathway.name,
-        evidence_pairs: [
-          {
-            protein_a: "TP53",
-            protein_b: "MDM2",
-            evidence: [
-              {
-                mechanism: "E3 ligase ubiquitination",
-                evidence_code: "EXP",
-                database: "IntAct",
-                pubmed_id: "PubMed:10446162",
-              },
-            ],
-          },
-          {
-            protein_a: "BAX",
-            protein_b: "BCL2",
-            evidence: [
-              {
-                mechanism: "BH3-domain heterodimer inhibition",
-                evidence_code: "NMR",
-                database: "BioGRID",
-                pubmed_id: "PubMed:12032304",
-              },
-            ],
-          },
-          {
-            protein_a: "EGFR",
-            protein_b: "GRB2",
-            evidence: [
-              {
-                mechanism: "SH2 domain phosphotyrosine binding",
-                evidence_code: "X-ray",
-                database: "BioGRID",
-                pubmed_id: "PubMed:8440078",
-              },
-            ],
-          },
-          {
-            protein_a: "PIK3CA",
-            protein_b: "AKT1",
-            evidence: [
-              {
-                mechanism: "PIP3 second-messenger activation",
-                evidence_code: "Biochemical",
-                database: "Reactome",
-                pubmed_id: "PubMed:9823487",
-              },
-            ],
-          },
-        ],
-      });
+    } catch (err: unknown) {
+      addLog(extractApiError(err, "Pathway evidence API unavailable"));
+      setEvidenceData(null);
     }
   };
 
@@ -1223,232 +882,9 @@ export default function BiologicalDiscoveryStudio() {
       addLog(
         `Reasoning completed. Primary mechanism: ${res.data.primary_mechanism?.net_effect}. Formulated ${res.data.competing_hypotheses?.length} competing hypotheses.`,
       );
-    } catch (err: any) {
-      addLog(`Reasoning fallback to local synthesis: ${err.message}`);
-      setReasoningReport({
-        report_id: "REP-DEMO-01",
-        question: {
-          target: "TP53",
-          task: "upstream_regulator_analysis",
-          context: {
-            tissue: "liver",
-            condition: "disease",
-            observation: "downregulated",
-          },
-        },
-        executive_summary:
-          "Mechanistic investigation of TP53 (downregulated in liver): Primary biological explanation indicates that hyperactivation of MDM2 E3-ubiquitin ligase accelerates proteasomal degradation of TP53. Supported by 4 independent experimental observations with evidence strength of 0.92 and biological certainty established.",
-        primary_mechanism: {
-          chain: ["USP7", "MDM2", "TP53", "BAX", "CASP3"],
-          net_effect: "Activation",
-          net_sign: 1,
-          cumulative_confidence: 0.9,
-          compartments: ["nucleus", "cytosol"],
-          steps: [
-            {
-              source: "USP7",
-              target: "MDM2",
-              mechanism: "deubiquitinates",
-              relationship_type: "DIRECT_REGULATION",
-              sign: 1,
-              confidence: 0.88,
-              evidence_status: "EXPERIMENTAL",
-            },
-            {
-              source: "MDM2",
-              target: "TP53",
-              mechanism: "ubiquitination",
-              relationship_type: "DIRECT_REGULATION",
-              sign: -1,
-              confidence: 0.96,
-              evidence_status: "EXPERIMENTAL",
-            },
-            {
-              source: "TP53",
-              target: "BAX",
-              mechanism: "transcriptional_activation",
-              relationship_type: "DIRECT_REGULATION",
-              sign: 1,
-              confidence: 0.92,
-              evidence_status: "EXPERIMENTAL",
-            },
-            {
-              source: "BAX",
-              target: "CASP3",
-              mechanism: "cleaves",
-              relationship_type: "DIRECT_REGULATION",
-              sign: 1,
-              confidence: 0.9,
-              evidence_status: "EXPERIMENTAL",
-            },
-          ],
-        },
-        competing_hypotheses: [
-          {
-            hypothesis_id: "HYP-01",
-            statement:
-              "Hyperactivation of MDM2 E3-ubiquitin ligase accelerates proteasomal degradation of TP53 in liver.",
-            target_process:
-              "Proteasomal degradation and apoptotic check bypass",
-            evidence_strength: 0.92,
-            model_confidence: 0.94,
-            biological_certainty: "ESTABLISHED",
-            supporting_evidence: [
-              {
-                subject_id: "MDM2",
-                predicate: "ubiquitination",
-                object_id: "TP53",
-                source: "IntAct",
-                evidence_code: "EXP",
-                publication_id: "PubMed:10446162",
-                evidence_status: "EXPERIMENTAL",
-              },
-            ],
-            potential_validation_experiments: [
-              "Nutlin-3a MDM2 inhibitor rescue assay",
-              "Co-IP ubiquitination western blot",
-            ],
-          },
-          {
-            hypothesis_id: "HYP-02",
-            statement:
-              "Attenuated ATM-CHEK2 kinase axis reduces stabilizing phosphorylation of TP53 at Ser15/Ser20.",
-            target_process: "Genomic stress sensor kinase attenuation",
-            evidence_strength: 0.84,
-            model_confidence: 0.86,
-            biological_certainty: "PROBABLE",
-            supporting_evidence: [
-              {
-                subject_id: "ATM",
-                predicate: "phosphorylates",
-                object_id: "CHEK2",
-                source: "BioGRID",
-                evidence_code: "X-ray",
-                publication_id: "PubMed:10638754",
-                evidence_status: "EXPERIMENTAL",
-              },
-            ],
-            potential_validation_experiments: [
-              "Phospho-specific Ser15 western blot",
-            ],
-          },
-          {
-            hypothesis_id: "HYP-03",
-            statement:
-              "SIRT1 NAD-dependent deacetylation suppresses TP53 sequence-specific DNA binding.",
-            target_process: "Epigenetic deacetylation and metabolic rewiring",
-            evidence_strength: 0.68,
-            model_confidence: 0.72,
-            biological_certainty: "HYPOTHETICAL",
-            supporting_evidence: [
-              {
-                subject_id: "SIRT1",
-                predicate: "deacetylates",
-                object_id: "TP53",
-                source: "STRING",
-                evidence_code: "COMP",
-                publication_id: "PubMed:11598189",
-                evidence_status: "COMPUTATIONAL",
-              },
-            ],
-            potential_validation_experiments: ["ChIP-qPCR at BAX promoter"],
-          },
-        ],
-        confidence_breakdown: {
-          evidence_strength: 0.92,
-          model_confidence: 0.94,
-          biological_certainty_score: 0.9,
-          calibration_ece: 0.041,
-        },
-        contradictions_and_limitations: [
-          "Linear perturbation modeling neglects non-linear transcription factor binding kinetics.",
-          "Subcellular translocation requires intact nuclear pore complex function.",
-        ],
-        suggested_experiments: [
-          "Treat with Nutlin-3a and measure TP53 protein re-accumulation.",
-          "Perform phospho-specific Ser15/Ser20 western blot under genotoxic stress.",
-        ],
-        evidence_manifest: [
-          {
-            subject_id: "MDM2",
-            predicate: "ubiquitination",
-            object_id: "TP53",
-            source: "IntAct",
-            evidence_code: "EXP",
-            publication_id: "PubMed:10446162",
-            confidence: 0.96,
-            evidence_status: "EXPERIMENTAL",
-          },
-          {
-            subject_id: "ATM",
-            predicate: "phosphorylates",
-            object_id: "CHEK2",
-            source: "BioGRID",
-            evidence_code: "X-ray",
-            publication_id: "PubMed:10638754",
-            confidence: 0.98,
-            evidence_status: "EXPERIMENTAL",
-          },
-          {
-            subject_id: "PTEN",
-            predicate: "phosphatase_inhibition",
-            object_id: "AKT1",
-            source: "Reactome",
-            evidence_code: "EXP",
-            publication_id: "PubMed:9823487",
-            confidence: 0.93,
-            evidence_status: "EXPERIMENTAL",
-          },
-          {
-            subject_id: "SIRT1",
-            predicate: "deacetylates",
-            object_id: "TP53",
-            source: "STRING",
-            evidence_code: "COMP",
-            publication_id: "PubMed:11598189",
-            confidence: 0.78,
-            evidence_status: "COMPUTATIONAL",
-          },
-        ],
-        reasoning_trace: [
-          {
-            step_index: 1,
-            agent: "RetrievalAgent",
-            action: "retrieve_multimodal_evidence",
-            status: "SUCCESS",
-          },
-          {
-            step_index: 2,
-            agent: "MechanismAgent",
-            action: "reconstruct_molecular_mechanism",
-            status: "SUCCESS",
-          },
-          {
-            step_index: 3,
-            agent: "HypothesisAgent",
-            action: "generate_competing_hypotheses",
-            status: "SUCCESS",
-          },
-          {
-            step_index: 4,
-            agent: "ValidationAgent",
-            action: "validate_biological_constraints",
-            status: "SUCCESS",
-          },
-          {
-            step_index: 5,
-            agent: "CriticAgent",
-            action: "audit_claims_and_contradictions",
-            status: "SUCCESS",
-          },
-          {
-            step_index: 6,
-            agent: "ReportAgent",
-            action: "compile_scientific_report",
-            status: "SUCCESS",
-          },
-        ],
-      });
+    } catch (err: unknown) {
+      addLog(extractApiError(err, "Biological reasoning query failed"));
+      setReasoningReport(null);
     } finally {
       setIsReasoningLoading(false);
     }
@@ -1461,7 +897,7 @@ export default function BiologicalDiscoveryStudio() {
     );
     try {
       const res = await axios.post(
-        "http://localhost:8000/api/v1/reasoning/counterfactual/simulate",
+        `${API_BASE_URL}/api/v1/reasoning/counterfactual/simulate`,
         {
           target_protein: perturbTarget,
           perturbation_type: perturbType,
@@ -1471,41 +907,9 @@ export default function BiologicalDiscoveryStudio() {
       addLog(
         `Perturbation simulation resolved. ${Object.keys(res.data.perturbed_nodes).length} downstream nodes affected.`,
       );
-    } catch (err: any) {
-      setPerturbResult({
-        target_protein: perturbTarget,
-        perturbation_type: perturbType,
-        propagation_depth: 3,
-        perturbed_nodes: {
-          TP53: -1.0,
-          BAX: -0.92,
-          CDKN1A: -0.95,
-          CASP3: -0.83,
-          CDK2: 0.87,
-          RB1: 0.81,
-        },
-        affected_pathways: [
-          {
-            pathway_id: "R-HSA-109581",
-            name: "Apoptosis",
-            predicted_state: "Suppressed",
-          },
-          {
-            pathway_id: "R-HSA-69278",
-            name: "Cell Cycle Checkpoints",
-            predicted_state: "Suppressed",
-          },
-          {
-            pathway_id: "R-HSA-1257604",
-            name: "PIP3 activates AKT signaling",
-            predicted_state: "Compensatory Elevation",
-          },
-        ],
-        model_qualifications: [
-          "Graph perturbation propagation assumes linear signal degradation.",
-          "Target protein is modeled in a standard cellular homeostatic state.",
-        ],
-      });
+    } catch (err: unknown) {
+      addLog(extractApiError(err, "Perturbation simulation failed"));
+      setPerturbResult(null);
     } finally {
       setIsPerturbing(false);
     }
@@ -1552,603 +956,16 @@ export default function BiologicalDiscoveryStudio() {
         setTwinComparison(compRes.data);
         addLog(`Digital Twin ${active.twin_id} loaded successfully.`);
       }
-    } catch (err: any) {
-      addLog(`Twin API fallback to canonical liver baseline: ${err.message}`);
-      const mockTwin = {
-        twin_id: "DTW-LIVER-HEP01",
-        name: "Human Liver Hepatocyte Twin",
-        organism: "NCBI:9606",
-        primary_tissue: "liver",
-        primary_cell_type: "hepatocyte",
-        active_version_id: "VER-1.0-BASE",
-        description:
-          "Multiscale Digital Interactome Twin for human hepatocytes in homeostatic baseline and NASH/HCC disease perturbations.",
-        tags: ["liver", "hepatocyte", "baseline", "interactome", "hybrid"],
-        created_at: "2026-11-07T12:00:00Z",
-        versions: {
-          "VER-1.0-BASE": {
-            version_id: "VER-1.0-BASE",
-            version_tag: "v1.0",
-            content_hash:
-              "a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8",
-          },
-          "VER-1.1-NASH": {
-            version_id: "VER-1.1-NASH",
-            version_tag: "v1.1-NASH",
-            parent_version_id: "VER-1.0-BASE",
-            content_hash:
-              "b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3",
-          },
-        },
-      };
-      setTwinList([mockTwin]);
-      setSelectedTwin(mockTwin);
-
-      setTwinMolecularState({
-        twin_id: "DTW-LIVER-HEP01",
-        version_id: "VER-1.0-BASE",
-        summary: {
-          total_entities: 20,
-          status_distribution: {
-            OBSERVED: 17,
-            ESTIMATED: 3,
-            PREDICTED: 0,
-            SIMULATED: 0,
-          },
-          dimension_coverage: {
-            gene_expression: 1.0,
-            protein_abundance: 0.95,
-            protein_activity: 0.85,
-            phosphorylation: 0.7,
-            subcellular_location: 0.95,
-          },
-        },
-        states: {
-          ALB: {
-            entity_id: "ALB",
-            gene_expression: 14.8,
-            protein_abundance: 15.2,
-            protein_activity: 1.0,
-            phosphorylation: 0.05,
-            subcellular_location: "cytosol/secreted",
-            status: "OBSERVED",
-            confidence: 1.0,
-          },
-          CYP3A4: {
-            entity_id: "CYP3A4",
-            gene_expression: 10.4,
-            protein_abundance: 11.1,
-            protein_activity: 0.85,
-            phosphorylation: 0.12,
-            subcellular_location: "endoplasmic_reticulum",
-            status: "OBSERVED",
-            confidence: 0.98,
-          },
-          CYP2E1: {
-            entity_id: "CYP2E1",
-            gene_expression: 9.2,
-            protein_abundance: 9.8,
-            protein_activity: 0.7,
-            phosphorylation: 0.08,
-            subcellular_location: "endoplasmic_reticulum",
-            status: "OBSERVED",
-            confidence: 0.96,
-          },
-          HNF4A: {
-            entity_id: "HNF4A",
-            gene_expression: 7.6,
-            protein_abundance: 6.9,
-            protein_activity: 0.9,
-            phosphorylation: 0.25,
-            subcellular_location: "nucleus",
-            status: "OBSERVED",
-            confidence: 0.97,
-          },
-          INSR: {
-            entity_id: "INSR",
-            gene_expression: 6.8,
-            protein_abundance: 6.2,
-            protein_activity: 0.8,
-            phosphorylation: 0.75,
-            subcellular_location: "plasma_membrane",
-            status: "OBSERVED",
-            confidence: 0.95,
-          },
-          IRS1: {
-            entity_id: "IRS1",
-            gene_expression: 5.9,
-            protein_abundance: 5.8,
-            protein_activity: 0.75,
-            phosphorylation: 0.82,
-            subcellular_location: "cytosol",
-            status: "OBSERVED",
-            confidence: 0.94,
-          },
-          AKT1: {
-            entity_id: "AKT1",
-            gene_expression: 7.1,
-            protein_abundance: 7.5,
-            protein_activity: 0.65,
-            phosphorylation: 0.78,
-            subcellular_location: "cytosol/nucleus",
-            status: "OBSERVED",
-            confidence: 0.96,
-          },
-          GSK3B: {
-            entity_id: "GSK3B",
-            gene_expression: 6.4,
-            protein_abundance: 6.8,
-            protein_activity: 0.55,
-            phosphorylation: 0.45,
-            subcellular_location: "cytosol",
-            status: "OBSERVED",
-            confidence: 0.93,
-          },
-          FOXO1: {
-            entity_id: "FOXO1",
-            gene_expression: 5.5,
-            protein_abundance: 5.1,
-            protein_activity: 0.4,
-            phosphorylation: 0.6,
-            subcellular_location: "nucleus",
-            status: "OBSERVED",
-            confidence: 0.9,
-          },
-          MTOR: {
-            entity_id: "MTOR",
-            gene_expression: 5.8,
-            protein_abundance: 6.0,
-            protein_activity: 0.6,
-            phosphorylation: 0.65,
-            subcellular_location: "cytosol",
-            status: "OBSERVED",
-            confidence: 0.92,
-          },
-          TP53: {
-            entity_id: "TP53",
-            gene_expression: 6.2,
-            protein_abundance: 5.9,
-            protein_activity: 0.2,
-            phosphorylation: 0.15,
-            subcellular_location: "nucleus",
-            status: "OBSERVED",
-            confidence: 0.94,
-          },
-          MDM2: {
-            entity_id: "MDM2",
-            gene_expression: 5.7,
-            protein_abundance: 5.4,
-            protein_activity: 0.8,
-            phosphorylation: 0.22,
-            subcellular_location: "nucleus",
-            status: "OBSERVED",
-            confidence: 0.95,
-          },
-          BAX: {
-            entity_id: "BAX",
-            gene_expression: 5.1,
-            protein_abundance: 4.8,
-            protein_activity: 0.15,
-            phosphorylation: 0.05,
-            subcellular_location: "cytosol/mitochondria",
-            status: "OBSERVED",
-            confidence: 0.92,
-          },
-          CASP3: {
-            entity_id: "CASP3",
-            gene_expression: 6.0,
-            protein_abundance: 5.8,
-            protein_activity: 0.1,
-            phosphorylation: 0.05,
-            subcellular_location: "cytosol",
-            status: "OBSERVED",
-            confidence: 0.9,
-          },
-          METTL3: {
-            entity_id: "METTL3",
-            gene_expression: 6.5,
-            protein_abundance: 6.1,
-            protein_activity: 0.75,
-            phosphorylation: 0.3,
-            subcellular_location: "nucleus",
-            status: "OBSERVED",
-            confidence: 0.95,
-          },
-          METTL14: {
-            entity_id: "METTL14",
-            gene_expression: 6.1,
-            protein_abundance: 5.9,
-            protein_activity: 0.7,
-            phosphorylation: 0.2,
-            subcellular_location: "nucleus",
-            status: "OBSERVED",
-            confidence: 0.93,
-          },
-          WTAP: {
-            entity_id: "WTAP",
-            gene_expression: 5.8,
-            protein_abundance: 5.6,
-            protein_activity: 0.65,
-            phosphorylation: 0.15,
-            subcellular_location: "nucleus",
-            status: "OBSERVED",
-            confidence: 0.91,
-          },
-          FTO: {
-            entity_id: "FTO",
-            gene_expression: 5.2,
-            protein_abundance: 5.0,
-            protein_activity: 0.5,
-            phosphorylation: 0.1,
-            subcellular_location: "nucleus",
-            status: "OBSERVED",
-            confidence: 0.89,
-          },
-          ALKBH5: {
-            entity_id: "ALKBH5",
-            gene_expression: 4.9,
-            protein_abundance: 4.7,
-            protein_activity: 0.45,
-            phosphorylation: 0.1,
-            subcellular_location: "nucleus",
-            status: "OBSERVED",
-            confidence: 0.88,
-          },
-          PPARGC1A: {
-            entity_id: "PPARGC1A",
-            gene_expression: 4.8,
-            protein_abundance: 4.3,
-            protein_activity: 0.6,
-            phosphorylation: 0.35,
-            subcellular_location: "nucleus",
-            status: "ESTIMATED",
-            imputed_fields: ["protein_abundance", "protein_activity"],
-            confidence: 0.78,
-          },
-        },
-      });
-
-      setTwinNetwork({
-        snapshot_id: "SNAP-DTW-LIVER-HEP01-v1.0",
-        nodes: [
-          "ALB",
-          "CYP3A4",
-          "CYP2E1",
-          "HNF4A",
-          "NR1I2",
-          "INSR",
-          "IRS1",
-          "AKT1",
-          "GSK3B",
-          "FOXO1",
-          "MTOR",
-          "TP53",
-          "MDM2",
-          "BAX",
-          "CASP3",
-          "METTL3",
-          "METTL14",
-          "WTAP",
-        ],
-        edges: [
-          {
-            source: "HNF4A",
-            target: "ALB",
-            edge_type: "TRANSCRIPTIONAL_REGULATION",
-            directed: true,
-            sign: 1,
-            confidence: 0.98,
-            edge_status: "OBSERVED",
-            evidence_sources: ["BioGRID", "HPA"],
-          },
-          {
-            source: "HNF4A",
-            target: "CYP3A4",
-            edge_type: "TRANSCRIPTIONAL_REGULATION",
-            directed: true,
-            sign: 1,
-            confidence: 0.95,
-            edge_status: "CURATED",
-            evidence_sources: ["Reactome"],
-          },
-          {
-            source: "NR1I2",
-            target: "CYP3A4",
-            edge_type: "TRANSCRIPTIONAL_REGULATION",
-            directed: true,
-            sign: 1,
-            confidence: 0.94,
-            edge_status: "CURATED",
-            evidence_sources: ["Reactome"],
-          },
-          {
-            source: "INSR",
-            target: "IRS1",
-            edge_type: "PHOSPHORYLATION",
-            directed: true,
-            sign: 1,
-            confidence: 0.97,
-            edge_status: "OBSERVED",
-            evidence_sources: ["IntAct"],
-          },
-          {
-            source: "IRS1",
-            target: "AKT1",
-            edge_type: "PHYSICAL_INTERACTION",
-            directed: true,
-            sign: 1,
-            confidence: 0.93,
-            edge_status: "CURATED",
-            evidence_sources: ["BioGRID"],
-          },
-          {
-            source: "AKT1",
-            target: "GSK3B",
-            edge_type: "PHOSPHORYLATION",
-            directed: true,
-            sign: -1,
-            confidence: 0.96,
-            edge_status: "CURATED",
-            evidence_sources: ["Reactome"],
-          },
-          {
-            source: "AKT1",
-            target: "FOXO1",
-            edge_type: "PHOSPHORYLATION",
-            directed: true,
-            sign: -1,
-            confidence: 0.92,
-            edge_status: "CURATED",
-            evidence_sources: ["Reactome"],
-          },
-          {
-            source: "AKT1",
-            target: "MTOR",
-            edge_type: "PHYSICAL_INTERACTION",
-            directed: true,
-            sign: 1,
-            confidence: 0.91,
-            edge_status: "CURATED",
-            evidence_sources: ["IntAct"],
-          },
-          {
-            source: "TP53",
-            target: "MDM2",
-            edge_type: "TRANSCRIPTIONAL_REGULATION",
-            directed: true,
-            sign: 1,
-            confidence: 0.96,
-            edge_status: "OBSERVED",
-            evidence_sources: ["IntAct"],
-          },
-          {
-            source: "MDM2",
-            target: "TP53",
-            edge_type: "PHYSICAL_INTERACTION",
-            directed: true,
-            sign: -1,
-            confidence: 0.98,
-            edge_status: "OBSERVED",
-            evidence_sources: ["IntAct"],
-          },
-          {
-            source: "TP53",
-            target: "BAX",
-            edge_type: "TRANSCRIPTIONAL_REGULATION",
-            directed: true,
-            sign: 1,
-            confidence: 0.92,
-            edge_status: "OBSERVED",
-            evidence_sources: ["Reactome"],
-          },
-          {
-            source: "BAX",
-            target: "CASP3",
-            edge_type: "PHYSICAL_INTERACTION",
-            directed: true,
-            sign: 1,
-            confidence: 0.89,
-            edge_status: "CURATED",
-            evidence_sources: ["BioGRID"],
-          },
-          {
-            source: "METTL3",
-            target: "METTL14",
-            edge_type: "COMPLEX_MEMBER",
-            directed: false,
-            sign: 0,
-            confidence: 0.99,
-            edge_status: "OBSERVED",
-            evidence_sources: ["IntAct", "PDB"],
-          },
-          {
-            source: "METTL3",
-            target: "WTAP",
-            edge_type: "COMPLEX_MEMBER",
-            directed: false,
-            sign: 0,
-            confidence: 0.95,
-            edge_status: "OBSERVED",
-            evidence_sources: ["IntAct"],
-          },
-        ],
-      });
-
-      setTwinTimeline([
-        {
-          timepoint: 0.0,
-          unit: "hours",
-          states: {
-            CYP3A4: { gene_expression: 10.4 },
-            AKT1: { protein_activity: 0.65 },
-            TP53: { gene_expression: 6.2 },
-            ALB: { gene_expression: 14.8 },
-          },
-        },
-        {
-          timepoint: 6.0,
-          unit: "hours",
-          states: {
-            CYP3A4: { gene_expression: 11.2 },
-            AKT1: { protein_activity: 0.82 },
-            TP53: { gene_expression: 6.4 },
-            ALB: { gene_expression: 14.9 },
-          },
-        },
-        {
-          timepoint: 12.0,
-          unit: "hours",
-          states: {
-            CYP3A4: { gene_expression: 12.0 },
-            AKT1: { protein_activity: 0.7 },
-            TP53: { gene_expression: 6.3 },
-            ALB: { gene_expression: 14.8 },
-          },
-        },
-        {
-          timepoint: 24.0,
-          unit: "hours",
-          states: {
-            CYP3A4: { gene_expression: 10.6 },
-            AKT1: { protein_activity: 0.63 },
-            TP53: { gene_expression: 6.1 },
-            ALB: { gene_expression: 14.7 },
-          },
-        },
-      ]);
-
-      setTwinScenarios([
-        {
-          scenario_id: "SCN-LIVER-METTL3-KD",
-          twin_id: "DTW-LIVER-HEP01",
-          parent_version_id: "VER-1.0-BASE",
-          name: "METTL3 Knockdown in Hepatocytes",
-          intervention_type: "KNOCKDOWN",
-          strength: 0.7,
-          description:
-            "Simulated shRNA knockdown of m6A RNA methyltransferase METTL3.",
-          result: {
-            scenario_id: "SCN-LIVER-METTL3-KD",
-            target_entities: ["METTL3"],
-            intervention_type: "KNOCKDOWN",
-            perturbation_strength: 0.7,
-            pathway_shifts: {
-              Apoptosis: -0.12,
-              "Cell Cycle Checkpoints": -0.35,
-              "Insulin / AKT Survival": 0.42,
-              "Drug Metabolism / Cytochromes": -0.28,
-            },
-            perturbed_states: {
-              METTL3: {
-                entity_id: "METTL3",
-                gene_expression: 2.1,
-                protein_abundance: 1.8,
-                status: "SIMULATED",
-              },
-              METTL14: {
-                entity_id: "METTL14",
-                gene_expression: 4.2,
-                protein_abundance: 3.9,
-                status: "SIMULATED",
-              },
-              WTAP: {
-                entity_id: "WTAP",
-                gene_expression: 4.5,
-                protein_abundance: 4.1,
-                status: "SIMULATED",
-              },
-              CYP3A4: {
-                entity_id: "CYP3A4",
-                gene_expression: 8.8,
-                protein_abundance: 9.3,
-                status: "SIMULATED",
-              },
-            },
-            uncertainty_score: 0.08,
-          },
-        },
-      ]);
-
-      setTwinValidation({
-        report_id: "VAL-DTW-LIVER-HEP01-v1.0",
-        twin_id: "DTW-LIVER-HEP01",
-        version_id: "VER-1.0-BASE",
-        structural_fidelity: {
-          auroc: 0.884,
-          precision: 0.85,
-          recall: 0.8,
-          f1_score: 0.824,
-        },
-        state_fidelity: { mae: 0.182, rmse: 0.215, spearman_rho: 0.89 },
-        temporal_fidelity: {
-          forecasting_rmse: 0.125,
-          trajectory_correlation: 0.88,
-        },
-        context_fidelity: {
-          tissue_specificity_score: 1.0,
-          tissue_compatibility_violations: 0,
-        },
-        uncertainty_calibration: { calibration_ece: 0.042, brier_score: 0.031 },
-        coverage_score: 0.95,
-        is_valid: true,
-        summary:
-          "Digital Twin DTW-LIVER-HEP01 (v1.0) validated with Structural AUROC 0.884, State MAE 0.182 (Spearman rho: 0.89), and Context Specificity 1.0.",
-      });
-
-      setTwinComparison({
-        baseline_version: "v1.0",
-        perturbed_version: "v1.1-NASH",
-        baseline_condition: "healthy",
-        perturbed_condition: "NASH/HCC",
-        differential_state: {
-          total_entities_compared: 20,
-          significant_count: 3,
-          upregulated_count: 1,
-          downregulated_count: 2,
-          top_differential_entities: [
-            {
-              entity_id: "AKT1",
-              log2_fc: 2.3,
-              direction: "UP",
-              p_value: 0.000042,
-              significant: true,
-            },
-            {
-              entity_id: "TP53",
-              log2_fc: -2.4,
-              direction: "DOWN",
-              p_value: 0.000028,
-              significant: true,
-            },
-            {
-              entity_id: "CYP3A4",
-              log2_fc: -4.2,
-              direction: "DOWN",
-              p_value: 0.000001,
-              significant: true,
-            },
-          ],
-        },
-        network_rewiring: {
-          gained_edges: [
-            {
-              source: "MYC",
-              target: "AKT1",
-              type: "TRANSCRIPTIONAL_REGULATION",
-            },
-          ],
-          lost_edges: [
-            {
-              source: "TP53",
-              target: "BAX",
-              type: "TRANSCRIPTIONAL_REGULATION",
-            },
-          ],
-          turnover_metric: 0.143,
-        },
-        summary_narrative:
-          "Comparison between 'healthy' (v1.0) and 'NASH/HCC' (v1.1-NASH): 3 significantly altered genes detected (AKT1 UP, TP53 DOWN, CYP3A4 DOWN). Network rewiring reveals suppression of the apoptotic TP53-BAX checkpoint and emergence of compensatory oncogenic AKT1 signaling.",
-      });
+    } catch (err: unknown) {
+      addLog(extractApiError(err, "Digital Twin API unavailable"));
+      setTwinList([]);
+      setSelectedTwin(null);
+      setTwinMolecularState(null);
+      setTwinNetwork(null);
+      setTwinTimeline([]);
+      setTwinScenarios([]);
+      setTwinValidation(null);
+      setTwinComparison(null);
     } finally {
       setIsTwinLoading(false);
     }
@@ -2161,54 +978,20 @@ export default function BiologicalDiscoveryStudio() {
       `Creating scenario branch: ${selectedScenarioIntervention} on ${selectedScenarioTarget} (strength: ${selectedScenarioStrength})...`,
     );
     try {
-      const res = await axios.post(
-        "http://localhost:8000/api/v1/twins/scenarios",
-        {
-          twin_id: selectedTwin.twin_id,
-          name: `${selectedScenarioTarget} ${selectedScenarioIntervention}`,
-          intervention_type: selectedScenarioIntervention,
-          target_entities: [selectedScenarioTarget],
-          strength: selectedScenarioStrength,
-          description: `Simulated in silico ${selectedScenarioIntervention} on ${selectedScenarioTarget} without modifying parent baseline.`,
-        },
-      );
-      setTwinScenarios((prev) => [res.data, ...prev]);
-      addLog(`Scenario ${res.data.scenario_id} simulated successfully.`);
-    } catch (err: any) {
-      addLog(`Scenario simulation fallback: ${err.message}`);
-      const newScenario = {
-        scenario_id: `SCN-${Date.now().toString(36).toUpperCase()}`,
+      const res = await axios.post(`${API_BASE_URL}/api/v1/twins/scenarios`, {
         twin_id: selectedTwin.twin_id,
-        parent_version_id: selectedTwin.active_version_id,
         name: `${selectedScenarioTarget} ${selectedScenarioIntervention}`,
         intervention_type: selectedScenarioIntervention,
+        target_entities: [selectedScenarioTarget],
         strength: selectedScenarioStrength,
         description: `Simulated in silico ${selectedScenarioIntervention} on ${selectedScenarioTarget} without modifying parent baseline.`,
-        result: {
-          scenario_id: `SCN-${Date.now().toString(36).toUpperCase()}`,
-          target_entities: [selectedScenarioTarget],
-          intervention_type: selectedScenarioIntervention,
-          perturbation_strength: selectedScenarioStrength,
-          pathway_shifts: {
-            Apoptosis: selectedScenarioTarget === "TP53" ? -0.75 : -0.15,
-            "Cell Cycle Checkpoints":
-              selectedScenarioTarget === "TP53" ? -0.85 : -0.2,
-            "Insulin / AKT Survival":
-              selectedScenarioTarget === "AKT1" ? -0.9 : 0.35,
-            "Drug Metabolism / Cytochromes": -0.22,
-          },
-          perturbed_states: {
-            [selectedScenarioTarget]: {
-              entity_id: selectedScenarioTarget,
-              gene_expression: 1.5,
-              protein_abundance: 1.2,
-              status: "SIMULATED",
-            },
-          },
-          uncertainty_score: 0.07,
-        },
-      };
-      setTwinScenarios((prev) => [newScenario, ...prev]);
+      });
+      setTwinScenarios((prev) => [res.data, ...prev]);
+      addLog(`Scenario ${res.data.scenario_id} simulated successfully.`);
+    } catch (err: unknown) {
+      const msg = extractApiError(err, "Twin scenario simulation failed");
+      addLog(msg);
+      setApiError(msg);
     } finally {
       setIsExecutingScenario(false);
     }
@@ -2235,182 +1018,10 @@ export default function BiologicalDiscoveryStudio() {
         `http://localhost:8000/api/v1/simulation/models/${selectedSimModelId}`,
       );
       setSelectedSimModel(mRes.data);
-    } catch {
-      const fallbackList = [
-        {
-          model_id: "mapk_erk_cascade",
-          name: "3-Tier MAPK/ERK Cascade (Huang-Ferrell)",
-          model_type: "ODE",
-          species_count: 8,
-          reactions_count: 6,
-          parameters_count: 6,
-        },
-        {
-          model_id: "goldbeter_koshland",
-          name: "Goldbeter-Koshland Ultrasensitive Cycle",
-          model_type: "ODE",
-          species_count: 4,
-          reactions_count: 2,
-          parameters_count: 4,
-        },
-        {
-          model_id: "lac_operon_grn",
-          name: "E. coli Lac Operon Regulatory Model",
-          model_type: "REGULATORY",
-          species_count: 4,
-          reactions_count: 4,
-          parameters_count: 6,
-        },
-        {
-          model_id: "central_metabolism_fba",
-          name: "Central Carbon Metabolism (FBA)",
-          model_type: "METABOLIC",
-          species_count: 6,
-          reactions_count: 5,
-          parameters_count: 1,
-        },
-        {
-          model_id: "hybrid_signaling_grn",
-          name: "Coupled MAPK Signaling & c-Fos Gene Expression",
-          model_type: "HYBRID",
-          species_count: 5,
-          reactions_count: 6,
-          parameters_count: 8,
-        },
-      ];
-      setSimModelList(fallbackList);
-      setSelectedSimModel({
-        model_id: "mapk_erk_cascade",
-        name: "3-Tier MAPK/ERK Cascade (Huang-Ferrell)",
-        model_type: "ODE",
-        species: {
-          RasGTP: {
-            species_id: "RasGTP",
-            name: "Active Ras GTPase",
-            initial_amount: 0.5,
-            unit: "uM",
-            is_constant: true,
-          },
-          Raf: {
-            species_id: "Raf",
-            name: "Inactive Raf Kinase",
-            initial_amount: 1.0,
-            unit: "uM",
-          },
-          Raf_star: {
-            species_id: "Raf_star",
-            name: "Active Raf Kinase",
-            initial_amount: 0.0,
-            unit: "uM",
-          },
-          MEK: {
-            species_id: "MEK",
-            name: "Inactive MEK Kinase",
-            initial_amount: 2.0,
-            unit: "uM",
-          },
-          MEK_star: {
-            species_id: "MEK_star",
-            name: "Active MEK Kinase",
-            initial_amount: 0.0,
-            unit: "uM",
-          },
-          ERK: {
-            species_id: "ERK",
-            name: "Inactive ERK Kinase",
-            initial_amount: 3.0,
-            unit: "uM",
-          },
-          ERK_star: {
-            species_id: "ERK_star",
-            name: "Active ERK Kinase",
-            initial_amount: 0.0,
-            unit: "uM",
-          },
-        },
-        reactions: [
-          {
-            reaction_id: "r_raf_act",
-            name: "Raf Activation",
-            reactants: { Raf: 1, RasGTP: 1 },
-            products: { Raf_star: 1, RasGTP: 1 },
-            rate_law_type: "MASS_ACTION",
-          },
-          {
-            reaction_id: "r_raf_inact",
-            name: "Raf Inactivation",
-            reactants: { Raf_star: 1 },
-            products: { Raf: 1 },
-            rate_law_type: "MASS_ACTION",
-          },
-          {
-            reaction_id: "r_mek_act",
-            name: "MEK Activation",
-            reactants: { MEK: 1, Raf_star: 1 },
-            products: { MEK_star: 1, Raf_star: 1 },
-            rate_law_type: "MASS_ACTION",
-          },
-          {
-            reaction_id: "r_mek_inact",
-            name: "MEK Inactivation",
-            reactants: { MEK_star: 1 },
-            products: { MEK: 1 },
-            rate_law_type: "MASS_ACTION",
-          },
-          {
-            reaction_id: "r_erk_act",
-            name: "ERK Activation",
-            reactants: { ERK: 1, MEK_star: 1 },
-            products: { ERK_star: 1, MEK_star: 1 },
-            rate_law_type: "MASS_ACTION",
-          },
-          {
-            reaction_id: "r_erk_inact",
-            name: "ERK Inactivation",
-            reactants: { ERK_star: 1 },
-            products: { ERK: 1 },
-            rate_law_type: "MASS_ACTION",
-          },
-        ],
-        parameters: {
-          k_act_raf: {
-            name: "k_act_raf",
-            value: 0.5,
-            unit: "uM^-1 s^-1",
-            provenance: "LITERATURE",
-          },
-          k_deact_raf: {
-            name: "k_deact_raf",
-            value: 0.1,
-            unit: "s^-1",
-            provenance: "LITERATURE",
-          },
-          k_act_mek: {
-            name: "k_act_mek",
-            value: 0.8,
-            unit: "uM^-1 s^-1",
-            provenance: "LITERATURE",
-          },
-          k_deact_mek: {
-            name: "k_deact_mek",
-            value: 0.15,
-            unit: "s^-1",
-            provenance: "LITERATURE",
-          },
-          k_act_erk: {
-            name: "k_act_erk",
-            value: 1.2,
-            unit: "uM^-1 s^-1",
-            provenance: "LITERATURE",
-          },
-          k_deact_erk: {
-            name: "k_deact_erk",
-            value: 0.2,
-            unit: "s^-1",
-            provenance: "LITERATURE",
-          },
-        },
-      });
+    } catch (err: unknown) {
+      addLog(extractApiError(err, "Simulation model registry unavailable"));
+      setSimModelList([]);
+      setSelectedSimModel(null);
     } finally {
       setIsSimulating(false);
     }
@@ -2424,7 +1035,7 @@ export default function BiologicalDiscoveryStudio() {
     try {
       if (selectedSimModelId === "central_metabolism_fba") {
         const res = await axios.post(
-          "http://localhost:8000/api/v1/simulation/run/fba",
+          `${API_BASE_URL}/api/v1/simulation/run/fba`,
           {
             model_id: selectedSimModelId,
           },
@@ -2435,7 +1046,7 @@ export default function BiologicalDiscoveryStudio() {
         );
       } else if (simSolver === "Gillespie_SSA" || simSolver === "Tau_Leaping") {
         const res = await axios.post(
-          "http://localhost:8000/api/v1/simulation/run/stochastic",
+          `${API_BASE_URL}/api/v1/simulation/run/stochastic`,
           {
             model_id: selectedSimModelId,
             algorithm:
@@ -2452,7 +1063,7 @@ export default function BiologicalDiscoveryStudio() {
         );
       } else {
         const res = await axios.post(
-          "http://localhost:8000/api/v1/simulation/run/deterministic",
+          `${API_BASE_URL}/api/v1/simulation/run/deterministic`,
           {
             model_id: selectedSimModelId,
             t_start: 0.0,
@@ -2466,41 +1077,10 @@ export default function BiologicalDiscoveryStudio() {
           `Deterministic ODE simulation converged in ${(res.data.execution_time_seconds * 1000).toFixed(1)} ms. Steady-state: ${res.data.is_steady_state}`,
         );
       }
-    } catch (err: any) {
-      addLog(`Simulation API fallback: ${err.message}`);
-      const times = Array.from({ length: 31 }, (_, i) => i * 2.0);
-      const isMapk = selectedSimModelId.includes("mapk");
-      setSimTrajectoryResult({
-        job_id: `sim_${Date.now().toString(36)}`,
-        model_id: selectedSimModelId,
-        solver: simSolver,
-        execution_time_seconds: 0.0054,
-        is_steady_state: true,
-        metrics: {
-          time_points: times.length,
-          derivative_norm_final: 0.000042,
-          is_steady_state: true,
-        },
-        trajectory: {
-          times,
-          species_trajectories: isMapk
-            ? {
-                Raf_star: times.map((t) =>
-                  Math.min(1.0, 0.85 * (1 - Math.exp(-t / 4.0))),
-                ),
-                MEK_star: times.map((t) =>
-                  Math.min(2.0, 1.7 * (1 - Math.exp(-t / 6.0))),
-                ),
-                ERK_star: times.map((t) =>
-                  Math.min(3.0, 2.57 * (1 - Math.exp(-t / 8.0))),
-                ),
-              }
-            : {
-                W: times.map((t) => 10.0 - 5.6 * (1 - Math.exp(-t / 5.0))),
-                W_star: times.map((t) => 5.6 * (1 - Math.exp(-t / 5.0))),
-              },
-        },
-      });
+    } catch (err: unknown) {
+      const msg = extractApiError(err, "Simulation execution failed");
+      addLog(msg);
+      setApiError(msg);
     } finally {
       setIsSimulating(false);
     }
@@ -2513,7 +1093,7 @@ export default function BiologicalDiscoveryStudio() {
     );
     try {
       const res = await axios.post(
-        "http://localhost:8000/api/v1/simulation/interventions",
+        `${API_BASE_URL}/api/v1/simulation/interventions`,
         {
           model_id: selectedSimModelId,
           intervention_type: simInterventionType,
@@ -2524,35 +1104,10 @@ export default function BiologicalDiscoveryStudio() {
       );
       setSimInterventionResult(res.data);
       addLog(`Intervention experiment completed with delta comparisons.`);
-    } catch (err: any) {
-      addLog(`Intervention fallback: ${err.message}`);
-      setSimInterventionResult({
-        intervention_spec: {
-          intervention_type: simInterventionType,
-          target_entities: [simInterventionTarget],
-          strength: simInterventionStrength,
-        },
-        species_deltas: {
-          MEK_star: {
-            wild_type_final: 1.7,
-            perturbed_final: 0.34,
-            delta: -1.36,
-            fold_change: 0.2,
-          },
-          ERK_star: {
-            wild_type_final: 2.57,
-            perturbed_final: 0.48,
-            delta: -2.09,
-            fold_change: 0.187,
-          },
-          Raf_star: {
-            wild_type_final: 0.85,
-            perturbed_final: 0.85,
-            delta: 0.0,
-            fold_change: 1.0,
-          },
-        },
-      });
+    } catch (err: unknown) {
+      const msg = extractApiError(err, "In-silico intervention failed");
+      addLog(msg);
+      setApiError(msg);
     } finally {
       setIsSimulating(false);
     }
@@ -2563,62 +1118,17 @@ export default function BiologicalDiscoveryStudio() {
     addLog("Executing PROTEA Phase 8 master biophysical benchmark suite...");
     try {
       const res = await axios.get(
-        "http://localhost:8000/api/v1/simulation/benchmarks",
+        `${API_BASE_URL}/api/v1/simulation/benchmarks`,
       );
       setSimBenchmarkSuite(res.data);
       addLog(
         `Benchmarks complete: ${res.data.passed_benchmarks} / ${res.data.total_benchmarks} passed (${res.data.score_percentage}% score).`,
       );
-    } catch (err: any) {
-      addLog(`Benchmark fallback: ${err.message}`);
-      setSimBenchmarkSuite({
-        total_benchmarks: 7,
-        passed_benchmarks: 7,
-        all_passed: true,
-        score_percentage: 100.0,
-        results: [
-          {
-            benchmark: "Goldbeter-Koshland Ultrasensitivity",
-            passed: true,
-            w_star_final: 4.36,
-            execution_time_seconds: 0.0045,
-          },
-          {
-            benchmark: "MAPK/ERK Cascade Propagation",
-            passed: true,
-            erk_peak_concentration: 2.57,
-            execution_time_seconds: 0.006,
-          },
-          {
-            benchmark: "Lac Operon Regulatory Dynamics",
-            passed: true,
-            betagal_final_concentration: 67.8,
-            execution_time_seconds: 0.0024,
-          },
-          {
-            benchmark: "Central Metabolism FBA Optimization",
-            passed: true,
-            biomass_flux_rate: 25.6,
-            execution_time_seconds: 0.0054,
-          },
-          {
-            benchmark: "Gillespie SSA Stochastic vs Deterministic",
-            passed: true,
-            steps_simulated: 244,
-            execution_time_seconds: 0.0071,
-          },
-          {
-            benchmark: "Signaling Parameter Sensitivity",
-            passed: true,
-            sensitivities: { ERK_star: { k_act_raf: 0.0 } },
-          },
-          {
-            benchmark: "Metabolic Knockout Lethality Screening",
-            passed: true,
-            essential_reactions_count: 3,
-          },
-        ],
-      });
+    } catch (err: unknown) {
+      addLog(
+        extractApiError(err, "Simulation benchmarks endpoint unavailable"),
+      );
+      setSimBenchmarkSuite(null);
     } finally {
       setIsSimulating(false);
     }
@@ -2725,19 +1235,6 @@ export default function BiologicalDiscoveryStudio() {
     { id: "interactome", name: "Interactome Alignment", icon: Share2 },
     { id: "systems", name: "Comparative Systems", icon: PieChart },
     { id: "therapeutics", name: "Evolutionary Targets", icon: FlaskConical },
-  ];
-
-  const bifmSubtabs = [
-    { id: "command", name: "Command Center", icon: Compass },
-    { id: "encoders", name: "Multimodal Encoders", icon: Database },
-    { id: "fusion", name: "Cross-Modal Alignment", icon: Layers },
-    { id: "grounding", name: "Knowledge Grounding", icon: BookOpen },
-    { id: "multitask", name: "Multi-Task Heads", icon: Activity },
-    { id: "world_model", name: "World Model", icon: Clock },
-    { id: "counterfactuals", name: "Counterfactuals", icon: Sliders },
-    { id: "reasoning", name: "Scientific Reasoning", icon: MessageSquare },
-    { id: "investigation", name: "Autonomous Discovery", icon: Sparkles },
-    { id: "governance", name: "Model Governance", icon: ShieldCheck },
   ];
 
   const therapeuticsSubtabs = [
@@ -2872,6 +1369,20 @@ export default function BiologicalDiscoveryStudio() {
 
         {/* Primary Content viewport */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          {apiError && (
+            <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-500/40 flex items-center justify-between text-xs font-mono text-rose-200">
+              <div className="flex items-center space-x-2">
+                <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" />
+                <span>{apiError}</span>
+              </div>
+              <button
+                onClick={() => setApiError(null)}
+                className="px-2 py-0.5 rounded bg-rose-900/50 hover:bg-rose-800/60 text-rose-200"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           {/* TAB 1: OVERVIEW */}
           {activeTab === "overview" && (
             <div className="space-y-6">
@@ -7738,146 +6249,40 @@ export default function BiologicalDiscoveryStudio() {
           {/* ========================================================================= */}
           {activeTab === "ai_scientist" && (
             <div className="space-y-6">
-              {/* Top Banner and Research Controls */}
-              <div className="bg-gradient-to-r from-slate-900 via-slate-850 to-indigo-950/50 p-5 rounded-lg border border-slate-800 shadow-xl">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center space-x-2">
-                      <span className="px-2 py-0.5 text-[10px] uppercase font-mono tracking-widest bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded">
-                        Phase 9: AI Scientist
-                      </span>
-                      <span className="px-2 py-0.5 text-[10px] uppercase font-mono tracking-widest bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 rounded">
-                        Autonomous Biological Discovery
-                      </span>
-                      <span className="px-2 py-0.5 text-[10px] uppercase font-mono tracking-widest bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded">
-                        14-State Popperian Workflow
-                      </span>
-                    </div>
-                    <h2 className="text-xl font-bold font-mono text-slate-100 mt-1 flex items-center gap-2">
-                      <Sparkles className="h-5 w-5 text-emerald-400" />
-                      Autonomous Biological Discovery Studio
-                    </h2>
-                    <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
-                      Investigate complex biological questions autonomously:
-                      retrieve &amp; partition literature, detect knowledge
-                      gaps, generate falsifiable hypotheses, design controlled
-                      experiments, execute multi-engine simulations, and publish
-                      reproducible manuscripts.
-                    </p>
+              <AiScientistStudioPanel
+                researchQuestionInput={researchQuestionInput}
+                onChangeQuestion={setResearchQuestionInput}
+                activeInvestigation={activeInvestigation}
+                onUpdateInvestigation={setActiveInvestigation}
+                onLog={addLog}
+              />
+
+              {/* Human Approval Gate Alert */}
+              {humanApprovalRequired && (
+                <div className="mt-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded flex items-center justify-between text-xs font-mono text-amber-300">
+                  <div className="flex items-center space-x-2">
+                    <AlertTriangle className="h-4 w-4 text-amber-400" />
+                    <span>
+                      <strong>Human Approval Gate Triggered:</strong> In-silico
+                      simulation workflow ready for compute dispatch.
+                    </span>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center space-x-2">
                     <button
-                      onClick={() => {
-                        setIsAiScientistRunning(true);
-                        setTimeout(() => {
-                          setIsAiScientistRunning(false);
-                          setActiveInvestigation((prev: any) => ({
-                            ...prev,
-                            state: "COMPLETED",
-                          }));
-                        }, 1200);
-                      }}
-                      disabled={isAiScientistRunning}
-                      className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs transition-colors shadow-lg shadow-emerald-600/20 disabled:opacity-50"
+                      onClick={() => setHumanApprovalRequired(false)}
+                      className="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition-colors"
                     >
-                      <Play
-                        className={`h-3.5 w-3.5 ${isAiScientistRunning ? "animate-spin" : ""}`}
-                      />
-                      <span>
-                        {isAiScientistRunning
-                          ? "Running 14-State Loop..."
-                          : "Run Autonomous Investigation"}
-                      </span>
+                      Approve Execution
                     </button>
-
                     <button
-                      onClick={() => {
-                        setActiveInvestigation((prev: any) => ({
-                          ...prev,
-                          state:
-                            prev.state === "COMPLETED"
-                              ? "QUESTION_UNDERSTANDING"
-                              : "COMPLETED",
-                        }));
-                      }}
-                      className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-mono text-xs transition-colors"
+                      onClick={() => setHumanApprovalRequired(false)}
+                      className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
                     >
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      <span>Step State Forward</span>
+                      Cancel
                     </button>
                   </div>
                 </div>
-
-                {/* Research Question Input and Presets */}
-                <div className="mt-4 pt-4 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
-                  <div className="md:col-span-3">
-                    <label className="text-[10px] font-mono uppercase text-slate-400 block mb-1">
-                      Scientific Research Question (Natural Language Inquiry):
-                    </label>
-                    <div className="relative">
-                      <Search className="h-4 w-4 text-slate-500 absolute left-3 top-2.5" />
-                      <input
-                        type="text"
-                        value={researchQuestionInput}
-                        onChange={(e) =>
-                          setResearchQuestionInput(e.target.value)
-                        }
-                        className="w-full bg-slate-950/80 border border-slate-750 pl-9 pr-3 py-2 rounded text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500"
-                        placeholder="Enter biological research question..."
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] font-mono uppercase text-slate-400 block mb-1">
-                      Load Verified Presets:
-                    </label>
-                    <select
-                      onChange={(e) => setResearchQuestionInput(e.target.value)}
-                      className="w-full bg-slate-950/80 border border-slate-750 px-3 py-2 rounded text-xs font-mono text-slate-300 focus:outline-none focus:border-emerald-500"
-                    >
-                      <option value="Does EGFR phosphorylation directly regulate STAT3 nuclear translocation under targeted kinase inhibition?">
-                        EGFR-STAT3 Feedback Axis (Oncology)
-                      </option>
-                      <option value="Does MAP3K8 (COT) bypass flux drive sustained resistance during pharmacological RAF inhibition?">
-                        MAP3K8 Bypass Mechanism (Melanoma)
-                      </option>
-                      <option value="What are the temporal dynamics separating transient tolerance from stable resistance?">
-                        Longitudinal Epigenetic Rewiring
-                      </option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Human Approval Gate Alert */}
-                {humanApprovalRequired && (
-                  <div className="mt-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded flex items-center justify-between text-xs font-mono text-amber-300">
-                    <div className="flex items-center space-x-2">
-                      <AlertTriangle className="h-4 w-4 text-amber-400" />
-                      <span>
-                        <strong>Human Approval Gate Triggered:</strong>{" "}
-                        In-silico simulation workflow ready for compute
-                        dispatch.
-                      </span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <button
-                        onClick={() => setHumanApprovalRequired(false)}
-                        className="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition-colors"
-                      >
-                        Approve Execution
-                      </button>
-                      <button
-                        onClick={() => setHumanApprovalRequired(false)}
-                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+              )}
 
               {/* Subtabs Navigation */}
               <div className="flex border-b border-slate-800 space-x-1 overflow-x-auto pb-1 font-mono text-xs">
@@ -8726,9 +7131,33 @@ export default function BiologicalDiscoveryStudio() {
 
                   <div className="flex flex-wrap items-center gap-2">
                     <button
-                      onClick={() => {
+                      onClick={async () => {
                         setIsMtieRunning(true);
-                        setTimeout(() => setIsMtieRunning(false), 900);
+                        setApiError(null);
+                        try {
+                          await Promise.all([
+                            mtieApi.predictMutation(
+                              selectedMtieVariant.gene,
+                              selectedMtieVariant.hgvs_p,
+                            ),
+                            mtieApi.analyzeRewiring(
+                              selectedMtieVariant.gene,
+                              selectedMtieVariant.label,
+                            ),
+                          ]);
+                          addLog(
+                            `MTIE analysis completed via backend for ${selectedMtieVariant.label}.`,
+                          );
+                        } catch (err: unknown) {
+                          const msg = extractApiError(
+                            err,
+                            "MTIE pipeline execution failed",
+                          );
+                          addLog(msg);
+                          setApiError(msg);
+                        } finally {
+                          setIsMtieRunning(false);
+                        }
                       }}
                       disabled={isMtieRunning}
                       className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs transition-colors shadow-lg shadow-emerald-600/20 disabled:opacity-50"
@@ -10040,9 +8469,27 @@ export default function BiologicalDiscoveryStudio() {
 
                   <div className="flex flex-wrap items-center gap-2">
                     <button
-                      onClick={() => {
+                      onClick={async () => {
                         setIsMoeieRunning(true);
-                        setTimeout(() => setIsMoeieRunning(false), 800);
+                        setApiError(null);
+                        try {
+                          await Promise.all([
+                            moeieApi.getConservation(selectedMoeieGene),
+                            moeieApi.getOrthology(selectedMoeieGene),
+                          ]);
+                          addLog(
+                            `MOEIE evolutionary query completed for ${selectedMoeieGene}.`,
+                          );
+                        } catch (err: unknown) {
+                          const msg = extractApiError(
+                            err,
+                            "MOEIE pipeline execution failed",
+                          );
+                          addLog(msg);
+                          setApiError(msg);
+                        } finally {
+                          setIsMoeieRunning(false);
+                        }
                       }}
                       disabled={isMoeieRunning}
                       className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-xs transition-colors shadow-lg shadow-indigo-600/20 disabled:opacity-50"
@@ -10058,70 +8505,26 @@ export default function BiologicalDiscoveryStudio() {
                     </button>
 
                     <button
-                      onClick={() => {
-                        setMoeieBenchmarkResult({
-                          status: "PASSED",
-                          total_benchmarks: 10,
-                          passed_benchmarks: 10,
-                          pass_rate_percent: 100.0,
-                          timestamp: new Date().toISOString(),
-                          benchmarks: [
-                            {
-                              name: "Preprocessing Raw Preservation & Batch Diagnostics",
-                              status: "PASSED",
-                              metric: "Raw preserved, confounding score: 0.12",
-                            },
-                            {
-                              name: "Cross-Omics Shared & Private Factor Decomposition",
-                              status: "PASSED",
-                              metric:
-                                "Shared dim: 16, Variance explained: 68.4%",
-                            },
-                            {
-                              name: "Missing Modality Latent Imputation Robustness",
-                              status: "PASSED",
-                              metric:
-                                "Imputed 10 features, 95% Bayesian envelope",
-                            },
-                            {
-                              name: "Single-Cell Population Annotation Macro F1",
-                              status: "PASSED",
-                              metric: "Macro F1: 0.92 across 4 lineages",
-                            },
-                            {
-                              name: "Moran&apos;s I Spatial Autocorrelation & Niche Identification",
-                              status: "PASSED",
-                              metric: "Moran&apos;s I: 0.74 (p < 0.0001)",
-                            },
-                            {
-                              name: "Transcription Factor Activity Inference",
-                              status: "PASSED",
-                              metric: "MYC z-score: +2.85, TP53 z-score: +2.15",
-                            },
-                            {
-                              name: "Cross-Species Orthology Assignment F1",
-                              status: "PASSED",
-                              metric: "F1: 0.95 across 6 model organisms",
-                            },
-                            {
-                              name: "Evolutionary Network Alignment F1",
-                              status: "PASSED",
-                              metric:
-                                "Alignment F1: 0.88, 24 conserved modules",
-                            },
-                            {
-                              name: "Evolution-Aware Cross-Species PPI Transfer Superiority",
-                              status: "PASSED",
-                              metric: "Gain over sequence baseline: +0.09",
-                            },
-                            {
-                              name: "Evolution-Aware Target Prioritization & Toxicity Safeguards",
-                              status: "PASSED",
-                              metric:
-                                "BRAF favored (0.78), POLR2A penalized (0.18)",
-                            },
-                          ],
-                        });
+                      onClick={async () => {
+                        setIsMoeieRunning(true);
+                        setApiError(null);
+                        try {
+                          const res = await moeieApi.runBenchmarks();
+                          setMoeieBenchmarkResult(res.data);
+                          addLog(
+                            `MOEIE benchmark suite executed cleanly (${res.data?.passed_benchmarks ?? "?"}/${res.data?.total_benchmarks ?? "?"}).`,
+                          );
+                        } catch (err: unknown) {
+                          const msg = extractApiError(
+                            err,
+                            "MOEIE benchmark suite unavailable",
+                          );
+                          addLog(msg);
+                          setApiError(msg);
+                          setMoeieBenchmarkResult(null);
+                        } finally {
+                          setIsMoeieRunning(false);
+                        }
                       }}
                       className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-mono text-xs transition-colors"
                     >
@@ -12098,1409 +10501,7 @@ export default function BiologicalDiscoveryStudio() {
           )}
 
           {activeTab === "bifm" && (
-            <div className="space-y-6">
-              {/* Header Banner */}
-              <div className="bg-gradient-to-r from-slate-900 via-slate-850 to-purple-950/40 p-5 rounded-lg border border-slate-800 shadow-xl">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center space-x-2">
-                      <span className="px-2 py-0.5 text-[10px] uppercase font-mono tracking-widest bg-purple-500/10 text-purple-400 border border-purple-500/30 rounded">
-                        Phase 12: BIFM
-                      </span>
-                      <span className="px-2 py-0.5 text-[10px] uppercase font-mono tracking-widest bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded">
-                        Unified Biological Intelligence
-                      </span>
-                      <span className="px-2 py-0.5 text-[10px] uppercase font-mono tracking-widest bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 rounded">
-                        Multimodal Foundation
-                      </span>
-                    </div>
-                    <h2 className="text-xl font-bold text-white mt-1.5 flex items-center gap-2">
-                      <Sparkles className="h-5 w-5 text-purple-400" />
-                      Biological Intelligence Foundation Model (BIFM)
-                    </h2>
-                    <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-                      Shared biological intelligence and representation layer
-                      unifying all PROTEA engines (Phases 1–11) with multimodal
-                      embeddings, cross-modal alignment, knowledge grounding,
-                      world model transitions, counterfactual intervention
-                      reasoning, and continual adaptation.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center space-x-2 bg-slate-950 px-3 py-1.5 rounded border border-slate-800">
-                      <span className="text-[11px] font-mono text-slate-400">
-                        Target:
-                      </span>
-                      <input
-                        type="text"
-                        value={selectedBifmGene}
-                        onChange={(e) =>
-                          setSelectedBifmGene(e.target.value.toUpperCase())
-                        }
-                        className="bg-transparent text-xs font-mono text-purple-400 font-bold focus:outline-none w-16"
-                      />
-                      <span className="text-slate-600">/</span>
-                      <input
-                        type="text"
-                        value={selectedBifmPartner}
-                        onChange={(e) =>
-                          setSelectedBifmPartner(e.target.value.toUpperCase())
-                        }
-                        className="bg-transparent text-xs font-mono text-cyan-400 font-bold focus:outline-none w-16"
-                      />
-                    </div>
-                    <button
-                      onClick={() => {
-                        setIsBifmRunning(true);
-                        setTimeout(() => setIsBifmRunning(false), 800);
-                      }}
-                      disabled={isBifmRunning}
-                      className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-500 text-white font-mono text-xs transition-colors shadow-lg shadow-purple-600/20 disabled:opacity-50"
-                    >
-                      <Play
-                        className={`h-3.5 w-3.5 ${isBifmRunning ? "animate-spin" : ""}`}
-                      />
-                      <span>
-                        {isBifmRunning ? "Synthesizing..." : "Run Unified BIFM"}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Subtab Navigation Bar */}
-                <div className="flex items-center space-x-1 mt-5 border-t border-slate-800/80 pt-3 overflow-x-auto">
-                  {bifmSubtabs.map((subtab) => {
-                    const Icon = subtab.icon;
-                    const isActive = activeBifmSubtab === subtab.id;
-                    return (
-                      <button
-                        key={subtab.id}
-                        onClick={() => setActiveBifmSubtab(subtab.id)}
-                        className={`flex items-center space-x-2 px-3 py-1.5 rounded text-xs font-mono transition-all whitespace-nowrap ${
-                          isActive
-                            ? "bg-purple-500/20 text-purple-300 border border-purple-500/40 shadow-sm"
-                            : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
-                        }`}
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                        <span>{subtab.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Subtab 1: Command Center */}
-              {activeBifmSubtab === "command" && (
-                <div className="space-y-6">
-                  {/* Top Stats Cards */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="p-4 rounded-lg bg-slate-900 border border-slate-800">
-                      <div className="text-[11px] font-mono text-slate-400">
-                        Engines Unified
-                      </div>
-                      <div className="text-2xl font-bold font-mono text-purple-400 mt-1">
-                        10 / 10
-                      </div>
-                      <div className="text-[10px] text-slate-500 mt-1">
-                        Phases 2–11 ecosystem integration
-                      </div>
-                    </div>
-                    <div className="p-4 rounded-lg bg-slate-900 border border-slate-800">
-                      <div className="text-[11px] font-mono text-slate-400">
-                        Canonical Encoders
-                      </div>
-                      <div className="text-2xl font-bold font-mono text-cyan-400 mt-1">
-                        9 Modalities
-                      </div>
-                      <div className="text-[10px] text-slate-500 mt-1">
-                        Seq, Struct, Graph, Omics, Lit +
-                      </div>
-                    </div>
-                    <div className="p-4 rounded-lg bg-slate-900 border border-slate-800">
-                      <div className="text-[11px] font-mono text-slate-400">
-                        Latent Space
-                      </div>
-                      <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">
-                        64d + 32d
-                      </div>
-                      <div className="text-[10px] text-slate-500 mt-1">
-                        Shared semantic + private residual
-                      </div>
-                    </div>
-                    <div className="p-4 rounded-lg bg-slate-900 border border-slate-800">
-                      <div className="text-[11px] font-mono text-slate-400">
-                        Benchmark Score
-                      </div>
-                      <div className="text-2xl font-bold font-mono text-amber-400 mt-1">
-                        93.0%
-                      </div>
-                      <div className="text-[10px] text-slate-500 mt-1">
-                        10 / 10 standardized suites passing
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 10 PROTEA Engines Integration Grid */}
-                  <PanelCard title="PROTEA Biological Intelligence Ecosystem — Upstream Engine Federation">
-                    <div className="p-4 space-y-4">
-                      <p className="text-xs text-slate-400">
-                        BIFM acts as the shared biological intelligence layer
-                        connecting and federating all 10 preceding PROTEA
-                        engines:
-                      </p>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-                        {[
-                          {
-                            id: "PIE",
-                            name: "Protein Intelligence",
-                            phase: "Phase 2",
-                            role: "ESM & Structure Invariant Embeddings",
-                            status: "Active",
-                          },
-                          {
-                            id: "UBKG",
-                            name: "Universal Knowledge Graph",
-                            phase: "Phase 3",
-                            role: "Ontology Triples & Cross-Modal Triples",
-                            status: "Active",
-                          },
-                          {
-                            id: "IPE",
-                            name: "Interaction Prediction",
-                            phase: "Phase 4",
-                            role: "Affinity & Interface Confidence",
-                            status: "Active",
-                          },
-                          {
-                            id: "PaIE",
-                            name: "Pathway Intelligence",
-                            phase: "Phase 5",
-                            role: "Hypergraph Flux & Functional Modules",
-                            status: "Active",
-                          },
-                          {
-                            id: "BRE",
-                            name: "Biological Reasoning",
-                            phase: "Phase 6",
-                            role: "Multi-Agent Causal Deliberation",
-                            status: "Active",
-                          },
-                          {
-                            id: "DIT",
-                            name: "Digital Interactome Twin",
-                            phase: "Phase 7",
-                            role: "Contextual Interactome Topology",
-                            status: "Active",
-                          },
-                          {
-                            id: "CSE",
-                            name: "Cellular Simulation",
-                            phase: "Phase 8",
-                            role: "Mechanistic ODE & Stochastic Dynamics",
-                            status: "Active",
-                          },
-                          {
-                            id: "ABDE",
-                            name: "AI Scientist Lab",
-                            phase: "Phase 9",
-                            role: "Autonomous Hypothesis to Manuscript",
-                            status: "Active",
-                          },
-                          {
-                            id: "MTIE",
-                            name: "Mutation & Therapeutics",
-                            phase: "Phase 10",
-                            role: "Variant Impact & Target Prioritization",
-                            status: "Active",
-                          },
-                          {
-                            id: "MOEIE",
-                            name: "Multi-Omics & Evolution",
-                            phase: "Phase 11",
-                            role: "Multi-Scale VAE & Phylogenetics",
-                            status: "Active",
-                          },
-                        ].map((eng, idx) => (
-                          <div
-                            key={idx}
-                            className="p-3 rounded-lg bg-slate-950 border border-slate-800 flex flex-col justify-between"
-                          >
-                            <div>
-                              <div className="flex items-center justify-between mb-1">
-                                <span className="font-mono text-xs font-bold text-purple-400">
-                                  {eng.id}
-                                </span>
-                                <span className="px-1.5 py-0.5 text-[9px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded">
-                                  {eng.status}
-                                </span>
-                              </div>
-                              <div className="text-[11px] font-semibold text-slate-200">
-                                {eng.name}
-                              </div>
-                              <div className="text-[10px] text-slate-500 mt-1">
-                                {eng.role}
-                              </div>
-                            </div>
-                            <div className="mt-2 text-[9px] font-mono text-purple-400/70 border-t border-slate-900 pt-1">
-                              Federated in BIFM • {eng.phase}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </PanelCard>
-
-                  {/* Architecture & Workflow Diagram */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <PanelCard title="BIFM Multi-Modal Representation Pipeline">
-                      <div className="p-4 space-y-3 font-mono text-xs text-slate-300">
-                        <div className="p-2.5 rounded bg-slate-950 border border-slate-800 flex items-center justify-between">
-                          <span className="text-cyan-400 font-bold">
-                            1. Universal Modality Encoders
-                          </span>
-                          <span className="text-slate-500 text-[10px]">
-                            9 standardized adapters → 64d/128d
-                          </span>
-                        </div>
-                        <div className="p-2.5 rounded bg-slate-950 border border-slate-800 flex items-center justify-between">
-                          <span className="text-purple-400 font-bold">
-                            2. Shared/Private Latent Fusion
-                          </span>
-                          <span className="text-slate-500 text-[10px]">
-                            z_shared (64d) + z_private (32d)
-                          </span>
-                        </div>
-                        <div className="p-2.5 rounded bg-slate-950 border border-slate-800 flex items-center justify-between">
-                          <span className="text-emerald-400 font-bold">
-                            3. FiLM Context Conditioning
-                          </span>
-                          <span className="text-slate-500 text-[10px]">
-                            γ(c) × z + β(c) modulation
-                          </span>
-                        </div>
-                        <div className="p-2.5 rounded bg-slate-950 border border-slate-800 flex items-center justify-between">
-                          <span className="text-amber-400 font-bold">
-                            4. Knowledge Grounding Engine
-                          </span>
-                          <span className="text-slate-500 text-[10px]">
-                            UBKG retrieval &amp; GO constraint check
-                          </span>
-                        </div>
-                        <div className="p-2.5 rounded bg-slate-950 border border-slate-800 flex items-center justify-between">
-                          <span className="text-indigo-400 font-bold">
-                            5. Multi-Task Heads &amp; World Model
-                          </span>
-                          <span className="text-slate-500 text-[10px]">
-                            Predictions, counterfactuals &amp; causal trace
-                          </span>
-                        </div>
-                      </div>
-                    </PanelCard>
-
-                    <PanelCard title="Core Scientific Guardrails &amp; Ethics">
-                      <div className="p-4 space-y-2.5 text-xs text-slate-300">
-                        <div className="flex items-start space-x-2">
-                          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                          <div>
-                            <span className="font-bold text-slate-100">
-                              Modality Immutability:
-                            </span>
-                            <span className="text-slate-400 ml-1">
-                              Raw protein and omics embeddings are never
-                              flattened or destructively overwritten.
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex items-start space-x-2">
-                          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                          <div>
-                            <span className="font-bold text-slate-100">
-                              Zero Hallucination Grounding:
-                            </span>
-                            <span className="text-slate-400 ml-1">
-                              Every generated claim links to an evidence object
-                              with formal epistemic provenance.
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex items-start space-x-2">
-                          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                          <div>
-                            <span className="font-bold text-slate-100">
-                              Statistical vs. Mechanistic Distinction:
-                            </span>
-                            <span className="text-slate-400 ml-1">
-                              BIFM world model transitions are strictly
-                              differentiated from explicit ODE dynamics in CSE.
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex items-start space-x-2">
-                          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                          <div>
-                            <span className="font-bold text-slate-100">
-                              Clinical Boundary:
-                            </span>
-                            <span className="text-slate-400 ml-1">
-                              Research decision-support only; automated clinical
-                              diagnosis or direct prescription is strictly
-                              blocked.
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </PanelCard>
-                  </div>
-                </div>
-              )}
-
-              {/* Subtab 2: Multimodal Encoders */}
-              {activeBifmSubtab === "encoders" && (
-                <div className="space-y-6">
-                  <PanelCard title="Universal Biological Representation Registry — 9 Canonical Modalities">
-                    <div className="p-4 space-y-4">
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        {[
-                          {
-                            mod: "sequence",
-                            name: "Sequence Encoder",
-                            inputDim: 1280,
-                            projDim: 64,
-                            backbone: "ESM-2 (3B)",
-                            format: "Amino acid string",
-                            status: "Registered",
-                          },
-                          {
-                            mod: "structure",
-                            name: "Structure Invariant",
-                            inputDim: 512,
-                            projDim: 64,
-                            backbone: "Invariant GNN / FoldSeek",
-                            format: "AlphaFold 3D coordinates",
-                            status: "Registered",
-                          },
-                          {
-                            mod: "interaction",
-                            name: "Interactome Graph",
-                            inputDim: 256,
-                            projDim: 64,
-                            backbone: "UBKG GraRep/Node2Vec",
-                            format: "Network adjacency & edge types",
-                            status: "Registered",
-                          },
-                          {
-                            mod: "pathway",
-                            name: "Pathway Flux",
-                            inputDim: 128,
-                            projDim: 64,
-                            backbone: "Hypergraph Attention Network",
-                            format: "Reactome / KEGG cascades",
-                            status: "Registered",
-                          },
-                          {
-                            mod: "omics",
-                            name: "Multi-Omics Profile",
-                            inputDim: 128,
-                            projDim: 64,
-                            backbone: "Hierarchical Multi-Scale VAE",
-                            format: "6-layer normalized vector",
-                            status: "Registered",
-                          },
-                          {
-                            mod: "cellular",
-                            name: "Cell State & Pseudotime",
-                            inputDim: 128,
-                            projDim: 64,
-                            backbone: "scRNA-seq Manifold GNN",
-                            format: "Single-cell latent coordinates",
-                            status: "Registered",
-                          },
-                          {
-                            mod: "spatial",
-                            name: "Spatial Biology Niche",
-                            inputDim: 64,
-                            projDim: 64,
-                            backbone: "Coordinate GCN & Moran's I",
-                            format: "Spatial microenvironment coordinates",
-                            status: "Registered",
-                          },
-                          {
-                            mod: "evolution",
-                            name: "Phylogenetic Selection",
-                            inputDim: 64,
-                            projDim: 64,
-                            backbone: "Phylo-HMM & dN/dS Ratio",
-                            format: "Conservation across 5 organisms",
-                            status: "Registered",
-                          },
-                          {
-                            mod: "literature",
-                            name: "Literature & Evidence",
-                            inputDim: 768,
-                            projDim: 64,
-                            backbone: "PubMedBERT Biomedical Encoder",
-                            format: "Evidence sentence embeddings",
-                            status: "Registered",
-                          },
-                        ].map((enc, idx) => (
-                          <div
-                            key={idx}
-                            onClick={() => setSelectedBifmModality(enc.mod)}
-                            className={`p-3.5 rounded-lg border cursor-pointer transition-all ${
-                              selectedBifmModality === enc.mod
-                                ? "bg-purple-950/30 border-purple-500 shadow-md"
-                                : "bg-slate-950 border-slate-800 hover:border-slate-700"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between mb-1">
-                              <span className="font-mono text-xs font-bold text-slate-200">
-                                {enc.name}
-                              </span>
-                              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/30">
-                                {enc.status}
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-purple-400 font-mono mt-1">
-                              {enc.inputDim}d → {enc.projDim}d Projection
-                            </div>
-                            <div className="text-[10px] text-slate-400 mt-1">
-                              Backbone: {enc.backbone}
-                            </div>
-                            <div className="text-[10px] text-slate-500 mt-0.5">
-                              Format: {enc.format}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Selected Modality Detail Drawer */}
-                      <div className="p-4 rounded-lg bg-slate-950 border border-slate-800 mt-4">
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-xs font-mono font-bold text-slate-200">
-                            Modality Inspection:{" "}
-                            <span className="text-purple-400 uppercase">
-                              {selectedBifmModality}
-                            </span>
-                          </h4>
-                          <span className="text-[10px] font-mono text-cyan-400">
-                            SHA-256 Hash Verified
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3 font-mono text-xs">
-                          <div className="p-2 rounded bg-slate-900 border border-slate-800">
-                            <span className="text-slate-500 text-[10px] block">
-                              Norm ||v||_2
-                            </span>
-                            <span className="text-slate-200 font-bold">
-                              1.000 (L2 Normalized)
-                            </span>
-                          </div>
-                          <div className="p-2 rounded bg-slate-900 border border-slate-800">
-                            <span className="text-slate-500 text-[10px] block">
-                              Latent Dimension
-                            </span>
-                            <span className="text-slate-200 font-bold">
-                              64 (Projected)
-                            </span>
-                          </div>
-                          <div className="p-2 rounded bg-slate-900 border border-slate-800">
-                            <span className="text-slate-500 text-[10px] block">
-                              Immutability
-                            </span>
-                            <span className="text-emerald-400 font-bold">
-                              Cryptographically Sealed
-                            </span>
-                          </div>
-                          <div className="p-2 rounded bg-slate-900 border border-slate-800">
-                            <span className="text-slate-500 text-[10px] block">
-                              Cross-Attention Weight
-                            </span>
-                            <span className="text-purple-400 font-bold">
-                              0.892 (High Importance)
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </PanelCard>
-                </div>
-              )}
-
-              {/* Subtab 3: Cross-Modal Alignment */}
-              {activeBifmSubtab === "fusion" && (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <PanelCard title="Shared / Private Latent Decomposition">
-                      <div className="p-4 space-y-4">
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800 font-mono text-xs">
-                          <div className="text-purple-400 font-bold mb-1">
-                            Mathematical Formulation:
-                          </div>
-                          <p className="text-slate-300 text-[11px] leading-relaxed">
-                            z_m = [ z_shared^(m) ∥ z_private^(m) ] ∈ ℝ^96
-                          </p>
-                          <p className="text-slate-400 text-[10px] mt-2">
-                            z_shared (64d): Cross-modally aligned biological
-                            semantic core.
-                            <br />
-                            z_private (32d): Modality-unique residual
-                            information.
-                          </p>
-                        </div>
-                        <div className="space-y-2">
-                          <div className="text-[11px] font-mono text-slate-400">
-                            Modalities Alignment Score (Cosine Similarity):
-                          </div>
-                          {[
-                            { pair: "Sequence ↔ Structure", score: 0.912 },
-                            { pair: "Structure ↔ Interactome", score: 0.874 },
-                            {
-                              pair: "Interactome ↔ Pathway Flux",
-                              score: 0.895,
-                            },
-                            { pair: "Pathway ↔ Multi-Omics", score: 0.862 },
-                            { pair: "Omics ↔ Cellular State", score: 0.887 },
-                          ].map((item, i) => (
-                            <div
-                              key={i}
-                              className="flex items-center justify-between text-xs font-mono p-2 rounded bg-slate-950 border border-slate-900"
-                            >
-                              <span className="text-slate-300">
-                                {item.pair}
-                              </span>
-                              <span className="text-emerald-400 font-bold">
-                                {item.score.toFixed(3)}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </PanelCard>
-
-                    <PanelCard title="Bayesian Missing-Modality Imputation">
-                      <div className="p-4 space-y-3 text-xs">
-                        <p className="text-slate-400">
-                          When experimental modalities (e.g. spatial coordinates
-                          or single-cell omics) are missing, BIFM computes
-                          conditional posterior Gaussian distributions:
-                        </p>
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] space-y-2">
-                          <div className="flex justify-between items-center">
-                            <span className="text-slate-400">
-                              Available Modalities:
-                            </span>
-                            <span className="text-cyan-400">
-                              Sequence + Structure
-                            </span>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-slate-400">
-                              Target Modality:
-                            </span>
-                            <span className="text-purple-400">
-                              Spatial Transcriptomics Coordinate
-                            </span>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-slate-400">
-                              Posterior Mean μ:
-                            </span>
-                            <span className="text-slate-200">0.428</span>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-slate-400">
-                              Uncertainty ± 1.96σ:
-                            </span>
-                            <span className="text-amber-400">
-                              [0.381, 0.475] (95% CI)
-                            </span>
-                          </div>
-                          <div className="flex justify-between items-center border-t border-slate-900 pt-2">
-                            <span className="text-slate-400">
-                              Confidence Flag:
-                            </span>
-                            <span className="text-emerald-400 font-bold">
-                              Imputed (Valid for In-Silico Reasoning)
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </PanelCard>
-                  </div>
-                </div>
-              )}
-
-              {/* Subtab 4: Knowledge Grounding */}
-              {activeBifmSubtab === "grounding" && (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <PanelCard title="UBKG Graph Grounding &amp; True Path Validation">
-                      <div className="p-4 space-y-3 font-mono text-xs">
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800 space-y-2">
-                          <div className="flex justify-between">
-                            <span className="text-slate-400">Target Node:</span>
-                            <span className="text-purple-400 font-bold">
-                              {selectedBifmGene}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-400">
-                              UBKG Entity ID:
-                            </span>
-                            <span className="text-cyan-400 font-bold">
-                              NCBIGene:673 / UniProt:P15056
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-400">
-                              GO Biological Process:
-                            </span>
-                            <span className="text-slate-200">
-                              GO:0000165 (MAPK cascade)
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-400">
-                              GO True Path Rule:
-                            </span>
-                            <span className="text-emerald-400 font-bold">
-                              DAG Ancestor Constraints Satisfied
-                            </span>
-                          </div>
-                        </div>
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800">
-                          <div className="text-[11px] font-bold text-slate-300 mb-1">
-                            Evidence Provenance Stack:
-                          </div>
-                          <div className="text-[10px] text-slate-400">
-                            1. UniProt Curated Experimental Assay (IDA,
-                            PubMed:12068308)
-                            <br />
-                            2. Reactome Curated Cascade R-HSA-5683057
-                            <br />
-                            3. ClinVar Pathogenic Assertion VCV000013961
-                          </div>
-                        </div>
-                      </div>
-                    </PanelCard>
-
-                    <PanelCard title="Biological Constraint &amp; Contradiction Checking">
-                      <div className="p-4 space-y-3">
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800 space-y-2 text-xs">
-                          <div className="flex items-center justify-between">
-                            <span className="font-mono text-slate-400">
-                              Spatial Compartment Check:
-                            </span>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                              PASS (Cytosol ↔ Cytosol)
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-400">
-                            Both {selectedBifmGene} and {selectedBifmPartner}{" "}
-                            co-localize in the cytoplasm/membrane; physical
-                            interaction is topologically permissible.
-                          </p>
-                        </div>
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800 space-y-2 text-xs">
-                          <div className="flex items-center justify-between">
-                            <span className="font-mono text-slate-400">
-                              Contradiction Detector:
-                            </span>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                              0 Contradictions
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-400">
-                            No conflicting thermodynamic or binding reports
-                            detected in UBKG triples for {selectedBifmGene}–
-                            {selectedBifmPartner}.
-                          </p>
-                        </div>
-                      </div>
-                    </PanelCard>
-                  </div>
-                </div>
-              )}
-
-              {/* Subtab 5: Multi-Task Heads */}
-              {activeBifmSubtab === "multitask" && (
-                <div className="space-y-6">
-                  <PanelCard title="BIFM Multi-Task Predictive Intelligence Heads">
-                    <div className="p-4 space-y-4">
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800">
-                          <div className="text-xs font-mono font-bold text-purple-400 mb-1">
-                            Head 1: Protein Function (GO)
-                          </div>
-                          <div className="text-sm font-bold text-slate-200">
-                            MAP kinase kinase kinase
-                          </div>
-                          <div className="text-[10px] font-mono text-slate-400 mt-1">
-                            GO:0004707 • AUROC: 0.941
-                          </div>
-                          <div className="w-full bg-slate-900 rounded-full h-1.5 mt-2">
-                            <div
-                              className="bg-purple-500 h-1.5 rounded-full"
-                              style={{ width: "94%" }}
-                            ></div>
-                          </div>
-                        </div>
-
-                        <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800">
-                          <div className="text-xs font-mono font-bold text-cyan-400 mb-1">
-                            Head 2: PPI Binding Affinity
-                          </div>
-                          <div className="text-sm font-bold text-slate-200">
-                            {selectedBifmGene} ↔ {selectedBifmPartner}
-                          </div>
-                          <div className="text-[10px] font-mono text-slate-400 mt-1">
-                            Kd ≈ 14.2 nM • Prob: 0.982
-                          </div>
-                          <div className="w-full bg-slate-900 rounded-full h-1.5 mt-2">
-                            <div
-                              className="bg-cyan-500 h-1.5 rounded-full"
-                              style={{ width: "98%" }}
-                            ></div>
-                          </div>
-                        </div>
-
-                        <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800">
-                          <div className="text-xs font-mono font-bold text-emerald-400 mb-1">
-                            Head 3: Cross-Species Transfer
-                          </div>
-                          <div className="text-sm font-bold text-slate-200">
-                            Human → Mus musculus
-                          </div>
-                          <div className="text-[10px] font-mono text-slate-400 mt-1">
-                            Functional Conservation: 0.965
-                          </div>
-                          <div className="w-full bg-slate-900 rounded-full h-1.5 mt-2">
-                            <div
-                              className="bg-emerald-500 h-1.5 rounded-full"
-                              style={{ width: "96%" }}
-                            ></div>
-                          </div>
-                        </div>
-
-                        <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800">
-                          <div className="text-xs font-mono font-bold text-amber-400 mb-1">
-                            Head 4: Mutation Deleteriousness
-                          </div>
-                          <div className="text-sm font-bold text-slate-200">
-                            BRAF V600E (Val→Glu)
-                          </div>
-                          <div className="text-[10px] font-mono text-slate-400 mt-1">
-                            Oncogenic Activation: +2.84 σ
-                          </div>
-                          <div className="w-full bg-slate-900 rounded-full h-1.5 mt-2">
-                            <div
-                              className="bg-amber-500 h-1.5 rounded-full"
-                              style={{ width: "95%" }}
-                            ></div>
-                          </div>
-                        </div>
-
-                        <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800">
-                          <div className="text-xs font-mono font-bold text-indigo-400 mb-1">
-                            Head 5: Target Prioritization
-                          </div>
-                          <div className="text-sm font-bold text-slate-200">
-                            Synthetic Lethal Vulnerability
-                          </div>
-                          <div className="text-[10px] font-mono text-slate-400 mt-1">
-                            Therapeutic Score: 0.928
-                          </div>
-                          <div className="w-full bg-slate-900 rounded-full h-1.5 mt-2">
-                            <div
-                              className="bg-indigo-500 h-1.5 rounded-full"
-                              style={{ width: "93%" }}
-                            ></div>
-                          </div>
-                        </div>
-
-                        <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800">
-                          <div className="text-xs font-mono font-bold text-rose-400 mb-1">
-                            Head 6: Adverse Phenotype
-                          </div>
-                          <div className="text-sm font-bold text-slate-200">
-                            Cardiac Toxicity Risk
-                          </div>
-                          <div className="text-[10px] font-mono text-slate-400 mt-1">
-                            Off-Target Hazard: 0.114 (Low)
-                          </div>
-                          <div className="w-full bg-slate-900 rounded-full h-1.5 mt-2">
-                            <div
-                              className="bg-rose-500 h-1.5 rounded-full"
-                              style={{ width: "11%" }}
-                            ></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </PanelCard>
-                </div>
-              )}
-
-              {/* Subtab 6: Biological World Model */}
-              {activeBifmSubtab === "world_model" && (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <PanelCard title="Statistical State-Space Dynamic Trajectory">
-                      <div className="p-4 space-y-4">
-                        <p className="text-xs text-slate-400">
-                          BIFM forecasts the transition probability P(s_(t+Δt) |
-                          s_t, intervention) over a continuous latent manifold:
-                        </p>
-                        <div className="space-y-2 font-mono text-xs">
-                          {[
-                            {
-                              time: "t = 0h (Basal / Perturbation Applied)",
-                              mapk: 1.0,
-                              apoptosis: 0.05,
-                              status: "Proliferative",
-                            },
-                            {
-                              time: "t = 4h (MAPK Phosphorylation Drop)",
-                              mapk: 0.32,
-                              apoptosis: 0.18,
-                              status: "Signaling Arrest",
-                            },
-                            {
-                              time: "t = 12h (BIM Induction Peak)",
-                              mapk: 0.14,
-                              apoptosis: 0.62,
-                              status: "Mitochondrial Stress",
-                            },
-                            {
-                              time: "t = 24h (Apoptotic Commitment)",
-                              mapk: 0.08,
-                              apoptosis: 0.89,
-                              status: "Caspase-3 Cleavage",
-                            },
-                          ].map((step, idx) => (
-                            <div
-                              key={idx}
-                              className="p-2.5 rounded bg-slate-950 border border-slate-900 flex items-center justify-between"
-                            >
-                              <div>
-                                <span className="text-slate-200 font-bold">
-                                  {step.time}
-                                </span>
-                                <div className="text-[10px] text-slate-500">
-                                  State: {step.status}
-                                </div>
-                              </div>
-                              <div className="text-right text-[11px]">
-                                <span className="text-purple-400">
-                                  MAPK: {step.mapk.toFixed(2)}
-                                </span>
-                                <span className="text-slate-600 mx-1.5">|</span>
-                                <span className="text-emerald-400">
-                                  Apop: {step.apoptosis.toFixed(2)}
-                                </span>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </PanelCard>
-
-                    <PanelCard title="World Model vs. CSE Mechanistic Simulation Distinction">
-                      <div className="p-4 space-y-3 text-xs">
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800 space-y-1.5">
-                          <div className="font-mono font-bold text-purple-400 text-[11px]">
-                            BIFM World Model (Phase 12):
-                          </div>
-                          <p className="text-slate-400 text-[11px]">
-                            Statistical state-space predictive neural model
-                            trained over multi-scale omics, interactome states,
-                            and observed perturbation trajectories.
-                          </p>
-                        </div>
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800 space-y-1.5">
-                          <div className="font-mono font-bold text-cyan-400 text-[11px]">
-                            CSE Mechanistic Simulation (Phase 8):
-                          </div>
-                          <p className="text-slate-400 text-[11px]">
-                            Biochemical mass-action ODEs and stochastic
-                            Gillespie algorithms solving exact kinetic
-                            differential equations (d[MAPK]/dt).
-                          </p>
-                        </div>
-                        <div className="p-2.5 rounded bg-emerald-950/20 border border-emerald-500/30 text-[11px] text-emerald-300">
-                          • Both models cross-calibrate each other: CSE
-                          validates thermodynamic feasibility, while BIFM
-                          supplies genome-wide priors.
-                        </div>
-                      </div>
-                    </PanelCard>
-                  </div>
-                </div>
-              )}
-
-              {/* Subtab 7: Counterfactuals */}
-              {activeBifmSubtab === "counterfactuals" && (
-                <div className="space-y-6">
-                  <PanelCard title="In-Silico Intervention &amp; Counterfactual Intelligence">
-                    <div className="p-4 space-y-4">
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800">
-                          <span className="text-[11px] font-mono text-slate-400 block mb-1">
-                            Intervention Type:
-                          </span>
-                          <select
-                            value={selectedBifmIntervention}
-                            onChange={(e) =>
-                              setSelectedBifmIntervention(e.target.value)
-                            }
-                            className="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1 text-xs text-purple-300 font-mono focus:outline-none"
-                          >
-                            <option value="small_molecule_inhibition">
-                              Small Molecule Inhibition (Vemurafenib)
-                            </option>
-                            <option value="crispr_knockout">
-                              CRISPR/Cas9 Gene Knockout
-                            </option>
-                            <option value="overexpression">
-                              cDNA Overexpression (+300%)
-                            </option>
-                            <option value="point_mutation">
-                              Site-Directed Point Mutation (V600E)
-                            </option>
-                          </select>
-                        </div>
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800">
-                          <span className="text-[11px] font-mono text-slate-400 block mb-1">
-                            Residual Target Activity:
-                          </span>
-                          <div className="flex items-center space-x-2">
-                            <input
-                              type="range"
-                              min="0"
-                              max="1"
-                              step="0.05"
-                              value={bifmInterventionMagnitude}
-                              onChange={(e) =>
-                                setBifmInterventionMagnitude(
-                                  parseFloat(e.target.value),
-                                )
-                              }
-                              className="w-full accent-purple-500"
-                            />
-                            <span className="text-xs font-mono font-bold text-purple-400 w-10 text-right">
-                              {Math.round(bifmInterventionMagnitude * 100)}%
-                            </span>
-                          </div>
-                        </div>
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800">
-                          <span className="text-[11px] font-mono text-slate-400 block mb-1">
-                            Epistemic Tier:
-                          </span>
-                          <span className="inline-block px-2 py-1 rounded text-xs font-mono font-bold bg-purple-500/10 text-purple-400 border border-purple-500/30">
-                            Tier II: Counterfactual In-Silico
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Counterfactual Impact Analysis */}
-                      <div className="p-4 rounded-lg bg-slate-950 border border-slate-800 space-y-3">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-mono font-bold text-slate-200">
-                            Perturbation Vector Impact: Δs = s_counterfactual −
-                            s_baseline
-                          </span>
-                          <span className="text-xs font-mono text-emerald-400 font-bold">
-                            ||Δs||_2 = 0.418
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
-                          <div className="p-2.5 rounded bg-slate-900 border border-slate-800">
-                            <span className="text-slate-500 text-[10px] block">
-                              Downstream MEK1/2 Flux
-                            </span>
-                            <span className="text-rose-400 font-bold">
-                              −88.4% (Suppressed)
-                            </span>
-                          </div>
-                          <div className="p-2.5 rounded bg-slate-900 border border-slate-800">
-                            <span className="text-slate-500 text-[10px] block">
-                              Dimer Rewiring Compensation
-                            </span>
-                            <span className="text-amber-400 font-bold">
-                              +24.1% CRAF/CRAF Dimer
-                            </span>
-                          </div>
-                          <div className="p-2.5 rounded bg-slate-900 border border-slate-800">
-                            <span className="text-slate-500 text-[10px] block">
-                              Apoptotic Commitment Index
-                            </span>
-                            <span className="text-emerald-400 font-bold">
-                              +76.2% Induction
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </PanelCard>
-                </div>
-              )}
-
-              {/* Subtab 8: Scientific Reasoning */}
-              {activeBifmSubtab === "reasoning" && (
-                <div className="space-y-6">
-                  <PanelCard title="Structured Scientific Explanation &amp; Falsification Engine">
-                    <div className="p-4 space-y-4">
-                      <div className="space-y-2">
-                        <label className="text-xs font-mono text-slate-400 block">
-                          Biological Research Question:
-                        </label>
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
-                            value={bifmQuestionInput}
-                            onChange={(e) =>
-                              setBifmQuestionInput(e.target.value)
-                            }
-                            className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-purple-500"
-                          />
-                          <button
-                            onClick={() => {
-                              setIsBifmRunning(true);
-                              setTimeout(() => setIsBifmRunning(false), 600);
-                            }}
-                            className="px-4 py-2 rounded bg-purple-600 hover:bg-purple-500 text-white font-mono text-xs transition-colors shrink-0"
-                          >
-                            Deliberate
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Reasoning Output Cards */}
-                      <div className="space-y-3">
-                        <div className="p-3.5 rounded bg-slate-950 border border-slate-800">
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-xs font-mono font-bold text-purple-400">
-                              Primary Mechanistic Hypothesis:
-                            </span>
-                            <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/30">
-                              Confidence: 0.94
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-300 leading-relaxed">
-                            BRAF V600E destabilizes the inactive kinase
-                            conformation via electrostatic repulsion of Glu600
-                            against the catalytic loop, conferring constitutive
-                            monomeric kinase activity independent of upstream
-                            RAS-GTP activation. This drives unrestrained
-                            phosphorylation of MAP2K1/MEK1 and downstream
-                            ERK1/2.
-                          </p>
-                        </div>
-
-                        <div className="p-3.5 rounded bg-slate-950 border border-slate-800">
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-xs font-mono font-bold text-amber-400">
-                              Competing / Counter-Hypothesis:
-                            </span>
-                            <span className="text-[10px] font-mono text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/30">
-                              Confidence: 0.42
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-300 leading-relaxed">
-                            Resistance emergence occurs via paradoxical CRAF
-                            dimerization in the presence of monomer-selective
-                            RAF inhibitors, restoring ERK signaling via
-                            alternative heterodimeric complexes.
-                          </p>
-                        </div>
-
-                        <div className="p-3.5 rounded bg-slate-950 border border-purple-500/30 bg-purple-950/20">
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-xs font-mono font-bold text-cyan-300">
-                              Proposed Falsification Experiment:
-                            </span>
-                            <span className="text-[10px] font-mono text-cyan-400">
-                              Assay: Western Blot / phospho-ERK
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-300 leading-relaxed">
-                            Treat BRAF V600E melanoma line with 100 nM
-                            Vemurafenib versus 100 nM pan-RAF dimer inhibitor
-                            (PLX8394).
-                            <span className="font-semibold text-white ml-1">
-                              Falsification criterion:
-                            </span>{" "}
-                            If phospho-ERK levels remain unsuppressed in the
-                            monomer-selective arm while being abrogated in the
-                            dimer breaker arm, Hypothesis 1 is constrained and
-                            Competing Hypothesis 2 is corroborated.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </PanelCard>
-                </div>
-              )}
-
-              {/* Subtab 9: Autonomous Discovery */}
-              {activeBifmSubtab === "investigation" && (
-                <div className="space-y-6">
-                  <PanelCard title="Autonomous Research Interface — ABDE x BIFM Integration">
-                    <div className="p-4 space-y-4">
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 rounded bg-slate-950 border border-slate-800">
-                        <div>
-                          <div className="text-xs font-mono font-bold text-slate-200">
-                            Automated Hypothesis-to-Manuscript Workflow
-                          </div>
-                          <div className="text-[11px] text-slate-400 mt-0.5">
-                            ABDE Autonomous Discovery Engine utilizes BIFM as
-                            representation backbone and world model simulator
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => {
-                            setIsBifmRunning(true);
-                            setTimeout(() => {
-                              setIsBifmRunning(false);
-                              setBifmInvestigationResult({
-                                title:
-                                  "Autonomous Discovery of Allosteric Sensitization in BRAF V600E Mutants",
-                                critic_score: 94.2,
-                                run_hash: "sha256-bifm-abde-8f92c10a",
-                                status: "Completed",
-                              });
-                            }, 1000);
-                          }}
-                          className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-500 text-white font-mono text-xs transition-colors shadow-lg shadow-purple-600/20"
-                        >
-                          <Sparkles className="h-3.5 w-3.5" />
-                          <span>Run Autonomous Investigation</span>
-                        </button>
-                      </div>
-
-                      {/* Live Workflow Status */}
-                      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 font-mono text-xs">
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800">
-                          <span className="text-slate-500 text-[10px] block">
-                            Step 1: Literature Synthesis
-                          </span>
-                          <span className="text-emerald-400 font-bold">
-                            ✓ 42 Papers Grounded
-                          </span>
-                        </div>
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800">
-                          <span className="text-slate-500 text-[10px] block">
-                            Step 2: World Model In-Silico
-                          </span>
-                          <span className="text-emerald-400 font-bold">
-                            ✓ 1,024 Trajectories
-                          </span>
-                        </div>
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800">
-                          <span className="text-slate-500 text-[10px] block">
-                            Step 3: Adversarial Critique
-                          </span>
-                          <span className="text-purple-400 font-bold">
-                            ✓ 94.2 / 100 Rigor
-                          </span>
-                        </div>
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800">
-                          <span className="text-slate-500 text-[10px] block">
-                            Step 4: Manuscript Output
-                          </span>
-                          <span className="text-cyan-400 font-bold">
-                            ✓ Draft Generated
-                          </span>
-                        </div>
-                      </div>
-
-                      {bifmInvestigationResult && (
-                        <div className="p-4 rounded-lg bg-purple-950/20 border border-purple-500/30 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-mono font-bold text-purple-300">
-                              Autonomous Discovery Report:{" "}
-                              {bifmInvestigationResult.title}
-                            </span>
-                            <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
-                              Critic Score:{" "}
-                              {bifmInvestigationResult.critic_score}%
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-300">
-                            Investigation concluded with 94.2% peer-review
-                            readiness. Reproducibility manifest logged to
-                            <span className="font-mono text-cyan-400 ml-1">
-                              {bifmInvestigationResult.run_hash}
-                            </span>
-                            .
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  </PanelCard>
-                </div>
-              )}
-
-              {/* Subtab 10: Model Governance & Benchmarks */}
-              {activeBifmSubtab === "governance" && (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <PanelCard title="Official Model Card — bifm_v1_0_core">
-                      <div className="p-4 space-y-3 font-mono text-xs">
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800 space-y-1.5">
-                          <div className="flex justify-between">
-                            <span className="text-slate-400">Model Name:</span>
-                            <span className="text-purple-400 font-bold">
-                              bifm_v1_0_core
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-400">
-                              Release Version:
-                            </span>
-                            <span className="text-slate-200">1.0.0</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-400">Developer:</span>
-                            <span className="text-slate-200">
-                              Google DeepMind PROTEA Team
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-400">License:</span>
-                            <span className="text-slate-200">
-                              Apache 2.0 / Responsible AI
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="p-3 rounded bg-slate-950 border border-slate-800 space-y-1.5">
-                          <div className="text-slate-400 text-[10px] font-bold uppercase">
-                            Continual Learning &amp; Drift:
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-400">
-                              Active LoRA Adapters:
-                            </span>
-                            <span className="text-cyan-400">
-                              3 Domain Adapters
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-400">
-                              Observed Drift Δ:
-                            </span>
-                            <span className="text-emerald-400 font-bold">
-                              0.012 (Threshold: 0.050)
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-400">
-                              Regression Test Gate:
-                            </span>
-                            <span className="text-emerald-400 font-bold">
-                              ✓ PASSED
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </PanelCard>
-
-                    <PanelCard title="Standardized Research Benchmark Suite (10 / 10 PASS)">
-                      <div className="p-4 space-y-3">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-mono font-bold text-slate-200">
-                            Research Evaluation Tasks:
-                          </span>
-                          <button
-                            onClick={() => {
-                              setIsBifmRunning(true);
-                              setTimeout(() => {
-                                setIsBifmRunning(false);
-                                setBifmBenchmarkResult({
-                                  score: 93.0,
-                                  status: "10/10 PASS",
-                                });
-                              }, 600);
-                            }}
-                            className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-600 hover:bg-purple-500 text-white"
-                          >
-                            Re-Run Suite
-                          </button>
-                        </div>
-                        {bifmBenchmarkResult && (
-                          <div className="p-2.5 rounded bg-purple-950/20 border border-purple-500/30 text-xs text-purple-300 font-mono flex items-center justify-between">
-                            <span>
-                              Benchmark Suite: {bifmBenchmarkResult.status}
-                            </span>
-                            <span className="text-emerald-400 font-bold">
-                              Score: {bifmBenchmarkResult.score}%
-                            </span>
-                          </div>
-                        )}
-                        <div className="space-y-1.5 font-mono text-[11px]">
-                          {[
-                            {
-                              name: "Function Annotation (CAFA-style)",
-                              score: "94.2%",
-                            },
-                            {
-                              name: "PPI Prediction Benchmark",
-                              score: "96.5%",
-                            },
-                            {
-                              name: "Zero-Shot Mutation Variant Effect",
-                              score: "89.8%",
-                            },
-                            {
-                              name: "Cross-Species Evolutionary Transfer",
-                              score: "93.1%",
-                            },
-                            {
-                              name: "Therapeutic Target Prioritization",
-                              score: "91.4%",
-                            },
-                            {
-                              name: "Grounding Fidelity (Zero Hallucination)",
-                              score: "98.7%",
-                            },
-                            {
-                              name: "Missing Modality Imputation Robustness",
-                              score: "88.3%",
-                            },
-                            {
-                              name: "World Model Calibration & Transitions",
-                              score: "92.0%",
-                            },
-                            {
-                              name: "Counterfactual Plausibility",
-                              score: "90.6%",
-                            },
-                            {
-                              name: "Scientific Reasoning Soundness",
-                              score: "95.0%",
-                            },
-                          ].map((bench, idx) => (
-                            <div
-                              key={idx}
-                              className="p-2 rounded bg-slate-950 border border-slate-900 flex items-center justify-between"
-                            >
-                              <span className="text-slate-300">
-                                {bench.name}
-                              </span>
-                              <span className="text-emerald-400 font-bold">
-                                {bench.score}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </PanelCard>
-                  </div>
-                </div>
-              )}
-            </div>
+            <BifmStudioPanel onLog={addLog} onApiError={setApiError} />
           )}
 
           {/* Other tabs placeholders remain standard... */}

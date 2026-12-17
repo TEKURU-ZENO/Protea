@@ -10,33 +10,47 @@ from services.api.services.pathway_service import pathway_service
 
 router = APIRouter(prefix="", tags=["Pathway Intelligence Engine"])
 
+
 # Request / Response Schemas
 class EnrichmentRequest(BaseModel):
     genes: List[str] = Field(..., example=["TP53", "BAX", "CASP3", "CASP8", "BCL2"])
     p_value_cutoff: Optional[float] = Field(0.05, ge=0.0, le=1.0)
     min_overlap: Optional[int] = Field(2, ge=1)
 
+
 class DiscoverRequest(BaseModel):
-    algorithm: Optional[str] = Field("louvain", example="louvain") # louvain, mcl
+    algorithm: Optional[str] = Field("louvain", example="louvain")  # louvain, mcl
     include_dark_matter: Optional[bool] = Field(True)
+
 
 class PredictRequest(BaseModel):
     protein_id: str = Field(..., example="TP53")
     pathway_id: str = Field(..., example="R-HSA-109581")
 
+
 class ReconstructRequest(BaseModel):
     pathway_id: str = Field(..., example="R-HSA-109581")
     top_k: Optional[int] = Field(5, ge=1, le=20)
 
+
 class CompareRequest(BaseModel):
-    pathway_ids: List[str] = Field(..., min_items=2, example=["R-HSA-109581", "R-HSA-1257604"])
+    pathway_ids: List[str] = Field(
+        ..., min_items=2, example=["R-HSA-109581", "R-HSA-1257604"]
+    )
+
 
 class CrossSpeciesRequest(BaseModel):
     pathway_id: str = Field(..., example="R-HSA-109581")
-    species_list: Optional[List[str]] = Field(None, example=["mouse", "zebrafish", "drosophila", "yeast"])
+    species_list: Optional[List[str]] = Field(
+        None, example=["mouse", "zebrafish", "drosophila", "yeast"]
+    )
+
 
 class CausalAnalysisRequest(BaseModel):
-    signaling_chain: List[str] = Field(..., min_items=2, example=["EGFR", "GRB2", "SOS1", "KRAS", "BRAF"])
+    signaling_chain: List[str] = Field(
+        ..., min_items=2, example=["EGFR", "GRB2", "SOS1", "KRAS", "BRAF"]
+    )
+
 
 class IngestRequest(BaseModel):
     source: str = Field("reactome", example="reactome")
@@ -53,7 +67,7 @@ def ingest_pathways(req: IngestRequest):
     return {
         "status": "success",
         "message": f"Source '{req.source}' active and loaded.",
-        "pathway_count": len(pathway_service.reactome.list_all_pathways())
+        "pathway_count": len(pathway_service.reactome.list_all_pathways()),
     }
 
 
@@ -61,11 +75,13 @@ def ingest_pathways(req: IngestRequest):
 @router.post("/pathways/enrichment")
 def run_enrichment(req: EnrichmentRequest):
     """Run Over-Representation Analysis (ORA) using Hypergeometric test with Benjamini-Hochberg FDR."""
-    results = pathway_service.run_enrichment(req.genes, p_cutoff=req.p_value_cutoff or 0.05)
+    results = pathway_service.run_enrichment(
+        req.genes, p_cutoff=req.p_value_cutoff or 0.05
+    )
     return {
         "query_genes_count": len(req.genes),
         "enriched_pathways_count": len(results),
-        "results": results
+        "results": results,
     }
 
 
@@ -73,15 +89,19 @@ def run_enrichment(req: EnrichmentRequest):
 @router.post("/pathways/discover")
 def discover_pathways(req: DiscoverRequest):
     """Discover functional modules via Louvain/MCL and detect unannotated 'dark matter' candidate pathways."""
-    communities = pathway_service.discover_communities(algorithm=req.algorithm or "louvain")
-    dark_matter = pathway_service.discover_dark_matter() if req.include_dark_matter else []
+    communities = pathway_service.discover_communities(
+        algorithm=req.algorithm or "louvain"
+    )
+    dark_matter = (
+        pathway_service.discover_dark_matter() if req.include_dark_matter else []
+    )
 
     return {
         "algorithm": req.algorithm,
         "communities_count": len(communities),
-        "communities": communities[:10], # Top 10 by size
+        "communities": communities[:10],  # Top 10 by size
         "dark_matter_candidates_count": len(dark_matter),
-        "dark_matter_candidates": dark_matter
+        "dark_matter_candidates": dark_matter,
     }
 
 
@@ -107,7 +127,9 @@ def compare_pathways(req: CompareRequest):
     valid_pws = [p for p in pws if p is not None]
 
     if len(valid_pws) < 2:
-        raise HTTPException(status_code=400, detail="At least 2 valid pathway IDs are required.")
+        raise HTTPException(
+            status_code=400, detail="At least 2 valid pathway IDs are required."
+        )
 
     set_a = set(valid_pws[0]["proteins"])
     set_b = set(valid_pws[1]["proteins"])
@@ -116,12 +138,22 @@ def compare_pathways(req: CompareRequest):
     jaccard = len(overlap) / len(union) if union else 0.0
 
     return {
-        "pathway_a": {"id": valid_pws[0]["id"], "name": valid_pws[0]["name"], "size": len(set_a)},
-        "pathway_b": {"id": valid_pws[1]["id"], "name": valid_pws[1]["name"], "size": len(set_b)},
+        "pathway_a": {
+            "id": valid_pws[0]["id"],
+            "name": valid_pws[0]["name"],
+            "size": len(set_a),
+        },
+        "pathway_b": {
+            "id": valid_pws[1]["id"],
+            "name": valid_pws[1]["name"],
+            "size": len(set_b),
+        },
         "shared_proteins_count": len(overlap),
         "shared_proteins": sorted(list(overlap)),
         "jaccard_similarity": round(jaccard, 3),
-        "crosstalk_intensity": "High" if jaccard >= 0.20 else ("Moderate" if jaccard >= 0.08 else "Low")
+        "crosstalk_intensity": (
+            "High" if jaccard >= 0.20 else ("Moderate" if jaccard >= 0.08 else "Low")
+        ),
     }
 
 
@@ -159,7 +191,9 @@ def get_pathway(pathway_id: str):
     """Retrieve pathway definition and reaction topology by ID."""
     pw = pathway_service.get_pathway_by_id(pathway_id)
     if not pw:
-        raise HTTPException(status_code=404, detail=f"Pathway '{pathway_id}' not found.")
+        raise HTTPException(
+            status_code=404, detail=f"Pathway '{pathway_id}' not found."
+        )
     return pw
 
 
@@ -169,12 +203,14 @@ def get_pathway_members(pathway_id: str):
     """Retrieve all constituent proteins in this pathway."""
     pw = pathway_service.get_pathway_by_id(pathway_id)
     if not pw:
-        raise HTTPException(status_code=404, detail=f"Pathway '{pathway_id}' not found.")
+        raise HTTPException(
+            status_code=404, detail=f"Pathway '{pathway_id}' not found."
+        )
     return {
         "pathway_id": pathway_id,
         "name": pw["name"],
         "members_count": len(pw["proteins"]),
-        "proteins": pw["proteins"]
+        "proteins": pw["proteins"],
     }
 
 
@@ -195,5 +231,5 @@ def get_legacy_enrichment(pathway_id: str):
         "go_terms": ["GO:0006915", "GO:0007049"],
         "p_value": 0.00034,
         "active_nodes": pw["proteins"][:5] if pw else ["TP53", "AKT1"],
-        "message": "Pathway Intelligence Engine (PaIE) Phase 5 is active."
+        "message": "Pathway Intelligence Engine (PaIE) Phase 5 is active.",
     }

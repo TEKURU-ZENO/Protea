@@ -3,6 +3,7 @@ import logging
 import structlog
 from loguru import logger
 
+
 def setup_logging():
     # Configure Loguru
     logger.remove()
@@ -43,6 +44,7 @@ def setup_logging():
             )
 
     logging.basicConfig(handlers=[InterceptHandler()], level=0, force=True)
+
 
 setup_logging()
 struct_logger = structlog.get_logger("protea-api")

@@ -1,0 +1,115 @@
+{
+  "baseline_sha": "7adcf122a751d77acc84d3f284de345983481550",
+  "branch": "main",
+  "tracked_file_count": 534,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Foundation Infrastructure",
+      "code": "INFRA",
+      "file_count": 19,
+      "audit_status": "Implemented (Hardening Required)",
+      "definition_of_done": "Env-backed secrets, restricted CORS, DB readiness/shutdown contracts, clean lint/security CI, smoke-tested health probes.",
+      "tests": ["tests/integration/verify_setup.py"]
+    },
+    {
+      "phase": 2,
+      "name": "Protein Intelligence Engine",
+      "code": "PIE",
+      "file_count": 12,
+      "audit_status": "Partial",
+      "definition_of_done": "Verified ESM-2/ProtBERT inference, structural parsing, Qdrant vector search, real deterministic graph embeddings, and embedding regression tests.",
+      "tests": ["tests/backend/test_protein_engine.py"]
+    },
+    {
+      "phase": 3,
+      "name": "Universal Biological Knowledge Graph",
+      "code": "UBKG",
+      "file_count": 15,
+      "audit_status": "Partial",
+      "definition_of_done": "Schema-verified STRING/BioGRID/IntAct parsers, batch Neo4j UNWIND ingestion, provenance-preserving score aggregation, real graph embeddings, build manifests.",
+      "tests": ["tests/backend/test_graph_engine.py"]
+    },
+    {
+      "phase": 4,
+      "name": "Interaction Prediction Engine",
+      "code": "IPE",
+      "file_count": 22,
+      "audit_status": "Substantial",
+      "definition_of_done": "Disjoint link/cold-start/homology-filtered splits, calibrated probabilities (Platt/Temp scaling + ECE/Brier), honest interaction-type handling, zero mock stubs.",
+      "tests": ["tests/backend/test_prediction_engine.py"]
+    },
+    {
+      "phase": 5,
+      "name": "Pathway Intelligence Engine",
+      "code": "PaIE",
+      "file_count": 30,
+      "audit_status": "Partial",
+      "definition_of_done": "Non-circular independent biological pathway benchmarks (ORA, Louvain/MCL ARI/NMI on STRING complexes, held-out regulatory cascade evaluation).",
+      "tests": ["tests/backend/test_pathway_engine.py"]
+    },
+    {
+      "phase": 6,
+      "name": "Biological Reasoning Engine",
+      "code": "BRE",
+      "file_count": 29,
+      "audit_status": "Partial",
+      "definition_of_done": "Typed evidence packages, citation & contradiction tracking, falsification criteria, calibrated hypothesis ranking.",
+      "tests": ["tests/backend/test_reasoning_engine.py"]
+    },
+    {
+      "phase": 7,
+      "name": "Digital Interactome Twin",
+      "code": "DIT",
+      "file_count": 63,
+      "audit_status": "Partial",
+      "definition_of_done": "Persistent twin versions, explicit observed vs inferred vs simulated state separation, reproducible snapshot diffs.",
+      "tests": ["tests/backend/test_digital_twin.py"]
+    },
+    {
+      "phase": 8,
+      "name": "Cellular Simulation Engine",
+      "code": "CSE",
+      "file_count": 68,
+      "audit_status": "Partial",
+      "definition_of_done": "Mass conservation checks, RK4 vs adaptive solver convergence, Huang-Ferrell MAPK ultrasensitivity Hill validation against published kinetics.",
+      "tests": ["tests/backend/test_simulation_engine.py"]
+    },
+    {
+      "phase": 9,
+      "name": "Autonomous Biological Discovery Engine",
+      "code": "ABDE",
+      "file_count": 87,
+      "audit_status": "Partial",
+      "definition_of_done": "Real state-machine workflow execution wired to BIEL, citation verification, zero stub endpoints in `/agents/orchestrate`.",
+      "tests": ["tests/backend/test_ai_scientist.py"]
+    },
+    {
+      "phase": 10,
+      "name": "Mutation & Therapeutic Intelligence Engine",
+      "code": "MTIE",
+      "file_count": 51,
+      "audit_status": "Partial",
+      "definition_of_done": "Assembly/transcript-aware variant identity, mutant interactome branching, evidence-qualified therapeutic candidates.",
+      "tests": ["tests/backend/test_mutation_therapeutics.py"]
+    },
+    {
+      "phase": 11,
+      "name": "Multi-Omics & Evolution Intelligence Engine",
+      "code": "MOEIE",
+      "file_count": 44,
+      "audit_status": "Partial",
+      "definition_of_done": "Empirical Bayesian species coverage uncertainty, genuine paired multi-omics latent correlation/reconstruction benchmark, 3-species interactome transfer.",
+      "tests": ["tests/backend/test_moeie.py"]
+    },
+    {
+      "phase": 12,
+      "name": "Biological Intelligence Foundation Model",
+      "code": "BIFM",
+      "file_count": 5,
+      "audit_status": "Early Implementation",
+      "definition_of_done": "Honest scoping to interactome representation & link prediction (GatedDualSAGE), real model registry & promotion gates, explicit 501/400 on unsupported modalities.",
+      "tests": ["tests/backend/test_bifm.py"]
+    }
+  ]
+}

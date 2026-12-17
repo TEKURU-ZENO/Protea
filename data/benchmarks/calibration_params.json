@@ -1,0 +1,11 @@
+{
+  "method_name": "temperature_scaling(T=1.1611)",
+  "temperature": 1.161149,
+  "is_fitted": true,
+  "fitted_on": "STRING_v12_human_validation_split",
+  "val_pairs_count": 14878,
+  "test_ece_before": 0.0125,
+  "test_ece_after": 0.0097,
+  "test_brier_before": 0.0407,
+  "test_brier_after": 0.0405
+}

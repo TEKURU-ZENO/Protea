@@ -2,7 +2,11 @@
 
 from typing import Any, Dict, List, Optional, Tuple
 from ai.cellular_simulation.schema import (
-    SimulationModel, Species, Reaction, Parameter, InterventionSpec,
+    SimulationModel,
+    Species,
+    Reaction,
+    Parameter,
+    InterventionSpec,
 )
 from ai.cellular_simulation.registry.model_registry import ModelRegistry
 from ai.cellular_simulation.registry.simulation_registry import SimulationRunRegistry
@@ -11,13 +15,17 @@ from ai.cellular_simulation.model_builder.model_validator import ModelValidator
 from ai.cellular_simulation.deterministic.ode_engine import ODEDynamicsEngine
 from ai.cellular_simulation.stochastic.gillespie import GillespieEngine
 from ai.cellular_simulation.stochastic.tau_leaping import TauLeapingEngine
-from ai.cellular_simulation.gene_regulation.regulatory_network import RegulatoryNetworkEngine
+from ai.cellular_simulation.gene_regulation.regulatory_network import (
+    RegulatoryNetworkEngine,
+)
 from ai.cellular_simulation.signaling.signaling_model import SignalingEngine
 from ai.cellular_simulation.metabolism.fba import FluxBalanceAnalysis
 from ai.cellular_simulation.metabolism.fva import FluxVariabilityAnalysis
 from ai.cellular_simulation.metabolism.gene_knockout import MetabolicKnockoutAnalyzer
 from ai.cellular_simulation.hybrid.orchestrator import MultiscaleHybridOrchestrator
-from ai.cellular_simulation.interventions.intervention_manager import InSilicoInterventionManager
+from ai.cellular_simulation.interventions.intervention_manager import (
+    InSilicoInterventionManager,
+)
 from ai.cellular_simulation.uncertainty.sensitivity import LocalSensitivityAnalyzer
 from ai.cellular_simulation.uncertainty.ensemble import EnsembleSimulator
 from ai.cellular_simulation.validation.conservation import MassConservationValidator
@@ -53,12 +61,8 @@ class CellularSimulationService:
         return m.to_dict() if m else None
 
     def register_custom_model(self, model_data: Dict[str, Any]) -> Dict[str, Any]:
-        species = {
-            k: Species(**v) for k, v in model_data.get("species", {}).items()
-        }
-        reactions = [
-            Reaction(**r) for r in model_data.get("reactions", [])
-        ]
+        species = {k: Species(**v) for k, v in model_data.get("species", {}).items()}
+        reactions = [Reaction(**r) for r in model_data.get("reactions", [])]
         parameters = {
             k: Parameter(**v) for k, v in model_data.get("parameters", {}).items()
         }
@@ -95,7 +99,9 @@ class CellularSimulationService:
 
         engine = ODEDynamicsEngine(model)
         res = engine.simulate(t_span=t_span, dt=dt, solver=solver)
-        p_hash = SimulationRunRegistry.compute_provenance_hash(model, solver, t_span, dt)
+        p_hash = SimulationRunRegistry.compute_provenance_hash(
+            model, solver, t_span, dt
+        )
         self.run_registry.record_run(res, provenance_hash=p_hash)
         val_report = NumericalValidator.validate_trajectory(res)
 
@@ -122,7 +128,9 @@ class CellularSimulationService:
             res = engine.simulate(t_span=t_span, tau=dt_record, random_seed=random_seed)
         else:
             engine = GillespieEngine(model)
-            res = engine.simulate(t_span=t_span, dt_record=dt_record, random_seed=random_seed)
+            res = engine.simulate(
+                t_span=t_span, dt_record=dt_record, random_seed=random_seed
+            )
 
         self.run_registry.record_run(res)
         return res.to_dict()
@@ -156,7 +164,9 @@ class CellularSimulationService:
         return {
             "model_id": model_id,
             "fraction_of_optimum": fraction_of_optimum,
-            "flux_bounds": {k: {"min_flux": v[0], "max_flux": v[1]} for k, v in ranges.items()},
+            "flux_bounds": {
+                k: {"min_flux": v[0], "max_flux": v[1]} for k, v in ranges.items()
+            },
         }
 
     def run_metabolic_knockout_screen(self, model_id: str) -> Dict[str, Any]:

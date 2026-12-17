@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dist/
+build/
+.turbo/
+data/
+mlruns/
+postgres_data/
+neo4j_data/
+qdrant_data/
+minio_data/
+redis_data/

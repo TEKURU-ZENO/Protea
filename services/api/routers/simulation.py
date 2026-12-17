@@ -16,36 +16,60 @@ simulation_service = CellularSimulationService()
 
 # --- Request & Response Models ---
 
+
 class DeterministicSimRequest(BaseModel):
-    model_id: str = Field(default="mapk_erk_cascade", description="ID of registered simulation model")
+    model_id: str = Field(
+        default="mapk_erk_cascade", description="ID of registered simulation model"
+    )
     t_start: float = Field(default=0.0, description="Start time in seconds")
     t_end: float = Field(default=60.0, description="End time in seconds")
     dt: float = Field(default=0.1, description="Recording time step")
-    solver: str = Field(default="LSODA", description="Solver: LSODA, RK4, RKF45, BDF, RK45")
+    solver: str = Field(
+        default="LSODA", description="Solver: LSODA, RK4, RKF45, BDF, RK45"
+    )
 
 
 class StochasticSimRequest(BaseModel):
-    model_id: str = Field(default="goldbeter_koshland", description="ID of registered simulation model")
-    algorithm: str = Field(default="gillespie", description="Algorithm: gillespie or tau_leaping")
+    model_id: str = Field(
+        default="goldbeter_koshland", description="ID of registered simulation model"
+    )
+    algorithm: str = Field(
+        default="gillespie", description="Algorithm: gillespie or tau_leaping"
+    )
     t_start: float = Field(default=0.0, description="Start time in seconds")
     t_end: float = Field(default=30.0, description="End time in seconds")
-    dt_record: float = Field(default=0.5, description="Time step for trajectory recording")
-    random_seed: Optional[int] = Field(default=42, description="Random seed for reproducibility")
+    dt_record: float = Field(
+        default=0.5, description="Time step for trajectory recording"
+    )
+    random_seed: Optional[int] = Field(
+        default=42, description="Random seed for reproducibility"
+    )
 
 
 class FBARequest(BaseModel):
-    model_id: str = Field(default="central_metabolism_fba", description="ID of metabolic model")
-    objective_reaction: Optional[str] = Field(default=None, description="Target objective reaction (e.g. v_biomass)")
+    model_id: str = Field(
+        default="central_metabolism_fba", description="ID of metabolic model"
+    )
+    objective_reaction: Optional[str] = Field(
+        default=None, description="Target objective reaction (e.g. v_biomass)"
+    )
 
 
 class FVARequest(BaseModel):
-    model_id: str = Field(default="central_metabolism_fba", description="ID of metabolic model")
-    fraction_of_optimum: float = Field(default=0.95, ge=0.0, le=1.0, description="Minimum fraction of optimal biomass")
+    model_id: str = Field(
+        default="central_metabolism_fba", description="ID of metabolic model"
+    )
+    fraction_of_optimum: float = Field(
+        default=0.95, ge=0.0, le=1.0, description="Minimum fraction of optimal biomass"
+    )
 
 
 class SignalingCascadeRequest(BaseModel):
     model_id: str = Field(default="mapk_erk_cascade", description="Signaling model ID")
-    tiers: Optional[List[str]] = Field(default=["Raf_star", "MEK_star", "ERK_star"], description="Signaling tier species")
+    tiers: Optional[List[str]] = Field(
+        default=["Raf_star", "MEK_star", "ERK_star"],
+        description="Signaling tier species",
+    )
     t_end: float = Field(default=60.0, description="Duration in seconds")
 
 
@@ -53,30 +77,53 @@ class DoseResponseRequest(BaseModel):
     model_id: str = Field(default="mapk_erk_cascade", description="Model ID")
     stimulus: str = Field(default="RasGTP", description="Stimulus entity")
     response: str = Field(default="ERK_star", description="Response entity")
-    doses: Optional[List[float]] = Field(default=[0.01, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0], description="Titration concentrations")
+    doses: Optional[List[float]] = Field(
+        default=[0.01, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0],
+        description="Titration concentrations",
+    )
 
 
 class InterventionRequest(BaseModel):
     model_id: str = Field(default="mapk_erk_cascade", description="Target model ID")
-    intervention_type: str = Field(default="INHIBITION", description="KNOCKOUT, KNOCKDOWN, INHIBITION, OVEREXPRESSION")
-    target_entities: List[str] = Field(default=["MEK"], description="Target entities to perturb")
-    strength: float = Field(default=0.8, ge=0.0, le=10.0, description="Perturbation strength (e.g. 0.8 = 80% inhibition)")
+    intervention_type: str = Field(
+        default="INHIBITION",
+        description="KNOCKOUT, KNOCKDOWN, INHIBITION, OVEREXPRESSION",
+    )
+    target_entities: List[str] = Field(
+        default=["MEK"], description="Target entities to perturb"
+    )
+    strength: float = Field(
+        default=0.8,
+        ge=0.0,
+        le=10.0,
+        description="Perturbation strength (e.g. 0.8 = 80% inhibition)",
+    )
     t_end: float = Field(default=60.0, description="Duration in seconds")
 
 
 class SensitivityRequest(BaseModel):
     model_id: str = Field(default="mapk_erk_cascade", description="Model ID")
-    parameters: List[str] = Field(default=["k_act_raf", "k_act_mek", "k_act_erk"], description="Parameters to perturb")
-    observables: List[str] = Field(default=["ERK_star"], description="Observable outputs")
+    parameters: List[str] = Field(
+        default=["k_act_raf", "k_act_mek", "k_act_erk"],
+        description="Parameters to perturb",
+    )
+    observables: List[str] = Field(
+        default=["ERK_star"], description="Observable outputs"
+    )
 
 
 class EnsembleRequest(BaseModel):
     model_id: str = Field(default="goldbeter_koshland", description="Model ID")
-    num_runs: int = Field(default=25, ge=5, le=100, description="Number of Monte Carlo simulations")
-    cv: float = Field(default=0.2, description="Coefficient of variation for parameter sampling")
+    num_runs: int = Field(
+        default=25, ge=5, le=100, description="Number of Monte Carlo simulations"
+    )
+    cv: float = Field(
+        default=0.2, description="Coefficient of variation for parameter sampling"
+    )
 
 
 # --- Endpoints ---
+
 
 @router.get("/models", summary="List all registered models")
 def list_simulation_models():
@@ -163,8 +210,12 @@ def run_fva_simulation(payload: FVARequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/metabolism/knockout-screen", summary="Metabolic reaction knockout screen")
-def run_metabolic_knockout_screen(model_id: str = Query(default="central_metabolism_fba")):
+@router.post(
+    "/metabolism/knockout-screen", summary="Metabolic reaction knockout screen"
+)
+def run_metabolic_knockout_screen(
+    model_id: str = Query(default="central_metabolism_fba"),
+):
     """Screen for essential metabolic reactions by systematically knocking out each flux."""
     try:
         return simulation_service.run_metabolic_knockout_screen(model_id)
@@ -189,7 +240,9 @@ def run_signaling_cascade_endpoint(payload: SignalingCascadeRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/signaling/dose-response", summary="Compute dose-response titration curve")
+@router.post(
+    "/signaling/dose-response", summary="Compute dose-response titration curve"
+)
 def run_dose_response_endpoint(payload: DoseResponseRequest):
     """Titrate stimulus concentration across orders of magnitude to estimate EC50/IC50."""
     try:
@@ -206,10 +259,14 @@ def run_dose_response_endpoint(payload: DoseResponseRequest):
 
 
 @router.post("/gene-regulation", summary="Simulate gene regulatory dynamics")
-def run_gene_regulation_endpoint(model_id: str = Query(default="lac_operon_grn"), t_end: float = Query(default=100.0)):
+def run_gene_regulation_endpoint(
+    model_id: str = Query(default="lac_operon_grn"), t_end: float = Query(default=100.0)
+):
     """Simulate coupled mRNA transcription, translation, and repression."""
     try:
-        return simulation_service.run_gene_regulation(model_id=model_id, t_span=(0.0, t_end))
+        return simulation_service.run_gene_regulation(
+            model_id=model_id, t_span=(0.0, t_end)
+        )
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
@@ -291,11 +348,19 @@ def run_reproducibility_endpoint(seed: int = Query(default=12345)):
 
 
 @router.get("/export/{model_id}", summary="Export model as JSON or SBML stub")
-def export_model_endpoint(model_id: str, format: str = Query(default="json", pattern="^(json|sbml)$")):
+def export_model_endpoint(
+    model_id: str, format: str = Query(default="json", pattern="^(json|sbml)$")
+):
     """Export model specification for external computational biology systems."""
     try:
         if format == "sbml":
-            return {"format": "sbml", "content": simulation_service.export_model_sbml(model_id)}
-        return {"format": "json", "content": simulation_service.export_model_json(model_id)}
+            return {
+                "format": "sbml",
+                "content": simulation_service.export_model_sbml(model_id),
+            }
+        return {
+            "format": "json",
+            "content": simulation_service.export_model_json(model_id),
+        }
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

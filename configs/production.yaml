@@ -1,15 +1,19 @@
 environment: production
 debug: false
+startup_require_db: true
+cors_origins: "https://protea.example.org"
 
 database:
   postgres:
-    url: postgresql://protea_prod_user:protea_prod_secure_password@postgres-prod:5432/protea
+    # Override via POSTGRES_URL environment variable in production deployment
+    url: ""
     pool_min_size: 10
     pool_max_size: 50
   neo4j:
     uri: bolt://neo4j-prod:7687
     user: neo4j
-    password: neo4j_prod_secure_password
+    # Override via NEO4J_PASSWORD environment variable in production deployment
+    password: ""
   redis:
     host: redis-prod
     port: 6379
@@ -19,8 +23,9 @@ database:
     port: 6333
   minio:
     endpoint: s3.amazonaws.com
-    access_key: prod_aws_access_key
-    secret_key: prod_aws_secret_key
+    # Override via MINIO_ACCESS_KEY and MINIO_SECRET_KEY environment variables
+    access_key: ""
+    secret_key: ""
     secure: true
 
 telemetry:

@@ -1,10 +1,13 @@
 from typing import List, Dict, Any, Optional
 
+
 class CanonicalInteraction:
+    """Canonical biological interaction record preserving source-native score semantics and provenance."""
+
     def __init__(
         self,
-        protein_a: str, # UniProt ID
-        protein_b: str, # UniProt ID
+        protein_a: str,  # UniProt or canonical symbol
+        protein_b: str,
         combined_score: float,
         experimental_score: float = 0.0,
         computational_score: float = 0.0,
@@ -15,7 +18,11 @@ class CanonicalInteraction:
         publications: Optional[List[str]] = None,
         organism: str = "9606",
         tissues: Optional[List[str]] = None,
-        raw_scores: Optional[Dict[str, float]] = None
+        raw_scores: Optional[Dict[str, float]] = None,
+        interaction_category: str = "unspecified",  # physical_association | functional_association | genetic
+        score_semantics: str = "source_native_normalized",
+        per_source_scores: Optional[Dict[str, float]] = None,
+        independence_groups: Optional[List[str]] = None,
     ):
         self.protein_a = protein_a
         self.protein_b = protein_b
@@ -30,6 +37,12 @@ class CanonicalInteraction:
         self.organism = organism
         self.tissues = tissues or []
         self.raw_scores = raw_scores or {}
+        self.interaction_category = interaction_category
+        self.score_semantics = score_semantics
+        self.per_source_scores = per_source_scores or {
+            src: combined_score for src in self.source_databases
+        }
+        self.independence_groups = independence_groups or list(self.source_databases)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -45,5 +58,9 @@ class CanonicalInteraction:
             "publications": self.publications,
             "organism": self.organism,
             "tissues": self.tissues,
-            "raw_scores": self.raw_scores
+            "raw_scores": self.raw_scores,
+            "interaction_category": self.interaction_category,
+            "score_semantics": self.score_semantics,
+            "per_source_scores": self.per_source_scores,
+            "independence_groups": self.independence_groups,
         }

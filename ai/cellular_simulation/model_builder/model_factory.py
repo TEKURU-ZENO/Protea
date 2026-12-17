@@ -39,7 +39,7 @@ class ModelFactory:
                 reactants={"W": 1.0},
                 products={"W_star": 1.0},
                 rate_law_type=RateLawType.MICHAELIS_MENTEN.value,
-                parameters={"kcat": 1.0, "Km": 0.5, "enzyme": 1.0},
+                parameters={"kcat": 1.0, "Km": 0.5, "enzyme_species": "E1", "enzyme": 1.0},
             ),
             # Dephosphorylation: W_star -> W via E2
             Reaction(
@@ -48,7 +48,7 @@ class ModelFactory:
                 reactants={"W_star": 1.0},
                 products={"W": 1.0},
                 rate_law_type=RateLawType.MICHAELIS_MENTEN.value,
-                parameters={"kcat": 0.8, "Km": 0.5, "enzyme": 1.0},
+                parameters={"kcat": 0.8, "Km": 0.5, "enzyme_species": "E2", "enzyme": 1.0},
             ),
         ]
 

@@ -26,8 +26,14 @@ from services.api.routers.bifm import (
     run_benchmarks,
     get_baselines,
     get_cross_species,
+    get_audit,
+    encode_entity,
     list_models,
-    InteractionPredictionRequest
+    get_model_details,
+    release_model,
+    InteractionPredictionRequest,
+    EncodeEntityRequest,
+    ReleaseApprovalRequest,
 )
 
 
@@ -98,8 +104,11 @@ def test_bifm_pairwise_link_prediction(bifm_model):
     assert 0.0 <= pred.link_probability <= 1.0
     assert pred.ground_truth_in_string is True
     assert pred.confidence_tier in ("HIGH", "MODERATE", "LOW")
-    assert "physical_association" in pred.interaction_types
-    assert "functional_pathway" in pred.interaction_types
+    # SCIV-06: no fake fixed fractions (0.75/0.25); explicit calibration & honesty
+    assert pred.interaction_type_status == "not_independently_trained"
+    assert pred.interaction_types == {}
+    assert pred.is_calibrated is True
+    assert pred.calibrated_score is not None
 
     # Missing protein raises ValueError
     with pytest.raises(ValueError):
@@ -189,7 +198,7 @@ def test_bifm_model_card_transparency(bifm_model):
     assert "ESM-2" in card.input_features
     assert "2,000 proteins" in card.training_graph
     assert card.latent_dim == 64
-    assert card.status == "PRODUCTION_CHECKPOINT_LOADED"
+    assert card.status in ("PRODUCTION_RELEASED", "PRODUCTION_CHECKPOINT_LOADED")
     assert "baseline_comparison" in card.to_dict()
     assert "stratified_topology" in card.to_dict()
     assert "cold_start_inductive" in card.to_dict()
@@ -324,7 +333,37 @@ def test_bifm_fastapi_endpoints():
     assert "experiment_a_mouse_cold_start" in res_cross
     assert "experiment_b_zero_shot_transfer" in res_cross
 
-    # 8. GET /models
+    # 8. GET /audit (SCIV-06 calibration, hard negatives, homology splits)
+    res_audit = get_audit()
+    assert res_audit["leakage_checks"]["disjoint_verified"] is True
+    assert "degree_matched_hard_negatives" in res_audit
+
+    # 9. GET /models & registry lookup (404 on unknown)
     res_models = list_models()
     assert len(res_models["models"]) == 1
     assert res_models["models"][0]["model_id"] == "graphsage_string_v1"
+
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException) as exc_info:
+        get_model_details("nonexistent_model_xyz")
+    assert exc_info.value.status_code == 404
+
+    # 10. POST /representations/encode rejects unsupported modalities with 501
+    with pytest.raises(HTTPException) as exc_mod:
+        encode_entity(EncodeEntityRequest(entity_id="BRAF", modality="spatial"))
+    assert exc_mod.value.status_code == 501
+
+    # 11. POST /models/{id}/release enforces registry + ROC-AUC gate
+    with pytest.raises(HTTPException) as exc_gate:
+        release_model(
+            "graphsage_string_v1",
+            ReleaseApprovalRequest(approved_by="AuditBot", rationale="Impossible threshold", min_roc_auc=0.9999),
+        )
+    assert exc_gate.value.status_code == 400
+
+    res_rel = release_model(
+        "graphsage_string_v1",
+        ReleaseApprovalRequest(approved_by="SCIV-Audit", rationale="SCIV-06 test gate passed"),
+    )
+    assert res_rel["status"] == "RELEASED_TO_PRODUCTION"
+    assert len(res_rel["checkpoint_sha256"]) == 64

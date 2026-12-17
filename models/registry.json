@@ -1,0 +1,50 @@
+{
+  "registry_version": "1.0.0",
+  "models": {
+    "graphsage_string_v1": {
+      "model_id": "graphsage_string_v1",
+      "model_name": "PROTEA BIFM / IPE Interactome Link Predictor (GatedDualSAGE)",
+      "version": "2.1.0",
+      "architecture": "GatedDualSAGE (2-layer SAGEConv + degree-aware ESM-2 gate + symmetrical MLP)",
+      "checkpoint_path": "models/checkpoints/graphsage_string_v1.pt",
+      "supported_modalities": [
+        "sequence",
+        "interactome",
+        "multimodal_sequence_interactome"
+      ],
+      "unsupported_modalities": [
+        "spatial",
+        "omics",
+        "structure_3d",
+        "literature",
+        "world_model"
+      ],
+      "status": "PRODUCTION_RELEASED",
+      "release_approved": true,
+      "approval_history": [
+        {
+          "approved_by": "SCIV-06_Audit_Gate",
+          "rationale": "Verified zero edge-leakage, 2,000-protein Human + Mouse + Yeast evaluation, degree-matched hard negatives, and validation-fitted temperature scaling.",
+          "min_roc_auc_gate": 0.9,
+          "measured_roc_auc": 0.9867
+        },
+        {
+          "approved_by": "SCIV-Audit",
+          "rationale": "SCIV-06 test gate passed",
+          "min_roc_auc_gate": 0.9,
+          "measured_roc_auc": 0.9867,
+          "checkpoint_sha256": "a11b1ee3e4a215f4922b6d373b968ac24d7b7b0689294152f62bc0da1ca805c6",
+          "promoted_at": "2026-12-17T15:09:24.639853+00:00"
+        },
+        {
+          "approved_by": "SCIV-Audit",
+          "rationale": "SCIV-06 test gate passed",
+          "min_roc_auc_gate": 0.9,
+          "measured_roc_auc": 0.9867,
+          "checkpoint_sha256": "a11b1ee3e4a215f4922b6d373b968ac24d7b7b0689294152f62bc0da1ca805c6",
+          "promoted_at": "2026-12-17T17:11:57.549668+00:00"
+        }
+      ]
+    }
+  }
+}

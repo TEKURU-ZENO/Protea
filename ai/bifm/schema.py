@@ -41,7 +41,13 @@ class InteractionPrediction:
     is_interacting: bool
     ground_truth_in_string: bool
     confidence_tier: str
+    raw_score: float = 0.0
+    calibrated_score: Optional[float] = None
+    is_calibrated: bool = False
+    score_type: str = "uncalibrated_model_score"
+    calibration_method: Optional[str] = None
     model_backend: str = "GatedDualSAGE_STRING_v12_genuine"
+    interaction_type_status: str = "not_independently_trained"
     interaction_types: Dict[str, float] = field(default_factory=dict)
     provenance_tier: str = "predicted_foundation_link"
 

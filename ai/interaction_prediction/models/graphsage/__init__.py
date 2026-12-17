@@ -101,15 +101,13 @@ class GraphSagePredictor(BasePredictionModel):
 
         return {
             "link_probability": round(prob, 4),
-            "interaction_type_probabilities": {
-                "physical_association": round(prob * 0.75, 4),
-                "functional_pathway": round(prob * 0.25, 4)
-            },
+            "interaction_type_status": "not_independently_trained",
+            "interaction_type_probabilities": {},
             "node_functional_annotations": {
                 "STRING_PPI_Cluster": round(prob, 4)
             },
-            "model": "GraphSAGE",
-            "dataset": "STRING v12 Human Core PPI Graph",
+            "model": "GatedDualSAGE",
+            "dataset": "STRING v12 Scaled Human PPI Graph (2,000 proteins)",
             "test_roc_auc": self.genuine_metrics.get("test_roc_auc")
         }
 

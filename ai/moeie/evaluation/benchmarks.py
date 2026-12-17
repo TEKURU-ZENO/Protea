@@ -96,18 +96,29 @@ class MOEIEBenchmarkSuite:
 
     @classmethod
     def benchmark_missing_modality_robustness(cls) -> Dict[str, Any]:
-        """Benchmark 3: Imputation of unmeasured omics channels from shared latent factors."""
-        model = SharedPrivateLatentModel(shared_dim=8, private_dim=4)
-        rep = model.encode("sample_01", {
-            "transcriptomics": [2.5, 4.1, 1.2, 5.0, 3.3]
-        })
-        imputed_phospho = CrossModalAligner.impute_missing_modality(rep, "phosphoproteomics", n_features=5)
-        passed = len(imputed_phospho) == 5 and any(v != 0.0 for v in imputed_phospho)
+        """Benchmark 3: Held-out sample-matched cross-modal reconstruction (MSE, R^2, Pearson r)."""
+        import numpy as np
+
+        rng = np.random.default_rng(42)
+        n_samples, d_rna, d_prot = 80, 12, 10
+        # 3 shared biological pathway programs driving both transcriptomics and proteomics
+        Z_true = rng.normal(0.0, 1.0, size=(n_samples, 3))
+        W_rna = rng.normal(0.0, 1.0, size=(3, d_rna))
+        W_prot = rng.normal(0.0, 1.0, size=(3, d_prot))
+        rna_mat = Z_true @ W_rna + 0.25 * rng.normal(size=(n_samples, d_rna))
+        prot_mat = Z_true @ W_prot + 0.25 * rng.normal(size=(n_samples, d_prot))
+
+        rec = SharedPrivateLatentModel.fit_and_evaluate_cross_modal_reconstruction(
+            rna_mat, prot_mat, n_components=3, train_frac=0.75
+        )
+        passed = rec["held_out_r2"] >= 0.70 and rec["held_out_pearson_r"] >= 0.85
 
         return {
-            "name": "Missing Modality Latent Imputation Robustness",
-            "imputed_features_count": len(imputed_phospho),
-            "passed": passed
+            "name": "Held-Out Sample-Matched Cross-Modal Reconstruction",
+            "held_out_r2": rec["held_out_r2"],
+            "held_out_pearson_r": rec["held_out_pearson_r"],
+            "held_out_mse": rec["held_out_mse"],
+            "passed": passed,
         }
 
     @classmethod

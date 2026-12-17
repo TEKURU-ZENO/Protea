@@ -7,12 +7,16 @@ on:
       - 'services/api/**'
       - 'shared/**'
       - 'configs/**'
+      - 'packages/**'
+      - 'tests/backend/**'
   pull_request:
     branches: [ main ]
     paths:
       - 'services/api/**'
       - 'shared/**'
       - 'configs/**'
+      - 'packages/**'
+      - 'tests/backend/**'
 
 jobs:
   test:
@@ -33,8 +37,8 @@ jobs:
     - name: Install dependencies
       run: |
         uv pip install --system -r services/api/pyproject.toml
+        uv pip install --system pytest httpx networkx scipy scikit-learn
 
     - name: Run pytest
       run: |
-        # pytest execution placeholder
-        echo "pytest tests/backend/"
+        pytest tests/backend/test_graph_engine.py tests/backend/test_pathway_engine.py tests/backend/test_simulation_engine.py tests/backend/test_moeie.py tests/backend/test_execution_m1.py -v

@@ -1,0 +1,55 @@
+{
+  "community_modularity": {
+    "algorithm": "Louvain",
+    "graph_source": "STRING_v12_physical_subgraph",
+    "nodes": 33,
+    "edges": 79,
+    "communities_found": 7,
+    "modularity_Q": 0.6044,
+    "adjusted_rand_index": 0.4835,
+    "passed": true
+  },
+  "enrichment_recovery": {
+    "background_universe": 20000,
+    "noisy_query_size": 8,
+    "top_recovered_pathway": "DNA Repair Pathways",
+    "top_q_value": 2.6459996076513173e-16,
+    "gold_standard_recovery": 1.0,
+    "negative_control_false_positives": 0,
+    "bh_fdr_monotonic": true,
+    "passed": true
+  },
+  "causal_accuracy": {
+    "tested_cascades": 4,
+    "direction_accuracy": 1.0,
+    "details": [
+      {
+        "endpoints": "EGFR->MYC",
+        "expected": 1,
+        "predicted": 1,
+        "ok": true
+      },
+      {
+        "endpoints": "PIK3CA->FOXO3",
+        "expected": -1,
+        "predicted": -1,
+        "ok": true
+      },
+      {
+        "endpoints": "PTEN->AKT1",
+        "expected": -1,
+        "predicted": -1,
+        "ok": true
+      },
+      {
+        "endpoints": "BCL2->CASP3",
+        "expected": -1,
+        "predicted": -1,
+        "ok": true
+      }
+    ],
+    "passed": true
+  },
+  "status": "PASS",
+  "is_circular": false
+}

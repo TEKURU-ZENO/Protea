@@ -1,0 +1,113 @@
+{
+  "audit_id": "SCIV-06_Interaction_Prediction_Scientific_Audit",
+  "timestamp": "2026-12-17 20:38:33",
+  "leakage_checks": {
+    "msg_vs_val_overlap": 0,
+    "msg_vs_test_overlap": 0,
+    "disjoint_verified": true
+  },
+  "calibration": {
+    "method_name": "temperature_scaling(T=1.1611)",
+    "temperature": 1.161149,
+    "is_fitted": true,
+    "fitted_on": "STRING_v12_human_validation_split",
+    "val_pairs_count": 14878,
+    "test_ece_before": 0.0125,
+    "test_ece_after": 0.0097,
+    "test_brier_before": 0.0407,
+    "test_brier_after": 0.0405
+  },
+  "standard_test_metrics_raw": {
+    "roc_auc": 0.9867,
+    "pr_auc": 0.9862,
+    "mcc": 0.8921,
+    "f1": 0.9464,
+    "accuracy": 0.946,
+    "ece": 0.0125,
+    "brier_score": 0.0407,
+    "roc_auc_ci95": [
+      0.9852,
+      0.9882
+    ],
+    "pr_auc_ci95": [
+      0.9842,
+      0.9881
+    ]
+  },
+  "standard_test_metrics_calibrated": {
+    "roc_auc": 0.9867,
+    "pr_auc": 0.9862,
+    "mcc": 0.8921,
+    "f1": 0.9464,
+    "accuracy": 0.946,
+    "ece": 0.0097,
+    "brier_score": 0.0405,
+    "roc_auc_ci95": [
+      0.9852,
+      0.9882
+    ],
+    "pr_auc_ci95": [
+      0.9842,
+      0.9881
+    ]
+  },
+  "degree_matched_hard_negatives": {
+    "pair_count": 14876,
+    "common_neighbors": {
+      "roc_auc": 0.9685,
+      "pr_auc": 0.9657,
+      "mcc": 0.1231,
+      "f1": 0.058,
+      "accuracy": 0.5149,
+      "ece": 0.3922,
+      "brier_score": 0.3254
+    },
+    "logistic_esm2": {
+      "roc_auc": 0.5534,
+      "pr_auc": 0.5591,
+      "mcc": 0.0639,
+      "f1": 0.5803,
+      "accuracy": 0.5311,
+      "ece": 0.1236,
+      "brier_score": 0.2693
+    },
+    "gated_dual_sage": {
+      "roc_auc": 0.9748,
+      "pr_auc": 0.9701,
+      "mcc": 0.8597,
+      "f1": 0.931,
+      "accuracy": 0.9293,
+      "ece": 0.028,
+      "brier_score": 0.055,
+      "roc_auc_ci95": [
+        0.972,
+        0.9774
+      ],
+      "pr_auc_ci95": [
+        0.9661,
+        0.9739
+      ]
+    }
+  },
+  "homology_disjoint_human_to_mouse": {
+    "species": "Mus musculus (10090)",
+    "total_nodes": 1000,
+    "homology_disjoint_nodes": 153,
+    "disjoint_test_pos_pairs": 587,
+    "disjoint_test_neg_pairs": 125,
+    "human_trained_graphsage_roc_auc": 0.9993,
+    "human_trained_graphsage_pr_auc": 0.9998,
+    "human_trained_logistic_roc_auc": 0.764
+  },
+  "homology_disjoint_human_to_yeast": {
+    "species": "Saccharomyces cerevisiae (4932)",
+    "total_nodes": 1000,
+    "homology_disjoint_nodes": 805,
+    "disjoint_test_pos_pairs": 6026,
+    "disjoint_test_neg_pairs": 6960,
+    "human_trained_graphsage_roc_auc": 0.9709,
+    "human_trained_graphsage_pr_auc": 0.961,
+    "human_trained_logistic_roc_auc": 0.7119
+  },
+  "is_genuine_measured": true
+}

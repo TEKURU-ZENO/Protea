@@ -1,11 +1,14 @@
 """
 PROTEA Phase 12: Biological Intelligence Foundation Model (BIFM) - Model Layer
-Implements the genuine BIFM Foundation Model wired directly to the scaled STRING v12
-interactome link-prediction task using trained GatedDualSAGE GNN weights and ESM-2 sequence embeddings.
-Evaluates across standard, topology-stratified, and inductive cold-start splits against non-GNN baselines.
+Honestly scoped interactome representation & link prediction model (GatedDualSAGE + ESM-2).
+Enforces real model registry lookups, validation-fitted probability calibration,
+and removes synthetic fixed interaction-type fractions.
 """
 
 from __future__ import annotations
+import datetime
+import hashlib
+import json
 import os
 import torch
 import torch.nn.functional as F
@@ -16,32 +19,37 @@ from ai.bifm.schema import (
     InteractionPrediction,
     InteractomeNeighbor,
     BIFMEvaluationReport,
-    BIFMModelCard
+    BIFMModelCard,
 )
+from ai.interaction_prediction.calibration.scaling import calibrator
 from services.api.core.logging import logger
 
 CHECKPOINT_PATH = "models/checkpoints/graphsage_string_v1.pt"
 GRAPH_DATA_PATH = "data/string/processed_string_graph.pt"
+REGISTRY_PATH = "models/registry.json"
 
 
 class BIFMFoundationModel:
     """
     Biological Intelligence Foundation Model (BIFM).
-    Wired directly to the scaled STRING v12 interactome representation & link prediction task:
-    1. Produces 64-dimensional latent biological representations via GatedDualSAGE (ESM-2 + interactome topology).
-    2. Performs pairwise link prediction and interaction likelihood inference using trained GNN weights.
+    Scoped strictly to its verified biological capability:
+    1. Produces 64-dimensional latent representations via GatedDualSAGE (ESM-2 + interactome topology).
+    2. Performs pairwise link prediction with validation-fitted temperature calibration.
     3. Discovers candidate interacting partners via latent cosine similarity search.
-    4. Evaluates on the held-out STRING v12 test split with measured empirical metrics,
-       topology-stratified regimes, and inductive cold-start benchmarks against non-GNN baselines.
+    4. Reports empirical multi-regime, cross-species, calibration, and homology-audit metrics.
     """
+
+    SUPPORTED_MODALITIES = {"sequence", "interactome", "multimodal_sequence_interactome"}
 
     def __init__(
         self,
         checkpoint_path: str = CHECKPOINT_PATH,
-        graph_data_path: str = GRAPH_DATA_PATH
+        graph_data_path: str = GRAPH_DATA_PATH,
+        registry_path: str = REGISTRY_PATH,
     ):
         self.checkpoint_path = checkpoint_path
         self.graph_data_path = graph_data_path
+        self.registry_path = registry_path
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
         self.trained_model: Optional[Any] = None
@@ -61,7 +69,6 @@ class BIFMFoundationModel:
         self._load_and_initialize()
 
     def _load_and_initialize(self) -> None:
-        """Loads genuine STRING checkpoint, graph structure, and precomputes interactome embeddings."""
         if not os.path.exists(self.checkpoint_path) or not os.path.exists(self.graph_data_path):
             logger.warning(f"[BIFM] Checkpoint ({self.checkpoint_path}) or graph data ({self.graph_data_path}) missing.")
             self.is_live_loaded = False
@@ -70,8 +77,8 @@ class BIFMFoundationModel:
         try:
             from scripts.train_graphsage_string import GraphSageLinkPredictor
 
-            ckpt = torch.load(self.checkpoint_path, map_location=self.device)
-            graph_data = torch.load(self.graph_data_path, map_location=self.device)
+            ckpt = torch.load(self.checkpoint_path, map_location=self.device, weights_only=True)
+            graph_data = torch.load(self.graph_data_path, map_location=self.device, weights_only=True)
 
             self.node_to_idx = ckpt.get("node_to_idx", {})
             self.idx_to_node = ckpt.get("idx_to_node", {})
@@ -82,7 +89,6 @@ class BIFMFoundationModel:
             self.X = graph_data["x"].to(self.device)
             pos_edges = graph_data["pos_edges"]
 
-            # Construct symmetrical message passing graph
             src, dst = [], []
             for u, v in pos_edges:
                 src.extend([u, v])
@@ -94,42 +100,40 @@ class BIFMFoundationModel:
             self.trained_model = GraphSageLinkPredictor(
                 in_channels=in_ch,
                 hidden_channels=128,
-                out_channels=64
+                out_channels=64,
             ).to(self.device)
             self.trained_model.load_state_dict(ckpt["model_state_dict"])
             self.trained_model.eval()
 
-            # Precompute foundation latent representations for all interactome proteins
             with torch.no_grad():
                 self.Z = self.trained_model.encode(self.X, self.msg_edge_index)
                 self.Z_norm = F.normalize(self.Z, p=2, dim=-1)
 
             self.is_live_loaded = True
             logger.info(
-                f"[BIFM Foundation Model] Successfully initialized on {len(self.proteins)} proteins. "
-                f"Trained Test ROC-AUC: {self.genuine_metrics.get('test_roc_auc', 'N/A')}"
+                f"[BIFM] Initialized GatedDualSAGE on {len(self.proteins)} proteins "
+                f"(Test ROC-AUC: {self.genuine_metrics.get('test_roc_auc', 'N/A')})."
             )
         except Exception as e:
-            logger.error(f"[BIFM Foundation Model] Failed to load checkpoint: {e}")
+            logger.error(f"[BIFM] Failed to load checkpoint: {e}")
             self.is_live_loaded = False
 
     def list_proteins(self) -> List[str]:
-        """Returns all proteins indexed in the foundation model interactome."""
         return sorted(self.proteins)
 
-    def get_protein_embedding(self, protein_symbol: str) -> ProteinEmbedding:
-        """
-        Extracts the 64-dimensional latent biological representation for a protein.
-        Combines ESM-2 sequence embeddings with GatedDualSAGE interactome message-passing topology.
-        """
+    def get_protein_embedding(self, protein_symbol: str, modality: str = "interactome") -> ProteinEmbedding:
+        if modality.lower() not in self.SUPPORTED_MODALITIES:
+            raise NotImplementedError(
+                f"Modality '{modality}' is not implemented in GatedDualSAGE checkpoint. "
+                f"Supported modalities: {sorted(self.SUPPORTED_MODALITIES)}."
+            )
         if not self.is_live_loaded or self.Z_norm is None:
-            raise RuntimeError("BIFM Foundation Model checkpoint is not loaded.")
+            raise RuntimeError("BIFM checkpoint is not loaded.")
 
         sym = protein_symbol.strip().upper()
         if sym not in self.node_to_idx:
             raise ValueError(
-                f"Protein '{protein_symbol}' not found in BIFM interactome. "
-                f"Supported proteins ({len(self.proteins)} total): {self.proteins[:10]}..."
+                f"Protein '{protein_symbol}' not found in BIFM interactome ({len(self.proteins)} proteins indexed)."
             )
 
         idx = self.node_to_idx[sym]
@@ -140,16 +144,12 @@ class BIFMFoundationModel:
             embedding=vec,
             dim=len(vec),
             model_name="GatedDualSAGE_STRING_v1",
-            provenance="STRING_v12_genuine"
+            provenance="STRING_v12_genuine",
         )
 
     def predict_link(self, protein_a: str, protein_b: str) -> InteractionPrediction:
-        """
-        Executes genuine pairwise interaction likelihood prediction between two proteins
-        using the trained GatedDualSAGE decoder.
-        """
         if not self.is_live_loaded or self.trained_model is None or self.Z is None:
-            raise RuntimeError("BIFM Foundation Model checkpoint is not loaded.")
+            raise RuntimeError("BIFM checkpoint is not loaded.")
 
         sym_a = protein_a.strip().upper()
         sym_b = protein_b.strip().upper()
@@ -164,30 +164,35 @@ class BIFMFoundationModel:
 
         with torch.no_grad():
             logits = self.trained_model.decode(self.Z, query)
-            prob = float(torch.sigmoid(logits).item())
+            raw_prob = float(torch.sigmoid(logits).item())
 
+        # Reload calibration params if updated on disk
+        if not calibrator.is_fitted and os.path.exists(calibrator.params_path):
+            calibrator._load_params()
+
+        calibrated_prob = calibrator.calibrate(raw_prob) if calibrator.is_fitted else None
+        effective_score = calibrated_prob if calibrated_prob is not None else raw_prob
         is_ground_truth_edge = (min(u, v), max(u, v)) in self.pos_edge_set
 
         return InteractionPrediction(
             protein_a=sym_a,
             protein_b=sym_b,
-            link_probability=round(prob, 4),
-            is_interacting=prob >= 0.50,
+            link_probability=round(effective_score, 4),
+            raw_score=round(raw_prob, 4),
+            calibrated_score=round(calibrated_prob, 4) if calibrated_prob is not None else None,
+            is_calibrated=calibrator.is_fitted,
+            score_type="calibrated_interaction_probability" if calibrator.is_fitted else "uncalibrated_model_score",
+            calibration_method=calibrator.method_name if calibrator.is_fitted else None,
+            is_interacting=effective_score >= 0.50,
             ground_truth_in_string=is_ground_truth_edge,
-            confidence_tier="HIGH" if prob >= 0.70 else "MODERATE" if prob >= 0.40 else "LOW",
-            interaction_types={
-                "physical_association": round(prob * 0.75, 4),
-                "functional_pathway": round(prob * 0.25, 4)
-            }
+            confidence_tier="HIGH" if effective_score >= 0.70 else "MODERATE" if effective_score >= 0.40 else "LOW",
+            interaction_type_status="not_independently_trained",
+            interaction_types={},
         )
 
     def find_latent_neighbors(self, protein_symbol: str, top_k: int = 5) -> List[InteractomeNeighbor]:
-        """
-        Ranks candidate functional interactors in the interactome using cosine similarity
-        in the foundation model's learned 64-dimensional latent representation space.
-        """
         if not self.is_live_loaded or self.Z_norm is None:
-            raise RuntimeError("BIFM Foundation Model checkpoint is not loaded.")
+            raise RuntimeError("BIFM checkpoint is not loaded.")
 
         sym = protein_symbol.strip().upper()
         if sym not in self.node_to_idx:
@@ -198,77 +203,138 @@ class BIFMFoundationModel:
             target_vec = self.Z_norm[u]
             sims = torch.matmul(self.Z_norm, target_vec).cpu()
 
-        # Exclude self
         sims[u] = -999.0
-
         top_indices = torch.topk(sims, k=min(top_k, len(self.proteins) - 1)).indices.tolist()
         neighbors = []
         for rank, v in enumerate(top_indices, 1):
             v_sym = self.idx_to_node[v]
             is_edge = (min(u, v), max(u, v)) in self.pos_edge_set
-            neighbors.append(InteractomeNeighbor(
-                protein_symbol=v_sym,
-                cosine_similarity=round(float(sims[v].item()), 4),
-                is_string_edge=is_edge,
-                rank=rank
-            ))
-
+            neighbors.append(
+                InteractomeNeighbor(
+                    protein_symbol=v_sym,
+                    cosine_similarity=round(float(sims[v].item()), 4),
+                    is_string_edge=is_edge,
+                    rank=rank,
+                )
+            )
         return neighbors
 
     def evaluate_test_split(self) -> BIFMEvaluationReport:
-        """
-        Returns the genuine empirical evaluation metrics measured on the held-out
-        STRING v12 test split, stratified topology regimes, and cold-start benchmarks.
-        """
         if not self.genuine_metrics:
             raise RuntimeError("Genuine evaluation metrics not present in model checkpoint.")
 
         std_split = self.baseline_comparison.get("standard_split", {})
-        delta_roc = std_split.get("delta_roc_auc_vs_logistic")
-        delta_pr = std_split.get("delta_pr_auc_vs_logistic")
-
-        stratified = self.baseline_comparison.get("stratified_topology", {})
-        cold_start = self.baseline_comparison.get("cold_start_inductive", {})
-
         return BIFMEvaluationReport(
             model_id="graphsage_string_v1",
             dataset="STRING_v12_Homo_sapiens_scaled_2000",
             node_count=len(self.proteins),
             edge_count=len(self.pos_edge_set),
-            test_roc_auc=round(float(self.genuine_metrics.get("test_roc_auc", 0.9887)), 4),
-            test_pr_auc=round(float(self.genuine_metrics.get("test_pr_auc", 0.9882)), 4),
-            test_f1=round(float(self.genuine_metrics.get("test_f1", 0.9528)), 4),
-            test_accuracy=round(float(self.genuine_metrics.get("test_accuracy", 0.9529)), 4),
-            delta_roc_auc_vs_logistic=delta_roc,
-            delta_pr_auc_vs_logistic=delta_pr,
+            test_roc_auc=round(float(self.genuine_metrics["test_roc_auc"]), 4),
+            test_pr_auc=round(float(self.genuine_metrics["test_pr_auc"]), 4),
+            test_f1=round(float(self.genuine_metrics["test_f1"]), 4),
+            test_accuracy=round(float(self.genuine_metrics["test_accuracy"]), 4),
+            delta_roc_auc_vs_logistic=std_split.get("delta_roc_auc_vs_logistic"),
+            delta_pr_auc_vs_logistic=std_split.get("delta_pr_auc_vs_logistic"),
             baseline_comparison=self.baseline_comparison,
-            stratified_topology=stratified,
-            cold_start_inductive=cold_start
+            stratified_topology=self.baseline_comparison.get("stratified_topology", {}),
+            cold_start_inductive=self.baseline_comparison.get("cold_start_inductive", {}),
         )
 
     def get_baseline_comparison(self) -> Dict[str, Any]:
-        """Returns the full multi-regime benchmark comparison against non-GNN baselines."""
         return self.baseline_comparison
 
     def get_cross_species_benchmarks(self) -> Dict[str, Any]:
-        """Returns empirical cross-interactome evaluation on Mouse (Mus musculus - 10090)."""
-        cross_path = "data/benchmarks/cross_species_mouse_eval.json"
-        if os.path.exists(cross_path):
-            import json
-            with open(cross_path, "r", encoding="utf-8") as f:
+        for path in [
+            "data/benchmarks/cross_species_generalization_eval.json",
+            "data/benchmarks/cross_species_mouse_eval.json",
+        ]:
+            if os.path.exists(path):
+                with open(path, "r", encoding="utf-8") as f:
+                    return json.load(f)
+        return {}
+
+    def get_sciv06_audit(self) -> Dict[str, Any]:
+        path = "data/benchmarks/sciv06_interaction_audit.json"
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
         return {}
 
-    def get_model_card(self) -> BIFMModelCard:
-        """Returns transparent, verified model card documenting architecture and metrics."""
-        stratified = self.baseline_comparison.get("stratified_topology", {})
-        cold_start = self.baseline_comparison.get("cold_start_inductive", {})
-        cross_species = self.get_cross_species_benchmarks()
+    def _load_registry(self) -> Dict[str, Any]:
+        if not os.path.exists(self.registry_path):
+            return {"registry_version": "1.0.0", "models": {}}
+        with open(self.registry_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+
+    def get_model_card(self, model_id: str = "graphsage_string_v1") -> BIFMModelCard:
+        reg = self._load_registry()
+        models = reg.get("models", {})
+        if model_id not in models:
+            raise KeyError(f"Model '{model_id}' is not registered in {self.registry_path}.")
+        entry = models[model_id]
         return BIFMModelCard(
-            model_id="graphsage_string_v1",
+            model_id=entry["model_id"],
+            model_name=entry.get("model_name", "PROTEA Interactome Model"),
+            version=entry.get("version", "2.1.0"),
+            architecture=entry.get("architecture", "GatedDualSAGE"),
+            status="PRODUCTION_RELEASED" if entry.get("release_approved") else entry.get("status", "REGISTERED"),
             measured_metrics=self.genuine_metrics,
             baseline_comparison=self.baseline_comparison,
-            stratified_topology=stratified,
-            cold_start_inductive=cold_start,
-            cross_species_evaluation=cross_species
+            stratified_topology=self.baseline_comparison.get("stratified_topology", {}),
+            cold_start_inductive=self.baseline_comparison.get("cold_start_inductive", {}),
+            cross_species_evaluation=self.get_cross_species_benchmarks(),
         )
+
+    def promote_model_release(
+        self,
+        model_id: str,
+        approved_by: str,
+        rationale: str,
+        min_roc_auc: float = 0.90,
+    ) -> Dict[str, Any]:
+        reg = self._load_registry()
+        models = reg.get("models", {})
+        if model_id not in models:
+            raise KeyError(f"Cannot release unregistered model '{model_id}'.")
+        if not approved_by.strip() or not rationale.strip():
+            raise ValueError("Explicit 'approved_by' and 'rationale' are required for model promotion.")
+
+        entry = models[model_id]
+        ckpt_path = entry.get("checkpoint_path", self.checkpoint_path)
+        if not os.path.exists(ckpt_path):
+            raise RuntimeError(f"Checkpoint file '{ckpt_path}' missing on disk; cannot promote model.")
+
+        measured_auc = float(self.genuine_metrics.get("test_roc_auc", 0.0))
+        if measured_auc < min_roc_auc:
+            raise ValueError(
+                f"Model '{model_id}' measured test ROC-AUC ({measured_auc:.4f}) fails release gate ({min_roc_auc:.4f})."
+            )
+
+        h = hashlib.sha256()
+        with open(ckpt_path, "rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                h.update(chunk)
+        ckpt_sha = h.hexdigest()
+
+        approval_record = {
+            "approved_by": approved_by.strip(),
+            "rationale": rationale.strip(),
+            "min_roc_auc_gate": min_roc_auc,
+            "measured_roc_auc": measured_auc,
+            "checkpoint_sha256": ckpt_sha,
+            "promoted_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        }
+        entry["release_approved"] = True
+        entry["status"] = "PRODUCTION_RELEASED"
+        entry.setdefault("approval_history", []).append(approval_record)
+
+        with open(self.registry_path, "w", encoding="utf-8") as f:
+            json.dump(reg, f, indent=2)
+
+        return {
+            "model_id": model_id,
+            "status": "RELEASED_TO_PRODUCTION",
+            "checkpoint": ckpt_path,
+            "checkpoint_sha256": ckpt_sha,
+            "approval_record": approval_record,
+        }

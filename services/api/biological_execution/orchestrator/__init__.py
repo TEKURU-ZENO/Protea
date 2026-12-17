@@ -1,0 +1,40 @@
+"""BIEL Execution Orchestrator."""
+
+from typing import Any, Dict, List
+from packages.biological_contracts import ScientificArtifact, ScientificJob
+from services.api.biological_execution.artifacts import artifact_store
+from services.api.biological_execution.jobs import job_manager
+from services.api.biological_execution.workflows import WORKFLOW_REGISTRY
+
+
+class ExecutionOrchestrator:
+    """Dispatches synchronous or asynchronous scientific workflows with full provenance and persistence."""
+
+    def list_workflows(self) -> List[Dict[str, Any]]:
+        return [
+            {
+                "workflow_name": name,
+                "title": spec["title"],
+                "engines": spec["engines"],
+                "required_inputs": spec["required_inputs"],
+            }
+            for name, spec in WORKFLOW_REGISTRY.items()
+        ]
+
+    def run_sync(
+        self, workflow_name: str, payload: Dict[str, Any]
+    ) -> ScientificArtifact:
+        if workflow_name not in WORKFLOW_REGISTRY:
+            raise KeyError(f"Workflow '{workflow_name}' is not registered in BIEL.")
+        runner = WORKFLOW_REGISTRY[workflow_name]["runner"]
+        artifact = runner(payload, None)
+        return artifact_store.save(artifact)
+
+    def submit_job(self, workflow_name: str, payload: Dict[str, Any]) -> ScientificJob:
+        if workflow_name not in WORKFLOW_REGISTRY:
+            raise KeyError(f"Workflow '{workflow_name}' is not registered in BIEL.")
+        runner = WORKFLOW_REGISTRY[workflow_name]["runner"]
+        return job_manager.submit(workflow_name, payload, runner)
+
+
+execution_orchestrator = ExecutionOrchestrator()

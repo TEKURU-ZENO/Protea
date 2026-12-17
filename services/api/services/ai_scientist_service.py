@@ -6,12 +6,16 @@ Encapsulates all Phase 9 Autonomous Biological Discovery Engine business logic f
 from typing import Dict, Any, List, Optional
 from ai.ai_scientist.agents.orchestrator import PrincipalResearchOrchestrator
 from ai.ai_scientist.question_understanding.parser import QuestionParser
-from ai.ai_scientist.question_understanding.entity_resolver import BiologicalEntityResolver
+from ai.ai_scientist.question_understanding.entity_resolver import (
+    BiologicalEntityResolver,
+)
 from ai.ai_scientist.question_understanding.feasibility import FeasibilityChecker
 from ai.ai_scientist.literature.search import LiteratureSearchCoordinator
 from ai.ai_scientist.literature.deduplication import LiteratureDeduplicator
 from ai.ai_scientist.knowledge_synthesis.claim_extractor import ScientificClaimExtractor
-from ai.ai_scientist.knowledge_synthesis.knowledge_builder import EvidenceKnowledgeGraphBuilder
+from ai.ai_scientist.knowledge_synthesis.knowledge_builder import (
+    EvidenceKnowledgeGraphBuilder,
+)
 from ai.ai_scientist.research_gaps.gap_detector import GapDetector
 from ai.ai_scientist.research_gaps.novelty_auditor import NoveltyAuditor
 from ai.ai_scientist.hypothesis.generator import HypothesisGenerator
@@ -22,7 +26,9 @@ from ai.ai_scientist.analysis.statistical_analysis import StatisticalAnalyzer
 from ai.ai_scientist.criticism.adversarial_review import AdversarialReviewer
 from ai.ai_scientist.writing.manuscript_generator import ScientificManuscriptGenerator
 from ai.ai_scientist.writing.report_builder import ReportBuilder
-from ai.ai_scientist.reproducibility.artifact_versioning import ReproducibilityPackageBuilder
+from ai.ai_scientist.reproducibility.artifact_versioning import (
+    ReproducibilityPackageBuilder,
+)
 from ai.ai_scientist.schema import ResearchState
 
 
@@ -89,7 +95,9 @@ class AIScientistService:
 
     def analyze_question(self, question: str) -> Dict[str, Any]:
         parsed = self.question_parser.parse(question)
-        entities = self.entity_resolver.resolve_entities(parsed.get("extracted_entities", []))
+        entities = self.entity_resolver.resolve_entities(
+            parsed.get("extracted_entities", [])
+        )
         feasibility = self.feasibility_checker.check_feasibility(question, entities)
         return {
             "parsed": parsed,
@@ -109,7 +117,9 @@ class AIScientistService:
             "publications": [p.dict() for p in dedup["unique_records"]],
         }
 
-    def synthesize_knowledge(self, publications: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def synthesize_knowledge(
+        self, publications: List[Dict[str, Any]]
+    ) -> Dict[str, Any]:
         claims = self.claim_extractor.extract_claims(publications)
         graph = self.kg_builder.build_graph(claims)
         return {
@@ -118,14 +128,18 @@ class AIScientistService:
             "evidence_graph": graph,
         }
 
-    def detect_gaps(self, claims: List[Dict[str, Any]], entities: List[str]) -> Dict[str, Any]:
+    def detect_gaps(
+        self, claims: List[Dict[str, Any]], entities: List[str]
+    ) -> Dict[str, Any]:
         gaps = self.gap_detector.detect_gaps(claims, entities)
         return {
             "total_gaps": len(gaps),
             "gaps": [g.dict() for g in gaps],
         }
 
-    def audit_novelty(self, proposed_discovery: str, publications: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def audit_novelty(
+        self, proposed_discovery: str, publications: List[Dict[str, Any]]
+    ) -> Dict[str, Any]:
         return self.novelty_auditor.audit_novelty(proposed_discovery, publications)
 
     def generate_hypotheses(
@@ -150,8 +164,14 @@ class AIScientistService:
     def rank_hypotheses(self, hypotheses: List[Any]) -> Dict[str, Any]:
         ranked = self.hypothesis_ranker.rank_hypotheses(hypotheses)
         return {
-            "ranked_hypotheses": [h.dict() if hasattr(h, "dict") else h for h in ranked],
-            "top_hypothesis": ranked[0].dict() if ranked and hasattr(ranked[0], "dict") else (ranked[0] if ranked else None),
+            "ranked_hypotheses": [
+                h.dict() if hasattr(h, "dict") else h for h in ranked
+            ],
+            "top_hypothesis": (
+                ranked[0].dict()
+                if ranked and hasattr(ranked[0], "dict")
+                else (ranked[0] if ranked else None)
+            ),
         }
 
     def design_experiment(
@@ -167,7 +187,9 @@ class AIScientistService:
         )
         return plan.dict()
 
-    def approve_experiment(self, investigation_id: str, approved: bool = True) -> Dict[str, Any]:
+    def approve_experiment(
+        self, investigation_id: str, approved: bool = True
+    ) -> Dict[str, Any]:
         inv = self.orchestrator.registry.get(investigation_id)
         if not inv:
             raise ValueError(f"Investigation {investigation_id} not found.")

@@ -15,6 +15,7 @@ router = APIRouter(prefix="/research", tags=["AI Scientist"])
 
 # --- Request & Response Models ---
 
+
 class CreateInvestigationRequest(BaseModel):
     research_question: str
     investigator: str = "PROTEA_User"
@@ -112,6 +113,7 @@ class StepInvestigationRequest(BaseModel):
 
 # --- Endpoints ---
 
+
 @router.post("/create", status_code=status.HTTP_201_CREATED)
 async def create_investigation(payload: CreateInvestigationRequest):
     """Initializes a new autonomous biological discovery investigation."""
@@ -154,7 +156,9 @@ async def analyze_question(payload: AnalyzeQuestionRequest):
 async def search_literature(payload: LiteratureSearchRequest):
     """Searches scientific literature across PubMed, Europe PMC, and OpenAlex."""
     try:
-        return ai_scientist_service.search_literature(query=payload.query, max_results=payload.max_results)
+        return ai_scientist_service.search_literature(
+            query=payload.query, max_results=payload.max_results
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -181,7 +185,9 @@ async def detect_gaps(payload: DetectGapsRequest):
 async def audit_novelty(payload: AuditNoveltyRequest):
     """Performs systematic prior art audit against claims and publications."""
     try:
-        return ai_scientist_service.audit_novelty(payload.proposed_discovery, payload.publications)
+        return ai_scientist_service.audit_novelty(
+            payload.proposed_discovery, payload.publications
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

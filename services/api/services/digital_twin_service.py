@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 class DigitalTwinService:
     """Singleton service layer managing digital twins, runtime operations, and background jobs."""
+
     _instance: Optional[DigitalTwinService] = None
 
     def __new__(cls) -> DigitalTwinService:
@@ -68,15 +69,23 @@ class DigitalTwinService:
             tissue="liver",
             cell_type="hepatocyte",
             condition="healthy",
-            mode="hybrid"
+            mode="hybrid",
         )
         # Add initial temporal observation series
         v = twin.get_active_version()
         if v:
-            t0_states = {k: MolecularState(**st.to_dict()) for k, st in v.states.items()}
-            t6_states = {k: MolecularState(**st.to_dict()) for k, st in v.states.items()}
-            t12_states = {k: MolecularState(**st.to_dict()) for k, st in v.states.items()}
-            t24_states = {k: MolecularState(**st.to_dict()) for k, st in v.states.items()}
+            t0_states = {
+                k: MolecularState(**st.to_dict()) for k, st in v.states.items()
+            }
+            t6_states = {
+                k: MolecularState(**st.to_dict()) for k, st in v.states.items()
+            }
+            t12_states = {
+                k: MolecularState(**st.to_dict()) for k, st in v.states.items()
+            }
+            t24_states = {
+                k: MolecularState(**st.to_dict()) for k, st in v.states.items()
+            }
 
             # Dynamic expression shifts over circadian/treatment timeline
             if "CYP3A4" in t6_states:
@@ -92,10 +101,30 @@ class DigitalTwinService:
                 t12_states["AKT1"].protein_activity = 0.70
 
             v.temporal_series = [
-                TemporalObservation(timepoint=0.0, unit="hours", states=t0_states, active_edges_count=len(v.snapshot.edges)),
-                TemporalObservation(timepoint=6.0, unit="hours", states=t6_states, active_edges_count=len(v.snapshot.edges)),
-                TemporalObservation(timepoint=12.0, unit="hours", states=t12_states, active_edges_count=len(v.snapshot.edges)),
-                TemporalObservation(timepoint=24.0, unit="hours", states=t24_states, active_edges_count=len(v.snapshot.edges))
+                TemporalObservation(
+                    timepoint=0.0,
+                    unit="hours",
+                    states=t0_states,
+                    active_edges_count=len(v.snapshot.edges),
+                ),
+                TemporalObservation(
+                    timepoint=6.0,
+                    unit="hours",
+                    states=t6_states,
+                    active_edges_count=len(v.snapshot.edges),
+                ),
+                TemporalObservation(
+                    timepoint=12.0,
+                    unit="hours",
+                    states=t12_states,
+                    active_edges_count=len(v.snapshot.edges),
+                ),
+                TemporalObservation(
+                    timepoint=24.0,
+                    unit="hours",
+                    states=t24_states,
+                    active_edges_count=len(v.snapshot.edges),
+                ),
             ]
 
             # Validate
@@ -108,7 +137,7 @@ class DigitalTwinService:
                 intervention_type="KNOCKDOWN",
                 target_entities=["METTL3"],
                 strength=0.70,
-                description="Simulated shRNA knockdown of m6A RNA methyltransferase METTL3."
+                description="Simulated shRNA knockdown of m6A RNA methyltransferase METTL3.",
             )
 
         self.registry.register_twin(twin)
@@ -121,7 +150,7 @@ class DigitalTwinService:
             tissue=payload.get("tissue", "liver"),
             cell_type=payload.get("cell_type", "hepatocyte"),
             condition=payload.get("condition", "healthy"),
-            mode=payload.get("mode", "hybrid")
+            mode=payload.get("mode", "hybrid"),
         )
         self.registry.register_twin(twin)
         return twin.to_dict()
@@ -140,7 +169,9 @@ class DigitalTwinService:
             return []
         return [v.to_dict() for v in t.versions.values()]
 
-    def get_molecular_state(self, twin_id: str, version_id: Optional[str] = None) -> Dict[str, Any]:
+    def get_molecular_state(
+        self, twin_id: str, version_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         t = self.registry.get_twin(twin_id)
         if not t:
             return {}
@@ -153,10 +184,12 @@ class DigitalTwinService:
             "twin_id": twin_id,
             "version_id": v_id,
             "states": {k: s.to_dict() for k, s in v.states.items()},
-            "summary": summary
+            "summary": summary,
         }
 
-    def get_network(self, twin_id: str, version_id: Optional[str] = None) -> Dict[str, Any]:
+    def get_network(
+        self, twin_id: str, version_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         t = self.registry.get_twin(twin_id)
         if not t:
             return {}
@@ -166,7 +199,9 @@ class DigitalTwinService:
             return {}
         return v.snapshot.to_dict()
 
-    def get_timeline(self, twin_id: str, version_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    def get_timeline(
+        self, twin_id: str, version_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
         t = self.registry.get_twin(twin_id)
         if not t:
             return []
@@ -176,7 +211,9 @@ class DigitalTwinService:
             return []
         return [t_obs.to_dict() for t_obs in v.temporal_series]
 
-    def get_scenarios(self, twin_id: str, version_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    def get_scenarios(
+        self, twin_id: str, version_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
         t = self.registry.get_twin(twin_id)
         if not t:
             return []
@@ -186,7 +223,9 @@ class DigitalTwinService:
             return []
         return [s.to_dict() for s in v.scenarios]
 
-    def get_validation(self, twin_id: str, version_id: Optional[str] = None) -> Dict[str, Any]:
+    def get_validation(
+        self, twin_id: str, version_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         t = self.registry.get_twin(twin_id)
         if not t:
             return {}
@@ -213,7 +252,7 @@ class DigitalTwinService:
             version_id=v.version_id,
             nodes=v.snapshot.nodes,
             candidate_edges=v.snapshot.edges,
-            context=v.context
+            context=v.context,
         )
         v.snapshot = snap
         return snap.to_dict()
@@ -232,14 +271,18 @@ class DigitalTwinService:
         for d in obs_dicts:
             obs_objs.append(MolecularObservation(**d))
 
-        updated_states = self.multiomics_integrator.integrate_observations(v.states, obs_objs)
+        updated_states = self.multiomics_integrator.integrate_observations(
+            v.states, obs_objs
+        )
         v.states = updated_states
-        concordance = self.multiomics_integrator.compute_cross_modal_concordance(updated_states)
+        concordance = self.multiomics_integrator.compute_cross_modal_concordance(
+            updated_states
+        )
         return {
             "twin_id": twin.twin_id,
             "version_id": v.version_id,
             "integrated_count": len(obs_objs),
-            "cross_modal_concordance": concordance
+            "cross_modal_concordance": concordance,
         }
 
     def update_twin(self, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -253,7 +296,7 @@ class DigitalTwinService:
         new_v = self.state_updater.update_twin_with_observations(
             twin=twin,
             new_observations=obs_objs,
-            new_version_tag=payload.get("version_tag")
+            new_version_tag=payload.get("version_tag"),
         )
         return new_v.to_dict()
 
@@ -266,12 +309,14 @@ class DigitalTwinService:
         if not v or not v.snapshot:
             return {}
 
-        estimated = self.state_estimator.estimate_missing_states(v.states, v.snapshot.edges)
+        estimated = self.state_estimator.estimate_missing_states(
+            v.states, v.snapshot.edges
+        )
         v.states = estimated
         return {
             "twin_id": twin.twin_id,
             "version_id": v.version_id,
-            "estimated_states": {k: s.to_dict() for k, s in estimated.items()}
+            "estimated_states": {k: s.to_dict() for k, s in estimated.items()},
         }
 
     def compare_twins(self, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -283,13 +328,17 @@ class DigitalTwinService:
         v_base_id = payload.get("baseline_version_id")
         v_pert_id = payload.get("perturbed_version_id")
 
-        v_base = twin.versions.get(v_base_id) if v_base_id else twin.get_active_version()
+        v_base = (
+            twin.versions.get(v_base_id) if v_base_id else twin.get_active_version()
+        )
         v_pert = twin.versions.get(v_pert_id)
 
         # If perturbed version doesn't exist, create a disease context version for comparison
         if not v_pert:
             # Create an in-silico disease comparison state version
-            disease_states = {k: MolecularState(**st.to_dict()) for k, st in v_base.states.items()}
+            disease_states = {
+                k: MolecularState(**st.to_dict()) for k, st in v_base.states.items()
+            }
             # Downregulate TP53, upregulate AKT1, downregulate CYP3A4
             if "TP53" in disease_states:
                 disease_states["TP53"].gene_expression = 3.8
@@ -311,7 +360,7 @@ class DigitalTwinService:
                 parent_version_id=v_base.version_id,
                 context=v_base.context,
                 snapshot=v_base.snapshot,
-                states=disease_states
+                states=disease_states,
             )
 
         return self.comparator.compare_versions(v_base, v_pert)
@@ -330,7 +379,7 @@ class DigitalTwinService:
             "twin_id": twin.twin_id,
             "version_id": v.version_id,
             "timepoints_count": len(v.temporal_series),
-            "change_points": change_points
+            "change_points": change_points,
         }
 
     def create_scenario(self, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -345,7 +394,7 @@ class DigitalTwinService:
             intervention_type=payload.get("intervention_type", "KNOCKDOWN"),
             target_entities=payload.get("target_entities", ["TP53"]),
             strength=float(payload.get("strength", 1.0)),
-            description=payload.get("description", "")
+            description=payload.get("description", ""),
         )
         return scenario.to_dict()
 

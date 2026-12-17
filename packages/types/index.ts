@@ -64,3 +64,37 @@ export interface SystemStatus {
   uptimeSeconds: number;
   version: string;
 }
+
+export type EvidenceClass =
+  "observed" | "curated" | "inferred" | "predicted" | "simulated";
+
+export interface ProvenanceEnvelope {
+  trace_id: string;
+  created_at: string;
+  pipeline_stage: string;
+  evidence_class: EvidenceClass;
+  transformations: string[];
+  parent_trace_ids: string[];
+  content_sha256: string;
+}
+
+export interface ScientificJob {
+  job_id: string;
+  workflow_name: string;
+  status: "queued" | "running" | "completed" | "failed" | "cancelled";
+  progress: number;
+  created_at: string;
+  updated_at: string;
+  artifact_id?: string | null;
+  error?: string | null;
+}
+
+export interface ScientificArtifact {
+  artifact_id: string;
+  workflow_name: string;
+  job_id?: string | null;
+  created_at: string;
+  summary: string;
+  payload: Record<string, any>;
+  provenance: ProvenanceEnvelope;
+}

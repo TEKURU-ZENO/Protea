@@ -35,9 +35,17 @@ class ReactionParser:
             return forward_rate - reverse_rate
 
         elif rl_type == RateLawType.MICHAELIS_MENTEN.value:
-            # v = (Vmax * [S]) / (Km + [S])
-            v_max = p.get("Vmax", 1.0)
-            km = p.get("Km", 1.0)
+            # v = (Vmax * [S]) / (Km + [S]), where Vmax = kcat * [E] if Vmax not supplied directly
+            if "Vmax" in p:
+                v_max = float(p["Vmax"])
+            else:
+                kcat = float(p.get("kcat", 1.0))
+                if "enzyme_species" in p and p["enzyme_species"] in concentrations:
+                    enz = max(0.0, float(concentrations[p["enzyme_species"]]))
+                else:
+                    enz = float(p.get("enzyme", 1.0))
+                v_max = kcat * enz
+            km = float(p.get("Km", 1.0))
             substrate_id = next(iter(reaction.reactants.keys()), "")
             s = max(0.0, concentrations.get(substrate_id, 0.0))
             return (v_max * s) / (km + s) if (km + s) > 0 else 0.0

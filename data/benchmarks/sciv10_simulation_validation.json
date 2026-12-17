@@ -1,0 +1,53 @@
+{
+  "validation_id": "SCIV-10_Mechanistic_Simulation_Validation",
+  "timestamp": "2026-12-17 20:41:12",
+  "goldbeter_koshland_analytical_comparison": {
+    "reference": "Goldbeter & Koshland, PNAS 78(11):6840-6844 (1981)",
+    "max_abs_error_vs_exact": 1e-06,
+    "dose_response_points": [
+      {
+        "E1_uM": 0.2,
+        "sim_fraction": 0.01561,
+        "analytical_exact": 0.01561,
+        "abs_error": 0.0
+      },
+      {
+        "E1_uM": 0.5,
+        "sim_fraction": 0.07286,
+        "analytical_exact": 0.07286,
+        "abs_error": 0.0
+      },
+      {
+        "E1_uM": 0.8,
+        "sim_fraction": 0.5,
+        "analytical_exact": 0.5,
+        "abs_error": 1e-06
+      },
+      {
+        "E1_uM": 1.0,
+        "sim_fraction": 0.84564,
+        "analytical_exact": 0.84564,
+        "abs_error": 0.0
+      },
+      {
+        "E1_uM": 1.5,
+        "sim_fraction": 0.94866,
+        "analytical_exact": 0.94866,
+        "abs_error": 0.0
+      },
+      {
+        "E1_uM": 2.5,
+        "sim_fraction": 0.97812,
+        "analytical_exact": 0.97812,
+        "abs_error": 0.0
+      }
+    ],
+    "passed": true
+  },
+  "mapk_solver_convergence_and_conservation": {
+    "rk4_vs_lsoda_relative_l2_error": 0.0,
+    "max_moiety_mass_drift": 0.0,
+    "passed": true
+  },
+  "status": "PASSED"
+}
