@@ -1,6 +1,8 @@
+import json
 import time
 import uuid
 import hashlib
+import numpy as np
 from fastapi import APIRouter, HTTPException, BackgroundTasks
 from pydantic import BaseModel, Field
 from typing import List, Dict, Any, Optional
@@ -8,7 +10,7 @@ from typing import List, Dict, Any, Optional
 # Core imports
 from services.api.core.config import settings
 from services.api.core.logging import logger
-from ai.protein_foundation.registry import registry
+from ai.protein_foundation.registry import ModelUnavailableError, registry
 from ai.protein_foundation.fusion import fusion_registry
 from pipelines.preprocessing.fasta_parser import FastaParser
 from pipelines.preprocessing.structure_ingestion import PdbParser
@@ -134,6 +136,9 @@ async def get_embeddings(payload: EmbedRequest):
             emb_data = adapter.embed(seq)
             # Write back to cache
             await embedding_cache.set_embedding(seq, model_name, emb_data)
+        except ModelUnavailableError as e:
+            logger.warning(f"Protein language model unavailable: {e}")
+            raise HTTPException(status_code=503, detail=str(e))
         except Exception as e:
             logger.error(f"Inference execution failed: {e}")
             raise HTTPException(

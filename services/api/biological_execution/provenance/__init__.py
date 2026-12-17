@@ -1,7 +1,8 @@
-"""BIEL Provenance Tracker & Lineage Propagation."""
+"""BIEL Provenance Tracker & Thread-Safe Lineage Ledger."""
 
 import json
 import os
+import threading
 from typing import Any, Dict, List, Optional
 from packages.biological_contracts import (
     DatasetRef,
@@ -14,10 +15,11 @@ from packages.biological_contracts import (
 
 
 class ProvenanceTracker:
-    """Propagates parent trace IDs and records immutable JSONL provenance envelopes."""
+    """Propagates parent trace IDs and appends concurrency-safe JSONL provenance records."""
 
     def __init__(self, ledger_path: str = "data/artifacts/provenance_ledger.jsonl"):
         self.ledger_path = ledger_path
+        self._lock = threading.Lock()
 
     def record(
         self,
@@ -48,10 +50,49 @@ class ProvenanceTracker:
             output_payload=output_payload,
         )
         if persist:
-            os.makedirs(os.path.dirname(self.ledger_path), exist_ok=True)
-            with open(self.ledger_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(env.model_dump()) + "\n")
+            line = json.dumps(env.model_dump(), sort_keys=True) + "\n"
+            with self._lock:
+                os.makedirs(os.path.dirname(self.ledger_path), exist_ok=True)
+                with open(self.ledger_path, "a", encoding="utf-8") as f:
+                    f.write(line)
+                    f.flush()
+                    os.fsync(f.fileno())
         return env
+
+    def load_all(self) -> Dict[str, ProvenanceEnvelope]:
+        records: Dict[str, ProvenanceEnvelope] = {}
+        with self._lock:
+            if not os.path.exists(self.ledger_path):
+                return records
+            with open(self.ledger_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        env = ProvenanceEnvelope(**json.loads(line))
+                        records[env.trace_id] = env
+                    except Exception:
+                        continue
+        return records
+
+    def replay_chain(self, trace_id: str) -> List[Dict[str, Any]]:
+        """Reconstructs ordered ancestor provenance chain from ledger up to target trace_id."""
+        records = self.load_all()
+        visited = set()
+        chain: List[Dict[str, Any]] = []
+
+        def _visit(tid: str) -> None:
+            if tid in visited or tid not in records:
+                return
+            visited.add(tid)
+            env = records[tid]
+            for parent_id in env.parent_trace_ids:
+                _visit(parent_id)
+            chain.append(env.model_dump())
+
+        _visit(trace_id)
+        return chain
 
 
 provenance_tracker = ProvenanceTracker()

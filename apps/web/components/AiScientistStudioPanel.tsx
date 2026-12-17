@@ -49,21 +49,20 @@ export function AiScientistStudioPanel({
     );
     try {
       const invId = await ensureInvestigationId();
-      const [runRes] = await Promise.all([
-        researchApi.runFullInvestigation(researchQuestionInput),
-        researchApi.orchestrateAgents(researchQuestionInput).catch(() => null),
-      ]);
+      const runRes = await researchApi.runFullInvestigation(
+        researchQuestionInput,
+      );
       if (runRes.data) {
         onUpdateInvestigation((prev: any) => ({
           ...prev,
           investigation_id:
             runRes.data.investigation_id ?? prev?.investigation_id,
           research_question: researchQuestionInput,
-          state: runRes.data.final_state ?? "COMPLETED",
+          state: runRes.data.final_state ?? "HUMAN_APPROVAL_PENDING",
         }));
       }
       onLog?.(
-        `Phase 9 investigation ${runRes.data?.investigation_id ?? invId} reached state: ${runRes.data?.final_state ?? "COMPLETED"}.`,
+        `Phase 9 investigation ${runRes.data?.investigation_id ?? invId} paused at state: ${runRes.data?.final_state ?? "HUMAN_APPROVAL_PENDING"} (awaiting explicit simulation approval).`,
       );
     } catch (err) {
       const msg = extractApiError(err, "AI Scientist workflow failed");
@@ -194,6 +193,58 @@ export function AiScientistStudioPanel({
           </select>
         </div>
       </div>
+
+      {activeInvestigation?.state === "HUMAN_APPROVAL_PENDING" && (
+        <div className="mt-3 p-3 rounded bg-amber-950/40 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono text-amber-200">
+          <div className="flex items-center space-x-2">
+            <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
+            <span>
+              <strong>Explicit Human Approval Required:</strong> Investigation{" "}
+              <code>{activeInvestigation.investigation_id}</code> reached{" "}
+              <code>HUMAN_APPROVAL_PENDING</code>. Approve simulation execution
+              explicitly before running compute.
+            </span>
+          </div>
+          <div className="flex items-center space-x-2 shrink-0">
+            <button
+              onClick={handleStepStateForward}
+              disabled={isRunning || isStepping}
+              className="px-3 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold disabled:opacity-50"
+            >
+              Approve &amp; Execute Simulation
+            </button>
+            <button
+              onClick={async () => {
+                setIsStepping(true);
+                try {
+                  const invId = await ensureInvestigationId();
+                  const res = await researchApi.stepInvestigation(invId, false);
+                  onUpdateInvestigation((prev: any) => ({
+                    ...prev,
+                    state:
+                      res.data?.current_state ??
+                      res.data?.state ??
+                      "HUMAN_APPROVAL_PENDING",
+                  }));
+                  onLog?.(
+                    `Human approval withheld for ${invId}; execution halted.`,
+                  );
+                } catch (err) {
+                  setErrorMsg(
+                    extractApiError(err, "Failed to record gate hold"),
+                  );
+                } finally {
+                  setIsStepping(false);
+                }
+              }}
+              disabled={isRunning || isStepping}
+              className="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 disabled:opacity-50"
+            >
+              Withhold Approval
+            </button>
+          </div>
+        </div>
+      )}
 
       {errorMsg && (
         <div className="mt-3 p-3 rounded bg-rose-950/40 border border-rose-500/40 flex items-center space-x-2 text-xs font-mono text-rose-200">

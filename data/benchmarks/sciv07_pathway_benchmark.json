@@ -11,20 +11,58 @@
   },
   "enrichment_recovery": {
     "background_universe": 20000,
-    "noisy_query_size": 8,
+    "tested_queries": 3,
     "top_recovered_pathway": "DNA Repair Pathways",
     "top_q_value": 2.6459996076513173e-16,
+    "query_reports": [
+      {
+        "expected_keyword": "DNA Repair",
+        "top_recovered": "DNA Repair Pathways",
+        "top_q_value": 2.6459996076513173e-16,
+        "hit_in_top2": true
+      },
+      {
+        "expected_keyword": "MAPK",
+        "top_recovered": "MAPK family signaling cascades",
+        "top_q_value": 2.9112856803228717e-19,
+        "hit_in_top2": true
+      },
+      {
+        "expected_keyword": "Cell Cycle",
+        "top_recovered": "Cell Cycle Checkpoints",
+        "top_q_value": 2.522248767778326e-18,
+        "hit_in_top2": true
+      }
+    ],
     "gold_standard_recovery": 1.0,
     "negative_control_false_positives": 0,
     "bh_fdr_monotonic": true,
     "passed": true
   },
   "causal_accuracy": {
-    "tested_cascades": 4,
+    "tested_cascades": 14,
     "direction_accuracy": 1.0,
     "details": [
       {
         "endpoints": "EGFR->MYC",
+        "expected": 1,
+        "predicted": 1,
+        "ok": true
+      },
+      {
+        "endpoints": "KRAS->MAPK1",
+        "expected": 1,
+        "predicted": 1,
+        "ok": true
+      },
+      {
+        "endpoints": "BRAF->MYC",
+        "expected": 1,
+        "predicted": 1,
+        "ok": true
+      },
+      {
+        "endpoints": "PIK3CA->MTOR",
         "expected": 1,
         "predicted": 1,
         "ok": true
@@ -36,15 +74,57 @@
         "ok": true
       },
       {
+        "endpoints": "PIK3CA->GSK3B",
+        "expected": -1,
+        "predicted": -1,
+        "ok": true
+      },
+      {
+        "endpoints": "PIK3CA->BAD",
+        "expected": -1,
+        "predicted": -1,
+        "ok": true
+      },
+      {
         "endpoints": "PTEN->AKT1",
         "expected": -1,
         "predicted": -1,
         "ok": true
       },
       {
+        "endpoints": "PTEN->FOXO3",
+        "expected": 1,
+        "predicted": 1,
+        "ok": true
+      },
+      {
         "endpoints": "BCL2->CASP3",
         "expected": -1,
         "predicted": -1,
+        "ok": true
+      },
+      {
+        "endpoints": "FAS->CASP3",
+        "expected": 1,
+        "predicted": 1,
+        "ok": true
+      },
+      {
+        "endpoints": "ATM->CDK2",
+        "expected": -1,
+        "predicted": -1,
+        "ok": true
+      },
+      {
+        "endpoints": "CDK4->E2F1",
+        "expected": -1,
+        "predicted": -1,
+        "ok": true
+      },
+      {
+        "endpoints": "ATM->RAD51",
+        "expected": 1,
+        "predicted": 1,
         "ok": true
       }
     ],

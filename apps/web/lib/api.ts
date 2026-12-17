@@ -94,7 +94,7 @@ export const researchApi = {
   runFullInvestigation: (research_question: string) =>
     apiClient.post("/api/v1/research/run", {
       research_question,
-      auto_approve_simulation: true,
+      auto_approve_simulation: false,
     }),
   stepInvestigation: (investigation_id: string, user_approved = true) =>
     apiClient.post("/api/v1/research/step", {

@@ -41,6 +41,8 @@ class InteractionPrediction:
     is_interacting: bool
     ground_truth_in_string: bool
     confidence_tier: str
+    raw_logit: float = 0.0
+    raw_probability: float = 0.0
     raw_score: float = 0.0
     calibrated_score: Optional[float] = None
     is_calibrated: bool = False

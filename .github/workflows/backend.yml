@@ -2,43 +2,51 @@ name: Backend CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
     paths:
-      - 'services/api/**'
-      - 'shared/**'
-      - 'configs/**'
-      - 'packages/**'
-      - 'tests/backend/**'
+      - "services/api/**"
+      - "ai/**"
+      - "graph/**"
+      - "benchmarks/**"
+      - "packages/**"
+      - "pipelines/**"
+      - "configs/**"
+      - "tests/backend/**"
+      - ".github/workflows/backend.yml"
   pull_request:
-    branches: [ main ]
+    branches: [main]
     paths:
-      - 'services/api/**'
-      - 'shared/**'
-      - 'configs/**'
-      - 'packages/**'
-      - 'tests/backend/**'
+      - "services/api/**"
+      - "ai/**"
+      - "graph/**"
+      - "benchmarks/**"
+      - "packages/**"
+      - "pipelines/**"
+      - "configs/**"
+      - "tests/backend/**"
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Set up Python 3.12
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.12"
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-    - name: Install uv
-      run: |
-        curl -LsSf https://astral.sh/uv/install.sh | sh
-        echo "$HOME/.local/bin" >> $GITHUB_PATH
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
 
-    - name: Install dependencies
-      run: |
-        uv pip install --system -r services/api/pyproject.toml
-        uv pip install --system pytest httpx networkx scipy scikit-learn
+      - name: Install dependencies (API + Scientific ML Stack + Test Suite)
+        run: |
+          uv pip install --system --index-url https://download.pytorch.org/whl/cpu torch
+          uv pip install --system -r services/api/pyproject.toml
+          uv pip install --system torch-geometric numpy pandas scipy scikit-learn networkx pytest pytest-asyncio httpx
 
-    - name: Run pytest
-      run: |
-        pytest tests/backend/test_graph_engine.py tests/backend/test_pathway_engine.py tests/backend/test_simulation_engine.py tests/backend/test_moeie.py tests/backend/test_execution_m1.py -v
+      - name: Run full backend pytest suite
+        run: |
+          PYTHONPATH=. pytest tests/backend/ -v

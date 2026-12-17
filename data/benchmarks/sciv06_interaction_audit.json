@@ -1,6 +1,6 @@
 {
   "audit_id": "SCIV-06_Interaction_Prediction_Scientific_Audit",
-  "timestamp": "2026-12-17 20:38:33",
+  "timestamp": "2026-12-17 23:42:03",
   "leakage_checks": {
     "msg_vs_val_overlap": 0,
     "msg_vs_test_overlap": 0,
@@ -92,22 +92,48 @@
   "homology_disjoint_human_to_mouse": {
     "species": "Mus musculus (10090)",
     "total_nodes": 1000,
-    "homology_disjoint_nodes": 153,
-    "disjoint_test_pos_pairs": 587,
-    "disjoint_test_neg_pairs": 125,
-    "human_trained_graphsage_roc_auc": 0.9993,
-    "human_trained_graphsage_pr_auc": 0.9998,
-    "human_trained_logistic_roc_auc": 0.764
+    "homology_disjoint_nodes_j025": 153,
+    "strict_homology_disjoint_nodes_j015": 151,
+    "disjoint_test_pos_pairs": 580,
+    "disjoint_test_neg_pairs": 580,
+    "positive_prevalence": 0.5,
+    "pr_random_baseline": 0.5,
+    "human_trained_graphsage_roc_auc": 0.9992,
+    "human_trained_graphsage_roc_auc_ci95": [
+      0.9982,
+      0.9998
+    ],
+    "human_trained_graphsage_pr_auc": 0.9993,
+    "human_trained_graphsage_pr_auc_ci95": [
+      0.9984,
+      0.9998
+    ],
+    "human_trained_graphsage_mcc": 0.8547,
+    "human_trained_logistic_roc_auc": 0.7711,
+    "human_trained_logistic_pr_auc": 0.8273
   },
   "homology_disjoint_human_to_yeast": {
     "species": "Saccharomyces cerevisiae (4932)",
     "total_nodes": 1000,
-    "homology_disjoint_nodes": 805,
-    "disjoint_test_pos_pairs": 6026,
-    "disjoint_test_neg_pairs": 6960,
-    "human_trained_graphsage_roc_auc": 0.9709,
+    "homology_disjoint_nodes_j025": 805,
+    "strict_homology_disjoint_nodes_j015": 765,
+    "disjoint_test_pos_pairs": 6153,
+    "disjoint_test_neg_pairs": 6153,
+    "positive_prevalence": 0.5,
+    "pr_random_baseline": 0.5,
+    "human_trained_graphsage_roc_auc": 0.9691,
+    "human_trained_graphsage_roc_auc_ci95": [
+      0.9664,
+      0.9719
+    ],
     "human_trained_graphsage_pr_auc": 0.961,
-    "human_trained_logistic_roc_auc": 0.7119
+    "human_trained_graphsage_pr_auc_ci95": [
+      0.9566,
+      0.9656
+    ],
+    "human_trained_graphsage_mcc": 0.7842,
+    "human_trained_logistic_roc_auc": 0.7157,
+    "human_trained_logistic_pr_auc": 0.7401
   },
   "is_genuine_measured": true
 }

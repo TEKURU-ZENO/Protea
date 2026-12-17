@@ -405,10 +405,19 @@ export function BifmStudioPanel({ onLog, onApiError }: BifmStudioPanelProps) {
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-400">Raw Model Score:</span>
+                        <span className="text-slate-400">
+                          Raw Logit / Raw Prob:
+                        </span>
                         <span className="text-slate-200">
                           {(
+                            predPayload?.details?.raw_logit ??
+                            pairPrediction?.raw_logit ??
+                            0
+                          ).toFixed(3)}{" "}
+                          /{" "}
+                          {(
                             (predPayload?.raw_score ??
+                              pairPrediction?.raw_probability ??
                               pairPrediction?.raw_score ??
                               0) * 100
                           ).toFixed(2)}

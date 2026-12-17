@@ -103,7 +103,7 @@ class GenerateReportsRequest(BaseModel):
 
 class RunFullInvestigationRequest(BaseModel):
     research_question: str
-    auto_approve_simulation: bool = True
+    auto_approve_simulation: bool = False
 
 
 class StepInvestigationRequest(BaseModel):

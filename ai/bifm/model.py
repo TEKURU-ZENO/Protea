@@ -164,6 +164,7 @@ class BIFMFoundationModel:
 
         with torch.no_grad():
             logits = self.trained_model.decode(self.Z, query)
+            raw_logit = float(logits.item())
             raw_prob = float(torch.sigmoid(logits).item())
 
         # Reload calibration params if updated on disk
@@ -178,6 +179,78 @@ class BIFMFoundationModel:
             protein_a=sym_a,
             protein_b=sym_b,
             link_probability=round(effective_score, 4),
+            raw_logit=round(raw_logit, 4),
+            raw_probability=round(raw_prob, 4),
+            raw_score=round(raw_prob, 4),
+            calibrated_score=round(calibrated_prob, 4) if calibrated_prob is not None else None,
+            is_calibrated=calibrator.is_fitted,
+            score_type="calibrated_interaction_probability" if calibrator.is_fitted else "uncalibrated_model_score",
+            calibration_method=calibrator.method_name if calibrator.is_fitted else None,
+            is_interacting=effective_score >= 0.50,
+            ground_truth_in_string=is_ground_truth_edge,
+            confidence_tier="HIGH" if effective_score >= 0.70 else "MODERATE" if effective_score >= 0.40 else "LOW",
+            interaction_type_status="not_independently_trained",
+            interaction_types={},
+        )
+
+    def predict_link_inductive(
+        self,
+        protein_a: str,
+        protein_b: str,
+        sequence_embedding_a: List[float],
+    ) -> InteractionPrediction:
+        """
+        Genuinely integrates a live sequence embedding vector into GatedDualSAGE node features
+        and runs a forward pass of the trained GNN before scoring (protein_a, protein_b).
+        """
+        if not self.is_live_loaded or self.trained_model is None or self.X is None or self.msg_edge_index is None:
+            raise RuntimeError("BIFM checkpoint is not loaded.")
+
+        sym_a = protein_a.strip().upper()
+        sym_b = protein_b.strip().upper()
+        if sym_b not in self.node_to_idx:
+            raise ValueError(f"Target partner '{protein_b}' not found in BIFM interactome.")
+
+        expected_dim = int(self.X.shape[1])
+        emb_tensor = torch.tensor(sequence_embedding_a, dtype=self.X.dtype, device=self.device).flatten()
+        if emb_tensor.numel() != expected_dim:
+            raise ValueError(
+                f"Inductive sequence embedding dimension {emb_tensor.numel()} does not match "
+                f"trained GatedDualSAGE input dimension {expected_dim}."
+            )
+
+        X_live = self.X.clone()
+        if sym_a in self.node_to_idx:
+            u = self.node_to_idx[sym_a]
+            X_live[u] = emb_tensor
+        else:
+            # Cold-start isolate node appended cleanly to node feature matrix
+            u = X_live.shape[0]
+            X_live = torch.cat([X_live, emb_tensor.unsqueeze(0)], dim=0)
+
+        v = self.node_to_idx[sym_b]
+        query = torch.tensor([[u], [v]], dtype=torch.long, device=self.device)
+        with torch.no_grad():
+            z_live = self.trained_model.encode(X_live, self.msg_edge_index)
+            logits = self.trained_model.decode(z_live, query)
+            raw_logit = float(logits.item())
+            raw_prob = float(torch.sigmoid(logits).item())
+
+        if not calibrator.is_fitted and os.path.exists(calibrator.params_path):
+            calibrator._load_params()
+
+        calibrated_prob = calibrator.calibrate(raw_prob) if calibrator.is_fitted else None
+        effective_score = calibrated_prob if calibrated_prob is not None else raw_prob
+        is_ground_truth_edge = (
+            sym_a in self.node_to_idx and (min(u, v), max(u, v)) in self.pos_edge_set
+        )
+
+        return InteractionPrediction(
+            protein_a=sym_a,
+            protein_b=sym_b,
+            link_probability=round(effective_score, 4),
+            raw_logit=round(raw_logit, 4),
+            raw_probability=round(raw_prob, 4),
             raw_score=round(raw_prob, 4),
             calibrated_score=round(calibrated_prob, 4) if calibrated_prob is not None else None,
             is_calibrated=calibrator.is_fitted,
@@ -328,8 +401,8 @@ class BIFMFoundationModel:
         entry["status"] = "PRODUCTION_RELEASED"
         entry.setdefault("approval_history", []).append(approval_record)
 
-        with open(self.registry_path, "w", encoding="utf-8") as f:
-            json.dump(reg, f, indent=2)
+        with open(self.registry_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(reg, indent=2) + "\n")
 
         return {
             "model_id": model_id,

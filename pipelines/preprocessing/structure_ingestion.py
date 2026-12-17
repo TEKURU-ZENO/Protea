@@ -35,9 +35,10 @@ class PdbParser:
                     b_factors.append(b_factor)
                     chain_ids.append(chain_id)
 
-        # Fallback if no CA atoms found
         if not coordinates:
-            return self._generate_fallback_mock()
+            raise ValueError(
+                "PDB content contains no valid alpha-carbon (CA) atomic coordinates."
+            )
 
         coords_arr = np.array(coordinates, dtype=np.float32)
         b_factors_arr = np.array(b_factors, dtype=np.float32)
@@ -97,30 +98,5 @@ class PdbParser:
             "solvent_accessibility": solvent_accessibility.tolist(),
             "surface_residues": surface_residues,
             "flexibility": flexibility,
-            "chain_ids": chain_ids
-        }
-
-    def _generate_fallback_mock(self) -> Dict[str, Any]:
-        """Returns mock features if parser target fails."""
-        num_res = 100
-        coords = np.random.randn(num_res, 3) * 10.0
-        diffs = coords[:, np.newaxis, :] - coords[np.newaxis, :, :]
-        distance_matrix = np.sqrt(np.sum(diffs ** 2, axis=-1)).astype(np.float32)
-        contact_map = (distance_matrix < 8.0).astype(np.int32)
-        
-        return {
-            "num_residues": num_res,
-            "residues": [{"res_name": "ALA", "res_seq": i+1} for i in range(num_res)],
-            "coordinates": coords.tolist(),
-            "distance_matrix": distance_matrix.tolist(),
-            "contact_map": contact_map.tolist(),
-            "residue_graph": {
-                "nodes": [{"id": i, "label": "ALA", "seq": i+1} for i in range(num_res)],
-                "edges": []
-            },
-            "secondary_structure": ["C"] * num_res,
-            "solvent_accessibility": [0.5] * num_res,
-            "surface_residues": [True] * num_res,
-            "flexibility": [False] * num_res,
-            "chain_ids": ["A"] * num_res
+            "chain_ids": chain_ids,
         }

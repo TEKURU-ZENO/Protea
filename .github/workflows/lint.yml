@@ -2,38 +2,40 @@ name: Linting & Code Style
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Set up Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: 20
-        cache: 'npm'
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
 
-    - name: Install JS packages
-      run: npm install
+      - name: Install JS packages
+        run: npm install
 
-    - name: Check formatting (Prettier)
-      run: npx prettier --check "**/*.{ts,tsx,md,json}"
+      - name: Check formatting (Prettier)
+        run: npx prettier --check "**/*.{ts,tsx,md,json}"
 
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.12"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-    - name: Install uv & black/flake8
-      run: |
-        curl -LsSf https://astral.sh/uv/install.sh | sh
-        echo "$HOME/.local/bin" >> $GITHUB_PATH
-        uv pip install --system black flake8
+      - name: Install uv & black/flake8
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          uv pip install --system black flake8
 
-    - name: Check Python Code Style (Black)
-      run: black --check services/api
+      - name: Check Python Code Style (Black & Flake8)
+        run: |
+          black --check services/api
+          flake8 services/api --count --select=E9,F63,F7,F82 --show-source --statistics

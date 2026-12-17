@@ -223,48 +223,56 @@ def run_audit():
             t_seqs = json.load(f)
 
         t_prots = t_data["proteins"]
-        non_homolog_nodes = set()
-        for idx, sym in enumerate(t_prots):
-            if sym.upper() in human_syms:
-                continue
-            s = t_seqs.get(sym, {}).get("sequence", "")
-            km = get_4mers(s)
-            if not km:
-                continue
-            # Count k-mer hits via inverted index
-            hit_counts = Counter()
-            for kmer in km:
-                for hi in h_kmer_index.get(kmer, ()):
-                    hit_counts[hi] += 1
-            is_homolog = False
-            km_len = len(km)
-            for hi, inter in hit_counts.items():
-                if (inter / (km_len + len(h_4mers[hi]) - inter)) >= 0.25:
-                    is_homolog = True
-                    break
-            if not is_homolog:
-                non_homolog_nodes.add(idx)
+
+        def _non_homologs(jaccard_cutoff: float) -> set:
+            out = set()
+            for idx, sym in enumerate(t_prots):
+                if sym.upper() in human_syms:
+                    continue
+                s = t_seqs.get(sym, {}).get("sequence", "")
+                km = get_4mers(s)
+                if not km:
+                    continue
+                hit_counts = Counter()
+                for kmer in km:
+                    for hi in h_kmer_index.get(kmer, ()):
+                        hit_counts[hi] += 1
+                km_len = len(km)
+                is_homolog = any(
+                    (inter / (km_len + len(h_4mers[hi]) - inter)) >= jaccard_cutoff
+                    for hi, inter in hit_counts.items()
+                )
+                if not is_homolog:
+                    out.add(idx)
+            return out
+
+        non_homolog_nodes = _non_homologs(0.25)
+        strict_non_homologs = _non_homologs(0.15)
 
         t_pos = list(t_data["pos_edges"])
         t_set = set(t_pos)
-        t_neg = []
         rng_t = random.Random(SEED)
         t_n = len(t_prots)
-        while len(t_neg) < len(t_pos):
-            u, v = rng_t.randint(0, t_n - 1), rng_t.randint(0, t_n - 1)
-            if u != v:
-                p = (min(u, v), max(u, v))
-                if p not in t_set and p not in t_neg:
-                    t_neg.append(p)
         rng_t.shuffle(t_pos)
-        rng_t.shuffle(t_neg)
         n_obs = int(0.70 * len(t_pos))
         t_obs_pos = t_pos[:n_obs]
         t_test_pos = t_pos[n_obs:]
-        t_test_neg = t_neg[n_obs:]
 
         hom_disjoint_pos = [(u, v) for (u, v) in t_test_pos if u in non_homolog_nodes and v in non_homolog_nodes]
-        hom_disjoint_neg = [(u, v) for (u, v) in t_test_neg if u in non_homolog_nodes and v in non_homolog_nodes]
+        # Sample balanced 1:1 non-interacting negative pairs *strictly inside non_homolog_nodes*
+        nh_list = sorted(non_homolog_nodes)
+        hom_disjoint_neg_set = set()
+        max_attempts = max(5000, len(hom_disjoint_pos) * 20)
+        attempts = 0
+        while len(hom_disjoint_neg_set) < len(hom_disjoint_pos) and len(nh_list) >= 2 and attempts < max_attempts:
+            attempts += 1
+            u = rng_t.choice(nh_list)
+            v = rng_t.choice(nh_list)
+            if u != v:
+                p = (min(u, v), max(u, v))
+                if p not in t_set and p not in hom_disjoint_neg_set:
+                    hom_disjoint_neg_set.add(p)
+        hom_disjoint_neg = list(hom_disjoint_neg_set)
 
         t_src, t_dst = [], []
         for u, v in t_obs_pos:
@@ -275,7 +283,8 @@ def run_audit():
         res = {
             "species": sp_name,
             "total_nodes": t_n,
-            "homology_disjoint_nodes": len(non_homolog_nodes),
+            "homology_disjoint_nodes_j025": len(non_homolog_nodes),
+            "strict_homology_disjoint_nodes_j015": len(strict_non_homologs),
             "disjoint_test_pos_pairs": len(hom_disjoint_pos),
             "disjoint_test_neg_pairs": len(hom_disjoint_neg),
         }
@@ -287,9 +296,22 @@ def run_audit():
             with torch.no_grad():
                 hd_probs = cal.calibrate_logits(model(t_data["x"].to(device), t_msg, hd_e).cpu().numpy())
                 hd_log_probs = torch.sigmoid(log_m(t_data["x"].to(device), hd_e)).cpu().numpy()
-            res["human_trained_graphsage_roc_auc"] = round(float(roc_auc_score(hd_y, hd_probs)), 4)
-            res["human_trained_graphsage_pr_auc"] = round(float(average_precision_score(hd_y, hd_probs)), 4)
-            res["human_trained_logistic_roc_auc"] = round(float(roc_auc_score(hd_y, hd_log_probs)), 4)
+
+            metrics_gs = compute_full_metrics(hd_y, hd_probs, with_ci=True)
+            prevalence = len(hom_disjoint_pos) / len(hd_pairs)
+            res.update(
+                {
+                    "positive_prevalence": round(prevalence, 4),
+                    "pr_random_baseline": round(prevalence, 4),
+                    "human_trained_graphsage_roc_auc": metrics_gs["roc_auc"],
+                    "human_trained_graphsage_roc_auc_ci95": metrics_gs["roc_auc_ci95"],
+                    "human_trained_graphsage_pr_auc": metrics_gs["pr_auc"],
+                    "human_trained_graphsage_pr_auc_ci95": metrics_gs["pr_auc_ci95"],
+                    "human_trained_graphsage_mcc": metrics_gs["mcc"],
+                    "human_trained_logistic_roc_auc": round(float(roc_auc_score(hd_y, hd_log_probs)), 4),
+                    "human_trained_logistic_pr_auc": round(float(average_precision_score(hd_y, hd_log_probs)), 4),
+                }
+            )
         return res
 
     mouse_homology_audit = audit_target_species_homology(

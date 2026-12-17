@@ -353,17 +353,24 @@ def test_bifm_fastapi_endpoints():
         encode_entity(EncodeEntityRequest(entity_id="BRAF", modality="spatial"))
     assert exc_mod.value.status_code == 501
 
-    # 11. POST /models/{id}/release enforces registry + ROC-AUC gate
-    with pytest.raises(HTTPException) as exc_gate:
-        release_model(
-            "graphsage_string_v1",
-            ReleaseApprovalRequest(approved_by="AuditBot", rationale="Impossible threshold", min_roc_auc=0.9999),
-        )
-    assert exc_gate.value.status_code == 400
+    # 11. POST /models/{id}/release enforces registry + ROC-AUC gate (restore registry after test)
+    registry_path = "models/registry.json"
+    with open(registry_path, "r", encoding="utf-8") as rf:
+        original_registry_text = rf.read()
+    try:
+        with pytest.raises(HTTPException) as exc_gate:
+            release_model(
+                "graphsage_string_v1",
+                ReleaseApprovalRequest(approved_by="AuditBot", rationale="Impossible threshold", min_roc_auc=0.9999),
+            )
+        assert exc_gate.value.status_code == 400
 
-    res_rel = release_model(
-        "graphsage_string_v1",
-        ReleaseApprovalRequest(approved_by="SCIV-Audit", rationale="SCIV-06 test gate passed"),
-    )
-    assert res_rel["status"] == "RELEASED_TO_PRODUCTION"
-    assert len(res_rel["checkpoint_sha256"]) == 64
+        res_rel = release_model(
+            "graphsage_string_v1",
+            ReleaseApprovalRequest(approved_by="SCIV-Audit", rationale="SCIV-06 test gate passed"),
+        )
+        assert res_rel["status"] == "RELEASED_TO_PRODUCTION"
+        assert len(res_rel["checkpoint_sha256"]) == 64
+    finally:
+        with open(registry_path, "w", encoding="utf-8", newline="\n") as wf:
+            wf.write(original_registry_text.replace("\r\n", "\n"))

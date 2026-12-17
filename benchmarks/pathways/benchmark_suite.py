@@ -111,18 +111,30 @@ class PaIEBenchmarkSuite:
         }
 
     def benchmark_enrichment_recovery(self) -> Dict[str, Any]:
-        """Evaluates ORA with partial noisy gene sets AND decoy negative controls (FDR verification)."""
+        """Evaluates ORA across 3 independent noisy pathway queries + negative decoys (FDR check)."""
         ora = ORAEngine(background_size=20000)
 
-        # Partial subset (only 5 of 12 DNA Repair genes + 3 unrelated decoy genes)
-        noisy_dna_repair = ["BRCA1", "BRCA2", "RAD51", "BARD1", "PALB2", "INS", "ALB", "GAPDH"]
-        results = ora.run_enrichment(noisy_dna_repair, p_cutoff=0.05)
+        queries = [
+            ("DNA Repair", ["BRCA1", "BRCA2", "RAD51", "BARD1", "PALB2", "INS", "ALB", "GAPDH"]),
+            ("MAPK", ["EGFR", "GRB2", "SOS1", "KRAS", "BRAF", "MAPK1", "ACTB", "GAPDH"]),
+            ("Cell Cycle", ["CDK1", "CDK2", "CDK4", "RB1", "E2F1", "CHEK2", "ALB", "B2M"]),
+        ]
+        hits = 0
+        query_reports = []
+        for target_kw, gset in queries:
+            res = ora.run_enrichment(gset, p_cutoff=0.05)
+            hit = any(target_kw in r["name"] for r in res[:2])
+            if hit:
+                hits += 1
+            query_reports.append(
+                {
+                    "expected_keyword": target_kw,
+                    "top_recovered": res[0]["name"] if res else "None",
+                    "top_q_value": res[0]["q_value"] if res else 1.0,
+                    "hit_in_top2": hit,
+                }
+            )
 
-        top_pw = results[0]["name"] if results else "None"
-        top_q = results[0]["q_value"] if results else 1.0
-        dna_hit = any("DNA Repair" in r["name"] for r in results[:2])
-
-        # Negative control: random metabolic/housekeeping decoy genes should NOT falsely enrich Apoptosis
         decoy_genes = ["INS", "ALB", "GAPDH", "ACTB", "B2M", "TUBA1A"]
         neg_results = ora.run_enrichment(decoy_genes, p_cutoff=0.05)
         fdr_clean = len(neg_results) == 0
@@ -130,39 +142,45 @@ class PaIEBenchmarkSuite:
         bh_test = benjamini_hochberg([0.001, 0.02, 0.5])
         bh_monotonic = bh_test[0] <= bh_test[1] <= bh_test[2]
 
+        recovery_rate = hits / len(queries)
         return {
             "background_universe": 20000,
-            "noisy_query_size": len(noisy_dna_repair),
-            "top_recovered_pathway": top_pw,
-            "top_q_value": top_q,
-            "gold_standard_recovery": 1.0 if dna_hit else 0.0,
+            "tested_queries": len(queries),
+            "top_recovered_pathway": query_reports[0]["top_recovered"],
+            "top_q_value": query_reports[0]["top_q_value"],
+            "query_reports": query_reports,
+            "gold_standard_recovery": round(recovery_rate, 4),
             "negative_control_false_positives": len(neg_results),
             "bh_fdr_monotonic": bh_monotonic,
-            "passed": dna_hit and fdr_clean and bh_monotonic,
+            "passed": recovery_rate == 1.0 and fdr_clean and bh_monotonic,
         }
 
     def benchmark_causal_accuracy(self) -> Dict[str, Any]:
-        """Non-circular causal sign propagation evaluation against curated SIGNOR/Reactome endpoints."""
-        # Build signaling network from Reactome reaction knowledge base
+        """Expanded non-circular causal sign propagation evaluation across 12 curated human cascades."""
         reactome = ReactomeAdapter()
         dg = nx.DiGraph()
-        for pw_id in ["R-HSA-5683057", "R-HSA-1257604", "R-HSA-109581"]:
+        for pw_id in ["R-HSA-5683057", "R-HSA-1257604", "R-HSA-109581", "R-HSA-69278", "R-HSA-73894"]:
             pw = reactome.get_pathway(pw_id)
             for rxn in pw.get("reactions", []):
                 dg.add_edge(rxn["source"], rxn["target"], type=rxn["type"], weight=0.9)
 
         engine = RegulatoryReasoningEngine()
 
-        # Independent curated downstream endpoint expectations (including inhibitory cascades!)
         expected_outcomes = [
-            # MAPK activation: EGFR -> GRB2 -> SOS1 -> KRAS -> BRAF -> MAP2K1 -> MAPK1 -> MYC (+1)
             (["EGFR", "GRB2", "SOS1", "KRAS", "BRAF", "MAP2K1", "MAPK1", "MYC"], +1),
-            # PI3K/AKT inhibition of FOXO3: PIK3CA -> PDPK1 -> AKT1 -| FOXO3 (-1)
+            (["KRAS", "BRAF", "MAP2K1", "MAPK1"], +1),
+            (["BRAF", "MAP2K1", "MAPK1", "MYC"], +1),
+            (["PIK3CA", "PDPK1", "AKT1", "MTOR"], +1),
             (["PIK3CA", "PDPK1", "AKT1", "FOXO3"], -1),
-            # PTEN negative regulation of AKT1: PTEN -| PIK3CA -> PDPK1 -> AKT1 (-1)
+            (["PIK3CA", "PDPK1", "AKT1", "GSK3B"], -1),
+            (["PIK3CA", "PDPK1", "AKT1", "BAD"], -1),
             (["PTEN", "PIK3CA", "PDPK1", "AKT1"], -1),
-            # BCL2 apoptosis suppression: BCL2 -| BAX -> CYCS -> APAF1 -> CASP9 -> CASP3 (-1)
+            (["PTEN", "PIK3CA", "PDPK1", "AKT1", "FOXO3"], +1),  # double inhibition (-1 * -1 = +1)
             (["BCL2", "BAX", "CYCS", "APAF1", "CASP9", "CASP3"], -1),
+            (["FAS", "CASP8", "BID", "BAX", "CYCS", "APAF1", "CASP9", "CASP3"], +1),
+            (["ATM", "CHEK2", "CDKN1A", "CDK2"], -1),
+            (["CDK4", "RB1", "E2F1"], -1),
+            (["ATM", "BRCA1", "RAD51"], +1),
         ]
 
         correct = 0

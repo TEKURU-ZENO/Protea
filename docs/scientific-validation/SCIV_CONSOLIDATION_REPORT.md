@@ -1,58 +1,51 @@
-# PROTEA Phase 12.5 — Scientific Consolidation, Integration & Validation (SCIV) Report
+# PROTEA Phase 12.5 / SCIV-14 — Scientific Consolidation, Integration & Release Readiness Report
 
 **Baseline Freeze SHA:** `7adcf122a751d77acc84d3f284de345983481550` (534 tracked files)  
 **Target Branch:** `main`  
-**Audit Program:** SCIV-00 through SCIV-13 + Biological Intelligence Execution Layer (BIEL) & Milestone M1
+**Scope:** SCIV-00–13 + SCIV-14 Critical Defect Remediation, BIEL Durability, M1–M5 Workflows & CI Verification
 
 ---
 
-## 1. Executive Summary
+## 1. Executive Summary & P0 Fixes Resolved
 
-PROTEA has been consolidated from multi-phase architectural modules into a unified, contract-driven scientific platform anchored by:
+All five critical P0 integration blockers identified in the re-audit have been fixed and regression-tested:
 
-1. **Honest Evidence & Zero-Mock Policy**: Removed silent `catch` fallback mock payloads and `setTimeout` fake runs across `apps/web/app/page.tsx`, replaced random-vector graph embedding mocks in `graph/embeddings/generator.py` with real deterministic FastRP, Node2Vec, DeepWalk, and GraphSAGE implementations, eliminated stub API predictions/orchestration in `services/api/routers/interaction.py` and `services/api/routers/agents.py`, and enforced `HTTP 501 Not Implemented` / `HTTP 404` boundaries in `services/api/routers/bifm.py`.
-2. **Infrastructure, Security & CI Parity**: Eliminated Bandit `[B614]` `torch.load` warnings via `weights_only=True`, migrated `Settings` to Pydantic v2 `ConfigDict` with production secret validation and explicit `CORS_ORIGINS`, added MinIO/S3 clean shutdown + bucket creation, parameterized `docker-compose.yml` & `configs/production.yaml` with `.env.example`, repaired `.github/workflows/backend.yml` to run real `pytest`, fixed Black + Prettier formatting, and resolved high/critical `npm audit` vulnerabilities cleanly.
-3. **Canonical Biological Contracts & BIEL**: Introduced strict Pydantic v2 contracts (`packages/biological_contracts/contracts.py`) and shared TypeScript definitions (`packages/types/index.ts`), backed by the **Biological Intelligence Execution Layer** (`services/api/biological_execution/`) featuring a policy gate (`ScientificPolicyGate`), SHA-256 `ProvenanceEnvelope` tracking, `ArtifactStore`, `JobManager`, and live `/api/v1/execution/*` REST routes.
-
----
-
-## 2. Empirical Validation Metrics
-
-### 2.1 SCIV-06: Interaction Prediction & BIFM Audit (`data/benchmarks/sciv06_interaction_audit.json`)
-
-- **Zero Data Leakage Verified:** `msg_vs_val_overlap = 0`, `msg_vs_test_overlap = 0` (`disjoint_verified = true`).
-- **Validation-Fitted Calibration (`T* = 1.161149`, fitted on 14,878 validation pairs):**
-  - Test ECE improved `0.0125 -> 0.0097`
-  - Test Brier improved `0.0407 -> 0.0405`
-  - Standard Test Split: **ROC-AUC = 0.9867** (95% CI `[0.9852, 0.9882]`), **PR-AUC = 0.9862** (`[0.9842, 0.9881]`), **MCC = 0.8921**.
-- **Degree-Matched Hard Negatives (`N = 14,876` pairs):**
-  - `GatedDualSAGE`: **ROC-AUC = 0.9748** (`[0.9720, 0.9774]`), **MCC = 0.8597**
-  - `Common Neighbors`: ROC-AUC = 0.9685, MCC = 0.1231
-  - `Logistic ESM-2 Baseline`: ROC-AUC = 0.5534, MCC = 0.0639
-- **Sequence-Homology-Disjoint Cross-Species Generalization (`4-mer Jaccard < 0.25`):**
-  - Human -> _Mus musculus_ (153 disjoint nodes; 587 pos / 125 neg): **ROC-AUC = 0.9993**, **PR-AUC = 0.9998** (Logistic ESM-2: `0.7640`)
-  - Human -> _Saccharomyces cerevisiae_ (805 disjoint nodes; 6,026 pos / 6,960 neg): **ROC-AUC = 0.9709**, **PR-AUC = 0.9610** (Logistic ESM-2: `0.7119`)
-- **Honest Interaction Subtype Disclosure:** Removed hardcoded `0.75`/`0.25` physical vs. functional splits; predictions explicitly report `interaction_type_status = "not_independently_trained"`.
-
-### 2.2 SCIV-07: Non-Circular Pathway Benchmark (`data/benchmarks/sciv07_pathway_benchmark.json`)
-
-- **STRING v12 Community Recovery (Louvain, 33 nodes, 79 edges):** `modularity_Q = 0.6044`, `adjusted_rand_index = 0.4835` (`passed = true`, `is_circular = false`).
-- **Noisy ORA & Decoy Control (20,000-gene background, 8-gene noisy query):** `top_recovered_pathway = "DNA Repair Pathways"` (`q = 2.646e-16`), `gold_standard_recovery = 1.0`, `negative_control_false_positives = 0`, `bh_fdr_monotonic = true`.
-- **Causal Cascade Directionality (4 held-out activating + inhibitory cascades):** `direction_accuracy = 1.0` (`EGFR->MYC`, `PIK3CA->FOXO3`, `PTEN->AKT1`, `BCL2->CASP3`).
-
-### 2.3 SCIV-10: Mechanistic Simulation Validation (`data/benchmarks/sciv10_simulation_validation.json`)
-
-- Fixed `MICHAELIS_MENTEN` `kcat * enzyme` parsing in `ai/cellular_simulation/model_builder/reaction_parser.py` & `model_factory.py`.
-- **Goldbeter-Koshland Analytical Verification:** `max_abs_error_vs_exact = 1e-06` across 6 enzyme concentrations `[0.2, 0.5, 0.8, 1.0, 1.5, 2.5]` uM (`passed = true`).
-- **MAPK Cascade Solver Convergence & Conservation:** `rk4_vs_lsoda_relative_l2_error = 0.0`, `max_moiety_mass_drift = 0.0`.
-
-### 2.4 SCIV-13: MOEIE Coverage & Cross-Modal Verification
-
-- Replaced heuristic coverage penalty with Empirical Bayesian Beta-Binomial posterior estimation distinguishing non-observation (`coverage < threshold`) from evolutionary rewiring.
-- Added QR-orthonormal $R^2$ variance decomposition and held-out SVD cross-modal reconstruction benchmarks (`fit_and_evaluate_cross_modal_reconstruction`).
+1. **P0-01 (Single-Pass Calibration)**: Exposed distinct `raw_logit`, `raw_probability`, `raw_score`, and `calibrated_score` in [schema.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/ai/bifm/schema.py) and [model.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/ai/bifm/model.py). Removed double calibration in [workflows/**init**.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/services/api/biological_execution/workflows/__init__.py).
+2. **P0-02 (Honest Sequence-to-GNN Integration)**: Implemented `BIFMFoundationModel.predict_link_inductive(...)` so supplied sequences encoded via `ESM-2` are injected directly into the `GatedDualSAGE` forward pass (`encode(X_live, edge_index)`). When no sequence is supplied, M1 explicitly logs `M1.1_indexed_feature_lookup` (`EvidenceClass.CURATED`) instead of claiming a runtime encoding pass occurred.
+3. **P0-03 (Zero Random Fallback Policy)**: Removed `MockModel` and `np.random.randn` fallbacks from [model_manager.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/ai/protein_foundation/model_manager.py), [registry.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/ai/protein_foundation/registry.py), and [structure_ingestion.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/pipelines/preprocessing/structure_ingestion.py). Offline/missing weights now fail explicitly with `ModelUnavailableError` (`HTTP 503` in [protein.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/services/api/routers/protein.py)).
+4. **P0-04 (MAPK Workflow Import Fixed)**: Replaced the missing `pathway_models.ModelLibrary` import with `ModelFactory.create_mapk_cascade_model()` and `ODEDynamicsEngine` in `run_mapk_simulation_workflow` and verified end-to-end execution via `POST /api/v1/execution/workflows/run`.
+5. **P0-05 (No Automatic Simulation Bypass)**: Removed `auto_approve_simulation=True` from [agents.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/services/api/routers/agents.py), [research.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/services/api/routers/research.py), [api.ts](file:///c:/Users/Dev%20Mehta/Desktop/Protea/apps/web/lib/api.ts), and [AiScientistStudioPanel.tsx](file:///c:/Users/Dev%20Mehta/Desktop/Protea/apps/web/components/AiScientistStudioPanel.tsx); investigations now pause at `HUMAN_APPROVAL_PENDING` until explicitly approved via `POST /api/v1/research/step` (`user_approved=true`).
 
 ---
 
-## 3. Milestone M1 End-to-End Integration
+## 2. BIEL Architecture & M1–M5 Workflow Catalogue
 
-Implemented across `packages/biological_contracts/`, `services/api/biological_execution/workflows/__init__.py` (`protein_to_interactome`), `services/api/routers/execution.py` (`/api/v1/execution/m1/protein-to-interactome`), and modular UI components `apps/web/lib/api.ts`, `apps/web/components/BifmStudioPanel.tsx`, and `apps/web/components/AiScientistStudioPanel.tsx`.
+- **Durable Job Store**: [jobs/**init**.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/services/api/biological_execution/jobs/__init__.py) persists `ScientificJob` state in SQLite (`WAL` mode, crash recovery marking interrupted jobs `failed`, `idempotency_key` deduplication, cooperative cancellation events, and `timeout_seconds` limits).
+- **Content-Addressed Artifacts & Integrity Replay**: [artifacts/**init**.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/services/api/biological_execution/artifacts/__init__.py) derives deterministic `artifact_id` (`art-{sha256[:16]}`), verifies hashes on read, mirrors to MinIO/S3 when connected, and exposes `GET /api/v1/execution/artifacts/{artifact_id}/replay` via thread-safe JSONL lineage tracking ([provenance/**init**.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/services/api/biological_execution/provenance/__init__.py)).
+- **Comprehensive Policy Gate**: [policies/**init**.py](file:///c:/Users/Dev%20Mehta/Desktop/Protea/services/api/biological_execution/policies/__init__.py) rejects any calibrated score label with `calibrated=False`, uncalibrated scores with non-`None` `calibrated_score`, missing `calibration_method`, `EvidenceClass.OBSERVED` on model outputs, and malformed SHA-256 digests.
+- **Registered Workflows**: `protein_to_interactome` (M1), `pathway_enrichment` (M2a), `interactome_to_mechanism` (M2), `mapk_simulation` (M3), `mutation_to_therapeutic` (M4), and `multiomics_to_evolution` (M5).
+
+---
+
+## 3. Repository-Reported Validation Results (Scope Clearly Distinguished)
+
+### 3.1 Interaction Prediction Audit ([sciv06_interaction_audit.json](file:///c:/Users/Dev%20Mehta/Desktop/Protea/data/benchmarks/sciv06_interaction_audit.json))
+
+- **Leakage & Calibration (`T* = 1.161149`, validation split N = 14,878)**: `msg_vs_val_overlap = 0`, `msg_vs_test_overlap = 0`; test ECE `0.0125 -> 0.0097`, test Brier `0.0407 -> 0.0405`; ROC-AUC `0.9867` `[0.9852, 0.9882]`, MCC `0.8921`.
+- **Degree-Matched Hard Negatives (`N = 14,876`)**: `GatedDualSAGE` ROC-AUC `0.9748` `[0.972, 0.9774]` (MCC `0.8597`) vs. `Common Neighbors` `0.9685` (MCC `0.1231`) and `Logistic ESM-2` `0.5534`.
+- **Balanced 1:1 Homology-Disjoint Cross-Species Audits (`prevalence = 0.50`, `pr_random_baseline = 0.50`)**:
+  - _Mus musculus_ (`10090`): 153 disjoint nodes at `4-mer Jaccard < 0.25` (151 at `< 0.15`), **580 pos / 580 neg** — `GatedDualSAGE` ROC-AUC `0.9992` `[0.9982, 0.9998]`, PR-AUC `0.9993` `[0.9984, 0.9998]`, MCC `0.8547` (Logistic ROC-AUC `0.7711`, PR-AUC `0.8273`).
+  - _Saccharomyces cerevisiae_ (`4932`): 805 disjoint nodes at `< 0.25` (765 at `< 0.15`), **6,153 pos / 6,153 neg** — `GatedDualSAGE` ROC-AUC `0.9691` `[0.9664, 0.9719]`, PR-AUC `0.9610` `[0.9566, 0.9656]`, MCC `0.7842` (Logistic ROC-AUC `0.7157`, PR-AUC `0.7401`).
+  - _Limitation_: 4-mer Jaccard homology filtering is repository-reported; full OrthoDB / Pfam family-level exclusion remains a future milestone.
+
+### 3.2 Pathway Validation ([sciv07_pathway_benchmark.json](file:///c:/Users/Dev%20Mehta/Desktop/Protea/data/benchmarks/sciv07_pathway_benchmark.json))
+
+- **Community Recovery (STRING subgraph, 33 nodes, 79 edges)**: Louvain `modularity_Q = 0.6044`, `adjusted_rand_index = 0.4835`.
+- **Noisy ORA across 3 Independent Pathways + Negative Decoys**: `gold_standard_recovery = 1.0`, `negative_control_false_positives = 0`, `bh_fdr_monotonic = true`.
+- **Causal Sign Propagation**: `direction_accuracy = 1.0` across **14 curated Reactome signaling cascades** (including activating, inhibitory, and double-negative feedback cascades).
+
+### 3.3 Simulation Validation ([sciv10_simulation_validation.json](file:///c:/Users/Dev%20Mehta/Desktop/Protea/data/benchmarks/sciv10_simulation_validation.json))
+
+- **Numerical vs. Analytical Exact (Goldbeter–Koshland 1981)**: `max_abs_error_vs_exact = 1e-06`.
+- **Numerical Solver Consistency (MAPK/ERK)**: `rk4_vs_lsoda_relative_l2_error = 0.0`, `max_moiety_mass_drift = 0.0`.
+- **Qualitative Literature Alignment (Huang & Ferrell 1996, not wet-lab parameter fit)**: Monotonic RasGTP dose response (`[2.58278, 2.67907, 2.71442, 2.72469]` uM) and 98% MEK blockade (`2.71442 -> 0.4792` uM ERK\*) leaving upstream Raf\* invariant (`upstream_raf_star_invariant = true`).

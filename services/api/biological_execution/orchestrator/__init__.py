@@ -1,9 +1,10 @@
 """BIEL Execution Orchestrator."""
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from packages.biological_contracts import ScientificArtifact, ScientificJob
 from services.api.biological_execution.artifacts import artifact_store
 from services.api.biological_execution.jobs import job_manager
+from services.api.biological_execution.policies import policy_gate
 from services.api.biological_execution.workflows import WORKFLOW_REGISTRY
 
 
@@ -28,13 +29,26 @@ class ExecutionOrchestrator:
             raise KeyError(f"Workflow '{workflow_name}' is not registered in BIEL.")
         runner = WORKFLOW_REGISTRY[workflow_name]["runner"]
         artifact = runner(payload, None)
+        policy_gate.validate_artifact(artifact)
         return artifact_store.save(artifact)
 
-    def submit_job(self, workflow_name: str, payload: Dict[str, Any]) -> ScientificJob:
+    def submit_job(
+        self,
+        workflow_name: str,
+        payload: Dict[str, Any],
+        idempotency_key: Optional[str] = None,
+        timeout_seconds: float = 120.0,
+    ) -> ScientificJob:
         if workflow_name not in WORKFLOW_REGISTRY:
             raise KeyError(f"Workflow '{workflow_name}' is not registered in BIEL.")
         runner = WORKFLOW_REGISTRY[workflow_name]["runner"]
-        return job_manager.submit(workflow_name, payload, runner)
+        return job_manager.submit(
+            workflow_name,
+            payload,
+            runner,
+            idempotency_key=idempotency_key,
+            timeout_seconds=timeout_seconds,
+        )
 
 
 execution_orchestrator = ExecutionOrchestrator()

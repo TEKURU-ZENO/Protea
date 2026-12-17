@@ -85,21 +85,56 @@ def validate_cse():
 
     max_mass_drift = max(abs(t_raf - 1.0), abs(t_mek - 2.0), abs(t_erk - 3.0))
 
+    # 3. MAPK RasGTP Dose-Response Monotonicity + Perturbation Inhibition Check
+    # Literature qualitative/empirical check (Huang & Ferrell, PNAS 1996): increasing active RasGTP
+    # increases steady-state ERK*; MEK catalytic inhibition suppresses ERK* while leaving Raf* intact.
+    ras_doses = [0.05, 0.15, 0.5, 1.5]
+    erk_ss = []
+    for rd in ras_doses:
+        m_d = ModelFactory.create_mapk_cascade_model()
+        m_d.species["RasGTP"].initial_amount = rd
+        sim_d = ODEDynamicsEngine(m_d).simulate(t_span=(0.0, 60.0), dt=0.5, solver="LSODA")
+        erk_ss.append(round(float(sim_d.trajectory.species_trajectories["ERK_star"][-1]), 5))
+    monotonic_dose_response = all(erk_ss[i] <= erk_ss[i + 1] for i in range(len(erk_ss) - 1)) and erk_ss[-1] > erk_ss[0]
+
+    m_inh = ModelFactory.create_mapk_cascade_model()
+    m_inh.reactions[4].parameters["k_f"] *= 0.02  # 98% MEK->ERK inhibition (trametinib-like blockade)
+    sim_inh = ODEDynamicsEngine(m_inh).simulate(t_span=(0.0, 60.0), dt=0.5, solver="LSODA")
+    erk_wt = erk_ss[2]  # baseline RasGTP=0.5
+    raf_wt = round(float(ODEDynamicsEngine(ModelFactory.create_mapk_cascade_model()).simulate(t_span=(0.0, 60.0), dt=0.5, solver="LSODA").trajectory.species_trajectories["Raf_star"][-1]), 5)
+    raf_inh = round(float(sim_inh.trajectory.species_trajectories["Raf_star"][-1]), 5)
+    erk_inhibited = round(float(sim_inh.trajectory.species_trajectories["ERK_star"][-1]), 5)
+    perturbation_suppressed_erk = erk_inhibited < 0.3 * erk_wt and abs(raf_inh - raf_wt) < 1e-4
+
     report = {
         "validation_id": "SCIV-10_Mechanistic_Simulation_Validation",
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         "goldbeter_koshland_analytical_comparison": {
             "reference": "Goldbeter & Koshland, PNAS 78(11):6840-6844 (1981)",
+            "verification_scope": "numerical_vs_analytical_exact",
             "max_abs_error_vs_exact": round(max_gk_err, 6),
             "dose_response_points": dose_curve,
             "passed": max_gk_err < 1e-3,
         },
         "mapk_solver_convergence_and_conservation": {
+            "verification_scope": "numerical_solver_consistency",
             "rk4_vs_lsoda_relative_l2_error": round(rk4_rel_err, 6),
             "max_moiety_mass_drift": round(max_mass_drift, 9),
             "passed": rk4_rel_err < 1e-3 and max_mass_drift < 1e-6,
         },
-        "status": "PASSED" if (max_gk_err < 1e-3 and rk4_rel_err < 1e-3 and max_mass_drift < 1e-6) else "FAILED",
+        "mapk_qualitative_literature_alignment": {
+            "reference": "Huang & Ferrell, PNAS 93(19):10078-10083 (1996)",
+            "verification_scope": "qualitative_dose_response_and_mek_inhibition_check (not wet-lab parameter fit)",
+            "ras_doses_uM": ras_doses,
+            "erk_star_steady_state_uM": erk_ss,
+            "monotonic_dose_response": monotonic_dose_response,
+            "erk_wt_at_0_5_uM": erk_wt,
+            "erk_under_98pct_mek_inhibition": erk_inhibited,
+            "upstream_raf_star_invariant": abs(raf_inh - raf_wt) < 1e-4,
+            "perturbation_suppressed_erk": perturbation_suppressed_erk,
+            "passed": monotonic_dose_response and perturbation_suppressed_erk,
+        },
+        "status": "PASSED" if (max_gk_err < 1e-3 and rk4_rel_err < 1e-3 and max_mass_drift < 1e-6 and monotonic_dose_response and perturbation_suppressed_erk) else "FAILED",
     }
 
     os.makedirs("data/benchmarks", exist_ok=True)

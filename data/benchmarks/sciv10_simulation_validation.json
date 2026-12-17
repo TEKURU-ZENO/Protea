@@ -1,8 +1,9 @@
 {
   "validation_id": "SCIV-10_Mechanistic_Simulation_Validation",
-  "timestamp": "2026-12-17 20:41:12",
+  "timestamp": "2026-12-17 23:42:39",
   "goldbeter_koshland_analytical_comparison": {
     "reference": "Goldbeter & Koshland, PNAS 78(11):6840-6844 (1981)",
+    "verification_scope": "numerical_vs_analytical_exact",
     "max_abs_error_vs_exact": 1e-06,
     "dose_response_points": [
       {
@@ -45,8 +46,31 @@
     "passed": true
   },
   "mapk_solver_convergence_and_conservation": {
+    "verification_scope": "numerical_solver_consistency",
     "rk4_vs_lsoda_relative_l2_error": 0.0,
     "max_moiety_mass_drift": 0.0,
+    "passed": true
+  },
+  "mapk_qualitative_literature_alignment": {
+    "reference": "Huang & Ferrell, PNAS 93(19):10078-10083 (1996)",
+    "verification_scope": "qualitative_dose_response_and_mek_inhibition_check (not wet-lab parameter fit)",
+    "ras_doses_uM": [
+      0.05,
+      0.15,
+      0.5,
+      1.5
+    ],
+    "erk_star_steady_state_uM": [
+      2.58278,
+      2.67907,
+      2.71442,
+      2.72469
+    ],
+    "monotonic_dose_response": true,
+    "erk_wt_at_0_5_uM": 2.71442,
+    "erk_under_98pct_mek_inhibition": 0.4792,
+    "upstream_raf_star_invariant": true,
+    "perturbation_suppressed_erk": true,
     "passed": true
   },
   "status": "PASSED"
