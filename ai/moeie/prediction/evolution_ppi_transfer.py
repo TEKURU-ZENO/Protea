@@ -5,7 +5,7 @@ Predicts interactions in target organisms by combining sequence, graph, and evol
 
 from __future__ import annotations
 import math
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 
 
 class EvolutionPPITransferEngine:

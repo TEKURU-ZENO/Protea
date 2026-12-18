@@ -1,3 +1,5 @@
+from typing import Optional
+
 import torch
 import torch.nn as nn
 from ai.interaction_prediction.models.graphsage.config import GraphSageConfig

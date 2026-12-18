@@ -4,7 +4,7 @@ Categorizes and aggregates multi-source evidence across Measured, Curated, Predi
 """
 
 from __future__ import annotations
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 
 
 class EvidenceAggregator:

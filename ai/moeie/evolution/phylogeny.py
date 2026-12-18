@@ -6,7 +6,7 @@ Constructs phylogenetic trees and infers ancestral duplication and loss events.
 from __future__ import annotations
 import uuid
 import datetime
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 from ai.moeie.schema import PhylogeneticTree, EvolutionaryEvent
 
 

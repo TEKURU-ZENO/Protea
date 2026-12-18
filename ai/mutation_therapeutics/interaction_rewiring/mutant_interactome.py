@@ -7,7 +7,7 @@ Strictly enforces the Branching Principle: Baseline interactomes are immutable.
 from __future__ import annotations
 import uuid
 import datetime
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 from ai.mutation_therapeutics.schema import InteractionRewiring, MutantProtein
 
 

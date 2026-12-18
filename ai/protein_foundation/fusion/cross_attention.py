@@ -1,5 +1,5 @@
 import numpy as np
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from ai.protein_foundation.fusion.registry import BaseFusionStrategy, fusion_registry
 from ai.protein_foundation.model_manager import HAS_TORCH
 

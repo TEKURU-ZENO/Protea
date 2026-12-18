@@ -4,7 +4,7 @@ Identifies post-transcriptional buffering, translation divergence, and phosphory
 """
 
 from __future__ import annotations
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 
 
 class ProteinRNADiscordanceAnalyzer:

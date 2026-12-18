@@ -4,7 +4,7 @@ Automates standard ACMG/AMP variant interpretation guidelines combining PVS, PS,
 """
 
 from __future__ import annotations
-from typing import Dict, List, Any, Tuple
+from typing import Dict, List, Any, Optional, Tuple
 from ai.mutation_therapeutics.schema import ACMGClass, FunctionalClass
 
 
