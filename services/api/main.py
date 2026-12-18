@@ -31,6 +31,7 @@ from services.api.routers import (
     moeie,
     bifm,
     execution,
+    platform_v2,
 )
 
 # Metrics definitions
@@ -161,6 +162,7 @@ app.include_router(therapeutics.router, prefix=api_v1_prefix)
 app.include_router(moeie.router, prefix=api_v1_prefix)
 app.include_router(bifm.router, prefix=api_v1_prefix)
 app.include_router(execution.router, prefix=api_v1_prefix)
+app.include_router(platform_v2.router, prefix=api_v1_prefix)
 
 # --- Kubernetes-ready Health Checks & Observability ---
 

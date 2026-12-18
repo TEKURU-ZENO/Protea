@@ -1,11 +1,13 @@
 """
-PROTEA Canonical Biological Data & Provenance Contracts (SCIV-03)
-Shared typed contracts enforcing canonical biological entity identity, evidence provenance,
-calibration semantics, and audit traceability across all 12 PROTEA engines.
+PROTEA Canonical Biological Data & Provenance Contracts (SCIV-03 + Section 7 Master Contracts)
+Shared typed contracts enforcing canonical biological entity identity, interaction taxonomy,
+evidence provenance, calibration semantics, and L0-L4 maturity governance.
 """
 
 from packages.biological_contracts.contracts import (
     EvidenceClass,
+    MaturityLevel,
+    InteractionCategory,
     BiologicalEntityRef,
     BiologicalContext,
     DatasetRef,
@@ -21,12 +23,27 @@ from packages.biological_contracts.contracts import (
     JobStatus,
     ScientificJob,
     ScientificArtifact,
+    ProteinRecord,
+    StructureRecord,
+    ProteinDomainRecord,
+    ContextRecord,
+    InteractionRecord,
+    ComplexRecord,
+    VariantRecord,
+    PerturbationRecord,
+    OmicsDatasetRecord,
+    ExperimentRecord,
+    ModelPredictionRecord,
+    HypothesisRecord,
+    ModelCardGovernance,
     compute_content_sha256,
     build_provenance_envelope,
 )
 
 __all__ = [
     "EvidenceClass",
+    "MaturityLevel",
+    "InteractionCategory",
     "BiologicalEntityRef",
     "BiologicalContext",
     "DatasetRef",
@@ -42,6 +59,19 @@ __all__ = [
     "JobStatus",
     "ScientificJob",
     "ScientificArtifact",
+    "ProteinRecord",
+    "StructureRecord",
+    "ProteinDomainRecord",
+    "ContextRecord",
+    "InteractionRecord",
+    "ComplexRecord",
+    "VariantRecord",
+    "PerturbationRecord",
+    "OmicsDatasetRecord",
+    "ExperimentRecord",
+    "ModelPredictionRecord",
+    "HypothesisRecord",
+    "ModelCardGovernance",
     "compute_content_sha256",
     "build_provenance_envelope",
 ]

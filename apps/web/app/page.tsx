@@ -37,6 +37,7 @@ import axios from "axios";
 import { PanelCard } from "@protea/ui";
 import { BifmStudioPanel } from "@/components/BifmStudioPanel";
 import { AiScientistStudioPanel } from "@/components/AiScientistStudioPanel";
+import { MasterDiscoveryWorkbench } from "@/components/MasterDiscoveryWorkbench";
 import { API_BASE_URL, extractApiError, moeieApi, mtieApi } from "@/lib/api";
 
 export default function BiologicalDiscoveryStudio() {
@@ -1185,6 +1186,11 @@ export default function BiologicalDiscoveryStudio() {
       id: "bifm",
       name: "Biological Foundation Model",
       icon: Sparkles,
+    },
+    {
+      id: "workbench",
+      name: "7-Workspace Discovery",
+      icon: Layers,
     },
     { id: "experiments", name: "Experiments", icon: GitPullRequest },
     { id: "reports", name: "Reports", icon: FileText },
@@ -10504,6 +10510,10 @@ export default function BiologicalDiscoveryStudio() {
             <BifmStudioPanel onLog={addLog} onApiError={setApiError} />
           )}
 
+          {activeTab === "workbench" && (
+            <MasterDiscoveryWorkbench onLog={addLog} onApiError={setApiError} />
+          )}
+
           {/* Other tabs placeholders remain standard... */}
           {activeTab !== "overview" &&
             activeTab !== "protein" &&
@@ -10516,7 +10526,8 @@ export default function BiologicalDiscoveryStudio() {
             activeTab !== "ai_scientist" &&
             activeTab !== "therapeutics" &&
             activeTab !== "moeie" &&
-            activeTab !== "bifm" && (
+            activeTab !== "bifm" &&
+            activeTab !== "workbench" && (
               <div className="bg-slate-900 border border-slate-800 p-12 rounded-lg text-center font-mono">
                 <Sliders className="h-12 w-12 text-slate-700 mx-auto mb-4 animate-pulse" />
                 <h3 className="text-md font-bold text-slate-300">

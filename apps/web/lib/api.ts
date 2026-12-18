@@ -130,3 +130,134 @@ export const mtieApi = {
       mutation_label,
     }),
 };
+
+export interface PlatformContextPayload {
+  organism_taxid?: number;
+  tissue?: string;
+  cell_type?: string;
+  disease?: string;
+  subcellular_location?: string;
+  abundance_a?: number;
+  abundance_b?: number;
+  ptm_state?: string;
+  treatment?: string;
+  timepoint_hours?: number;
+}
+
+export const platformApi = {
+  getTaxonomy: () => apiClient.get("/api/v1/platform/taxonomy"),
+  getProteinMultiscale: (gene: string) =>
+    apiClient.get(`/api/v1/platform/protein/${encodeURIComponent(gene)}`),
+  runPimIntelligence: (
+    protein_a: string,
+    protein_b: string,
+    context?: PlatformContextPayload,
+  ) =>
+    apiClient.post("/api/v1/platform/interaction/pim-intelligence", {
+      protein_a,
+      protein_b,
+      context,
+    }),
+  analyzeComplex: (subunits: string[]) =>
+    apiClient.post("/api/v1/platform/interaction/complex", { subunits }),
+  evaluateKinetics: (payload: {
+    protein_a: string;
+    protein_b: string;
+    kon_per_M_s?: number;
+    koff_per_s?: number;
+    assay_source?: string;
+    from_binary_ppi_score?: boolean;
+  }) => apiClient.post("/api/v1/platform/interaction/kinetics", payload),
+  evaluateStructureInterface: (payload: {
+    protein_a: string;
+    protein_b: string;
+    pdb_a?: string;
+    pdb_b?: string;
+  }) => apiClient.post("/api/v1/platform/structure/interface", payload),
+  predictContext: (
+    protein_a: string,
+    protein_b: string,
+    context: PlatformContextPayload,
+  ) =>
+    apiClient.post("/api/v1/platform/context/predict", {
+      protein_a,
+      protein_b,
+      context,
+    }),
+  computeTemporalTrajectory: (payload: {
+    proteins: string[];
+    timepoints_hours: number[];
+    tissue: string;
+    treatment?: string;
+  }) => apiClient.post("/api/v1/platform/spatiotemporal/trajectory", payload),
+  analyzeSpatialNiche: (
+    cell_coordinates: Array<{
+      cell_id: string;
+      x_um: number;
+      y_um: number;
+      cell_type: string;
+      pathway_score: number;
+    }>,
+    radius_um: number,
+  ) =>
+    apiClient.post("/api/v1/platform/spatiotemporal/spatial", {
+      cell_coordinates,
+      radius_um,
+    }),
+  runCausalIntervention: (payload: {
+    target_protein: string;
+    intervention_type: string;
+    magnitude: number;
+    context?: PlatformContextPayload;
+  }) => apiClient.post("/api/v1/platform/causal/intervene", payload),
+  runMtieV2: (payload: {
+    gene_symbol: string;
+    wildtype_aa: string;
+    position: number;
+    mutant_aa: string;
+    context?: PlatformContextPayload;
+    candidate_partners?: string[];
+  }) => apiClient.post("/api/v1/platform/mutation/mtie-v2", payload),
+  rankEdaleExperiments: (
+    hypotheses: Array<{
+      id: string;
+      prior_probability: number;
+      mechanism: string;
+    }>,
+    cost_weight_lambda: number,
+  ) =>
+    apiClient.post("/api/v1/platform/edale/design", {
+      hypotheses,
+      cost_weight_lambda,
+    }),
+  updateEdalePosterior: (
+    prior_probabilities: number[],
+    likelihood_positive: number[],
+    observed_positive: boolean,
+  ) =>
+    apiClient.post("/api/v1/platform/edale/update", {
+      prior_probabilities,
+      likelihood_positive,
+      observed_positive,
+    }),
+  runFlagshipDiscovery: (payload: {
+    protein_symbol: string;
+    partner_symbol: string;
+    wildtype_aa: string;
+    position: number;
+    mutant_aa: string;
+    tissue: string;
+    cell_type: string;
+    treatment: string;
+  }) => apiClient.post("/api/v1/platform/discovery/flagship", payload),
+  listGovernanceModels: () =>
+    apiClient.get("/api/v1/platform/governance/models"),
+  promoteGovernanceModel: (payload: {
+    model_id: string;
+    target_level: "L0" | "L1" | "L2" | "L3" | "L4";
+    approved_by: string;
+    rationale: string;
+  }) => apiClient.post("/api/v1/platform/governance/promote", payload),
+  runMasterBenchmarks: () =>
+    apiClient.get("/api/v1/platform/benchmarks/master"),
+};

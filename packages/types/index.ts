@@ -89,6 +89,33 @@ export interface ScientificJob {
   error?: string | null;
 }
 
+export type MaturityLevel = "L0" | "L1" | "L2" | "L3" | "L4";
+
+export type InteractionCategory =
+  | "physical_binary_ppi"
+  | "co_complex_association"
+  | "functional_association"
+  | "enzyme_substrate"
+  | "receptor_ligand"
+  | "transient_interaction"
+  | "stable_interaction"
+  | "domain_mediated"
+  | "motif_mediated"
+  | "ptm_dependent"
+  | "mutant_interaction"
+  | "allosteric_interaction";
+
+export interface ContextRecord {
+  organism_taxid: number;
+  tissue?: string | null;
+  cell_type?: string | null;
+  disease?: string | null;
+  subcellular_location?: string | null;
+  ptm_state?: string | null;
+  treatment?: string | null;
+  timepoint_hours?: number | null;
+}
+
 export interface ScientificArtifact {
   artifact_id: string;
   workflow_name: string;

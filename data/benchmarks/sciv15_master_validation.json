@@ -1,0 +1,124 @@
+{
+  "benchmark_id": "SCIV-15_Master_Blueprint_Validation",
+  "caie_context_generalization": {
+    "evaluation_type": "context_held_out_regimes",
+    "case_count": 10,
+    "static_prior_roc_auc": 0.52,
+    "caie_contextual_roc_auc": 1.0,
+    "auc_gain_over_static": 0.48,
+    "static_brier": 0.4763,
+    "caie_brier": 0.0278,
+    "passed": true
+  },
+  "cpie_heldout_perturbations": {
+    "benchmark_type": "heldout_perturbation_response",
+    "cases_tested": 12,
+    "directional_accuracy": 1.0,
+    "details": [
+      {
+        "perturbation": "do(EGFR=inhibition)",
+        "readout": "MAPK1",
+        "expected_sign": -1,
+        "predicted_delta": -0.1804,
+        "ok": true
+      },
+      {
+        "perturbation": "do(EGFR=inhibition)",
+        "readout": "MYC",
+        "expected_sign": -1,
+        "predicted_delta": -0.138,
+        "ok": true
+      },
+      {
+        "perturbation": "do(EGFR=inhibition)",
+        "readout": "STAT3",
+        "expected_sign": -1,
+        "predicted_delta": -0.6885,
+        "ok": true
+      },
+      {
+        "perturbation": "do(BRAF=inhibition)",
+        "readout": "MAP2K1",
+        "expected_sign": -1,
+        "predicted_delta": -0.6885,
+        "ok": true
+      },
+      {
+        "perturbation": "do(BRAF=inhibition)",
+        "readout": "MAPK1",
+        "expected_sign": -1,
+        "predicted_delta": -0.5267,
+        "ok": true
+      },
+      {
+        "perturbation": "do(PIK3CA=inhibition)",
+        "readout": "AKT1",
+        "expected_sign": -1,
+        "predicted_delta": -0.5267,
+        "ok": true
+      },
+      {
+        "perturbation": "do(PIK3CA=inhibition)",
+        "readout": "FOXO3",
+        "expected_sign": 1,
+        "predicted_delta": 0.4029,
+        "ok": true
+      },
+      {
+        "perturbation": "do(PTEN=knockout)",
+        "readout": "AKT1",
+        "expected_sign": 1,
+        "predicted_delta": 0.4029,
+        "ok": true
+      },
+      {
+        "perturbation": "do(PTEN=knockout)",
+        "readout": "FOXO3",
+        "expected_sign": -1,
+        "predicted_delta": -0.3082,
+        "ok": true
+      },
+      {
+        "perturbation": "do(ATM=knockout)",
+        "readout": "BRCA1",
+        "expected_sign": -1,
+        "predicted_delta": -0.6885,
+        "ok": true
+      },
+      {
+        "perturbation": "do(BCL2=inhibition)",
+        "readout": "BAX",
+        "expected_sign": 1,
+        "predicted_delta": 0.6885,
+        "ok": true
+      },
+      {
+        "perturbation": "do(BCL2=inhibition)",
+        "readout": "CASP3",
+        "expected_sign": 1,
+        "predicted_delta": 0.2358,
+        "ok": true
+      }
+    ],
+    "passed": true
+  },
+  "edale_active_learning": {
+    "benchmark_type": "retrospective_active_learning_selection",
+    "edale_best_assay": "Co-Immunoprecipitation / Proximity Ligation Assay (PLA)",
+    "edale_eig_bits": 0.2845,
+    "edale_eig_per_cost": 0.1897,
+    "random_baseline_eig_per_cost": 0.1411,
+    "relative_efficiency_gain": 1.3442,
+    "passed": true
+  },
+  "unified_bifm_cross_modal_transfer": {
+    "benchmark_type": "cross_modal_transfer_and_specialist_comparison",
+    "aligned_proteins_count": 16,
+    "heldout_seq_to_interactome_mean_cosine": 0.8769,
+    "caie_context_roc_auc": 1.0,
+    "specialist_gated_dual_sage_test_roc_auc": 0.9867,
+    "exit_gate_recommendation": "Preserve specialist GatedDualSAGE for static physical link prediction while using UnifiedBIFMv2 + CAIE for multimodal context representation.",
+    "passed": true
+  },
+  "all_passed": true
+}

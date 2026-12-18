@@ -614,6 +614,185 @@ def run_multiomics_to_evolution_m5(
     )
 
 
+def run_flagship_discovery_workflow(
+    payload: Dict[str, Any],
+    on_progress: Optional[Callable[[float], None]] = None,
+) -> ScientificArtifact:
+    """
+    Master Flagship Workflow (Section 1 & Programmes 1-13):
+    Integrates Data Foundation 2.0 -> UBKG 2.0 -> PIE 2.0 -> SAII -> CAIE -> PIM-1..10 ->
+    MTIE 2.0 -> CPIE -> CSE 2.0 -> EDALE via ABDE 2.0 synthesizer.
+    """
+    from ai.ai_scientist.abde_v2 import abde_v2
+
+    if on_progress:
+        on_progress(0.2)
+
+    protein = str(payload.get("protein_symbol", "EGFR")).strip().upper()
+    partner = str(payload.get("partner_symbol", "GRB2")).strip().upper()
+    wt = str(payload.get("wildtype_aa", "T")).strip().upper()
+    pos = int(payload.get("position", 790))
+    mut = str(payload.get("mutant_aa", "M")).strip().upper()
+    tissue = str(payload.get("tissue", "Lung"))
+    cell_type = str(payload.get("cell_type", "epithelial"))
+    treatment = str(payload.get("treatment", "Osimertinib"))
+
+    report = abde_v2.investigate_flagship_question(
+        protein_symbol=protein,
+        partner_symbol=partner,
+        wildtype_aa=wt,
+        position=pos,
+        mutant_aa=mut,
+        tissue=tissue,
+        cell_type=cell_type,
+        treatment=treatment,
+        sequence_override=payload.get("sequence"),
+    )
+
+    if on_progress:
+        on_progress(0.85)
+
+    prov = provenance_tracker.record(
+        pipeline_stage="MASTER_FLAGSHIP_BIOLOGICAL_INVESTIGATION",
+        evidence_class=EvidenceClass.INFERRED,
+        inputs_summary={
+            "protein": protein,
+            "partner": partner,
+            "variant": f"{wt}{pos}{mut}",
+            "tissue": tissue,
+            "cell_type": cell_type,
+            "treatment": treatment,
+        },
+        dataset_refs=[STRING_DATASET_REF],
+        transformations=[
+            "Data Foundation 2.0 & PIE 2.0 multi-scale resolution",
+            "SAII structural interface & mutation perturbation analysis",
+            "CAIE context-conditioned interaction scoring + PIM-1..10 uncertainty",
+            "CPIE Pearl do-calculus causal perturbation + CSE 2.0 ODE cross-check",
+            "EDALE Bayesian Expected Information Gain experiment selection",
+        ],
+        output_payload={
+            "hypotheses_count": len(report["competing_hypotheses"]),
+            "top_experiment": (
+                report["proposed_discriminating_experiments"].get(
+                    "recommended_experiment"
+                )
+                or {}
+            ).get("experiment_id"),
+        },
+        persist=True,
+    )
+    return ScientificArtifact(
+        workflow_name="flagship_discovery",
+        summary=f"Flagship investigation completed for {protein} {wt}{pos}{mut} in {tissue} ({cell_type}) under {treatment}.",
+        payload=report,
+        provenance=prov,
+    )
+
+
+def run_caie_contextual_workflow(
+    payload: Dict[str, Any],
+    on_progress: Optional[Callable[[float], None]] = None,
+) -> ScientificArtifact:
+    policy_gate.validate_payload_inputs(
+        "caie_contextual_ppi", payload, ["protein_a", "protein_b"]
+    )
+    from packages.biological_contracts import ContextRecord
+    from ai.context_interactome.engine import caie_engine
+
+    ctx = ContextRecord(**payload.get("context", {}))
+    res = caie_engine.predict_contextual_interaction(
+        payload["protein_a"], payload["protein_b"], ctx
+    )
+    prov = provenance_tracker.record(
+        pipeline_stage="CAIE_contextual_interactome",
+        evidence_class=EvidenceClass.INFERRED,
+        inputs_summary={
+            "protein_a": payload["protein_a"],
+            "protein_b": payload["protein_b"],
+        },
+        transformations=[
+            "Context-conditioned interaction probability P(I | S_i, S_j, C)"
+        ],
+        output_payload={"contextual_probability": res["contextual_probability"]},
+        persist=True,
+    )
+    return ScientificArtifact(
+        workflow_name="caie_contextual_ppi",
+        summary=f"CAIE contextual prediction: {res['protein_a']}-{res['protein_b']} = {res['contextual_probability']}",
+        payload=res,
+        provenance=prov,
+    )
+
+
+def run_cpie_causal_workflow(
+    payload: Dict[str, Any],
+    on_progress: Optional[Callable[[float], None]] = None,
+) -> ScientificArtifact:
+    policy_gate.validate_payload_inputs(
+        "cpie_causal_perturbation", payload, ["target_protein"]
+    )
+    from ai.causal_perturbation.engine import cpie_engine
+
+    res = cpie_engine.simulate_do_intervention(
+        payload["target_protein"],
+        intervention_type=payload.get("intervention_type", "inhibition"),
+        magnitude=float(payload.get("magnitude", 0.85)),
+    )
+    prov = provenance_tracker.record(
+        pipeline_stage="CPIE_pearl_do_calculus",
+        evidence_class=EvidenceClass.INFERRED,
+        inputs_summary={"target_protein": payload["target_protein"]},
+        transformations=[
+            "SCM graph surgery do(X = x) + counterfactual delta propagation"
+        ],
+        output_payload={"downstream_count": len(res["downstream_effects"])},
+        persist=True,
+    )
+    return ScientificArtifact(
+        workflow_name="cpie_causal_perturbation",
+        summary=f"CPIE do-intervention completed for {res['target_protein']} ({len(res['downstream_effects'])} downstream targets).",
+        payload=res,
+        provenance=prov,
+    )
+
+
+def run_edale_design_workflow(
+    payload: Dict[str, Any],
+    on_progress: Optional[Callable[[float], None]] = None,
+) -> ScientificArtifact:
+    from ai.experimental_design.engine import edale_engine
+
+    hyps = payload.get("hypotheses") or [
+        {"hypothesis_id": "H0", "prior_probability": 0.4},
+        {"hypothesis_id": "H1", "prior_probability": 0.4},
+        {"hypothesis_id": "H2", "prior_probability": 0.2},
+    ]
+    res = edale_engine.rank_experiments(
+        hyps, cost_weight_lambda=float(payload.get("cost_weight_lambda", 0.08))
+    )
+    prov = provenance_tracker.record(
+        pipeline_stage="EDALE_bayesian_active_learning",
+        evidence_class=EvidenceClass.INFERRED,
+        inputs_summary={"hypotheses_count": len(hyps)},
+        transformations=[
+            "Shannon mutual information EIG(e) - lambda * Cost(e) ranking"
+        ],
+        output_payload={
+            "recommended": (res.get("recommended_experiment") or {}).get(
+                "experiment_id"
+            )
+        },
+        persist=True,
+    )
+    return ScientificArtifact(
+        workflow_name="edale_experiment_design",
+        summary=f"EDALE selected {(res.get('recommended_experiment') or {}).get('experiment_id')} for maximum information gain.",
+        payload=res,
+        provenance=prov,
+    )
+
+
 WORKFLOW_REGISTRY: Dict[str, Dict[str, Any]] = {
     "protein_to_interactome": {
         "title": "M1: Protein -> Interactome Discovery",
@@ -650,5 +829,41 @@ WORKFLOW_REGISTRY: Dict[str, Dict[str, Any]] = {
         "engines": ["MOEIE"],
         "runner": run_multiomics_to_evolution_m5,
         "required_inputs": ["gene_symbol"],
+    },
+    "flagship_discovery": {
+        "title": "Master Flagship: Protein -> Structure -> Context -> Causality -> Simulation -> EDALE",
+        "engines": [
+            "DataFoundation2",
+            "UBKG2",
+            "PIE2",
+            "SAII",
+            "CAIE",
+            "PIM10",
+            "CPIE",
+            "CSE2",
+            "MTIE2",
+            "EDALE",
+            "ABDE2",
+        ],
+        "runner": run_flagship_discovery_workflow,
+        "required_inputs": [],
+    },
+    "caie_contextual_ppi": {
+        "title": "C1: Context-Aware Interactome Prediction P(I | S_i, S_j, C)",
+        "engines": ["CAIE", "BIFM"],
+        "runner": run_caie_contextual_workflow,
+        "required_inputs": ["protein_a", "protein_b"],
+    },
+    "cpie_causal_perturbation": {
+        "title": "C3: Causal Perturbation do-Calculus Intervention",
+        "engines": ["CPIE", "UBKG2"],
+        "runner": run_cpie_causal_workflow,
+        "required_inputs": ["target_protein"],
+    },
+    "edale_experiment_design": {
+        "title": "C5: Experimental Design & Active Learning EIG Selection",
+        "engines": ["EDALE"],
+        "runner": run_edale_design_workflow,
+        "required_inputs": [],
     },
 }

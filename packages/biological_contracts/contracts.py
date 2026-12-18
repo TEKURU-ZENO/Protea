@@ -317,3 +317,202 @@ def build_provenance_envelope(
         deterministic_seed=deterministic_seed,
         content_sha256=digest,
     )
+
+
+class MaturityLevel(str, Enum):
+    """Explicit scientific model & workflow governance maturity tiers (Section 12)."""
+
+    L0_PROTOTYPE = "L0"
+    L1_TECHNICALLY_VERIFIED = "L1"
+    L2_SCIENTIFICALLY_BENCHMARKED = "L2"
+    L3_INDEPENDENTLY_VALIDATED = "L3"
+    L4_PRODUCTION_RELEASED = "L4"
+
+
+class InteractionCategory(str, Enum):
+    """12-category biological interaction taxonomy (Section 3.1)."""
+
+    PHYSICAL_BINARY_PPI = "physical_binary_ppi"
+    CO_COMPLEX_ASSOCIATION = "co_complex_association"
+    FUNCTIONAL_ASSOCIATION = "functional_association"
+    ENZYME_SUBSTRATE = "enzyme_substrate"
+    RECEPTOR_LIGAND = "receptor_ligand"
+    TRANSIENT_INTERACTION = "transient_interaction"
+    STABLE_INTERACTION = "stable_interaction"
+    DOMAIN_MEDIATED = "domain_mediated"
+    MOTIF_MEDIATED = "motif_mediated"
+    PTM_DEPENDENT = "ptm_dependent"
+    MUTANT_INTERACTION = "mutant_interaction"
+    ALLOSTERIC_INTERACTION = "allosteric_interaction"
+
+
+class ProteinRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    entity_id: str
+    gene_symbol: str
+    uniprot_accession: Optional[str] = None
+    isoform_id: Optional[str] = None
+    organism_taxid: int = 9606
+    sequence: Optional[str] = None
+    sequence_length: Optional[int] = None
+    sequence_sha256: Optional[str] = None
+    tissues: List[str] = Field(default_factory=list)
+    compartments: List[str] = Field(default_factory=list)
+    source_database: str = "UniProt"
+    evidence_class: EvidenceClass = EvidenceClass.CURATED
+
+
+class StructureRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    structure_id: str
+    protein_symbol: str
+    source_database: str
+    chains: List[str] = Field(default_factory=list)
+    resolution_angstrom: Optional[float] = None
+    mean_plddt: Optional[float] = None
+    is_experimental: bool = False
+    interface_residues: List[int] = Field(default_factory=list)
+
+
+class ProteinDomainRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    protein_symbol: str
+    domain_id: str
+    domain_name: str
+    start: int
+    end: int
+    source_database: str = "Pfam"
+    motifs: List[str] = Field(default_factory=list)
+
+
+class ContextRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    organism_taxid: int = 9606
+    tissue: Optional[str] = None
+    cell_type: Optional[str] = None
+    disease: Optional[str] = None
+    developmental_stage: Optional[str] = None
+    subcellular_location: Optional[str] = None
+    abundance_a: Optional[float] = None
+    abundance_b: Optional[float] = None
+    ptm_state: Optional[str] = None
+    treatment: Optional[str] = None
+    timepoint_hours: Optional[float] = None
+
+
+class InteractionRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    protein_a: str
+    protein_b: str
+    interaction_category: InteractionCategory
+    evidence_class: EvidenceClass
+    context: Optional[ContextRecord] = None
+    confidence: Optional[float] = None
+    supporting_evidence: List[EvidenceRef] = Field(default_factory=list)
+    contradictory_evidence: List[EvidenceRef] = Field(default_factory=list)
+
+
+class ComplexRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    complex_id: str
+    name: str
+    subunits: List[str]
+    stoichiometry: Dict[str, int] = Field(default_factory=dict)
+    cohesion_score: Optional[float] = None
+    source_database: str = "CORUM"
+    evidence_class: EvidenceClass = EvidenceClass.CURATED
+
+
+class VariantRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    gene_symbol: str
+    reference_assembly: str = "GRCh38"
+    transcript_id: Optional[str] = None
+    protein_isoform: Optional[str] = None
+    hgvs_p: str
+    wildtype_aa: str
+    position: int
+    mutant_aa: str
+
+
+class PerturbationRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    perturbation_id: str
+    target_gene: str
+    intervention_type: str
+    magnitude: float = 1.0
+    context: ContextRecord = Field(default_factory=ContextRecord)
+    is_causal_intervention: bool = True
+    measured_effects: Dict[str, float] = Field(default_factory=dict)
+    evidence_class: EvidenceClass = EvidenceClass.OBSERVED
+
+
+class OmicsDatasetRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    dataset_id: str
+    modality: str
+    source_database: str
+    version: str
+    sample_count: int = 0
+    manifest_sha256: Optional[str] = None
+    qc_passed: bool = True
+    provenance_files: List[str] = Field(default_factory=list)
+    retrieved_at: str = Field(default_factory=utc_now_iso)
+
+
+class ExperimentRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    experiment_id: str
+    assay_type: str
+    target_entities: List[str] = Field(default_factory=list)
+    expected_information_gain: Optional[float] = None
+    estimated_cost_units: float = 1.0
+    requires_human_approval: bool = True
+    approved: bool = False
+    observations: Dict[str, Any] = Field(default_factory=dict)
+
+
+class ModelPredictionRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    prediction: PredictionResult
+    maturity_level: MaturityLevel = MaturityLevel.L1_TECHNICALLY_VERIFIED
+    epistemic_uncertainty: Optional[float] = None
+    aleatoric_uncertainty: Optional[float] = None
+    ood_status: str = "in_domain"
+
+
+class HypothesisRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    hypothesis: ResearchHypothesis
+    prior_probability: float = Field(0.5, ge=0.0, le=1.0)
+    posterior_probability: Optional[float] = Field(None, ge=0.0, le=1.0)
+    distinguishing_assays: List[str] = Field(default_factory=list)
+
+
+class ModelCardGovernance(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    model_id: str
+    version: str
+    maturity_level: MaturityLevel
+    permitted_use: str
+    checkpoint_sha256: Optional[str] = None
+    supported_input_domain: str
+    unsupported_input_domain: str
+    calibration_status: str
+    uncertainty_method: str
+    known_failure_modes: List[str] = Field(default_factory=list)
+    release_approved: bool = False
+

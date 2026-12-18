@@ -69,6 +69,24 @@ class ScientificPolicyGate:
             )
         return artifact
 
+    def validate_interaction_taxonomy(
+        self,
+        declared_category: str,
+        evidence_source: str,
+        is_coexpression_only: bool = False,
+    ) -> None:
+        if is_coexpression_only and declared_category == "physical_binary_ppi":
+            raise ScientificPolicyError(
+                "Co-expression or functional correlation cannot be labeled 'physical_binary_ppi'."
+            )
+        if (
+            "string_functional_only" in evidence_source.lower()
+            and declared_category == "physical_binary_ppi"
+        ):
+            raise ScientificPolicyError(
+                "STRING functional-only association must be tagged 'functional_association', not 'physical_binary_ppi'."
+            )
+
     def validate_payload_inputs(
         self, workflow_name: str, payload: Dict[str, Any], required_keys: List[str]
     ) -> None:
