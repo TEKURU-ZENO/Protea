@@ -1,14 +1,15 @@
 {
-  "baseline_sha": "7adcf122a751d77acc84d3f284de345983481550",
+  "baseline_sha": "e2c6a2b",
+  "previous_freeze_sha": "7adcf122a751d77acc84d3f284de345983481550",
   "branch": "main",
-  "tracked_file_count": 534,
+  "tracked_file_count": 600,
   "phases": [
     {
       "phase": 1,
       "name": "Foundation Infrastructure",
       "code": "INFRA",
       "file_count": 19,
-      "audit_status": "Implemented (Hardening Required)",
+      "audit_status": "Substantial Foundation",
       "definition_of_done": "Env-backed secrets, restricted CORS, DB readiness/shutdown contracts, clean lint/security CI, smoke-tested health probes.",
       "tests": ["tests/integration/verify_setup.py"]
     },
@@ -16,28 +17,37 @@
       "phase": 2,
       "name": "Protein Intelligence Engine",
       "code": "PIE",
-      "file_count": 12,
-      "audit_status": "Partial",
-      "definition_of_done": "Verified ESM-2/ProtBERT inference, structural parsing, Qdrant vector search, real deterministic graph embeddings, and embedding regression tests.",
-      "tests": ["tests/backend/test_protein_engine.py"]
+      "file_count": 15,
+      "audit_status": "Partial to Substantial",
+      "definition_of_done": "Verified ESM-2/ProtBERT inference, structural parsing, Qdrant vector search, PIE 2.0 biochemical/SLiM descriptors, zero random fallback.",
+      "tests": [
+        "tests/backend/test_protein_engine.py",
+        "tests/backend/test_master_blueprint.py"
+      ]
     },
     {
       "phase": 3,
       "name": "Universal Biological Knowledge Graph",
       "code": "UBKG",
-      "file_count": 15,
+      "file_count": 16,
       "audit_status": "Partial",
-      "definition_of_done": "Schema-verified STRING/BioGRID/IntAct parsers, batch Neo4j UNWIND ingestion, provenance-preserving score aggregation, real graph embeddings, build manifests.",
-      "tests": ["tests/backend/test_graph_engine.py"]
+      "definition_of_done": "Schema-verified STRING/BioGRID/IntAct parsers, batch Neo4j UNWIND ingestion, physical vs functional projections, non-destructive variant branches.",
+      "tests": [
+        "tests/backend/test_graph_engine.py",
+        "tests/backend/test_master_blueprint.py"
+      ]
     },
     {
       "phase": 4,
-      "name": "Interaction Prediction Engine",
+      "name": "Interaction Prediction Engine & PIM Portfolio",
       "code": "IPE",
-      "file_count": 22,
+      "file_count": 25,
       "audit_status": "Substantial",
-      "definition_of_done": "Disjoint link/cold-start/homology-filtered splits, calibrated probabilities (Platt/Temp scaling + ECE/Brier), honest interaction-type handling, zero mock stubs.",
-      "tests": ["tests/backend/test_prediction_engine.py"]
+      "definition_of_done": "Family/sequence-cluster disjoint splits, calibrated probabilities (Platt/Temp scaling + ECE/Brier), 12-category taxonomy separation, zero mock stubs.",
+      "tests": [
+        "tests/backend/test_prediction_engine.py",
+        "tests/backend/test_master_blueprint.py"
+      ]
     },
     {
       "phase": 5,
@@ -61,7 +71,7 @@
       "phase": 7,
       "name": "Digital Interactome Twin",
       "code": "DIT",
-      "file_count": 63,
+      "file_count": 64,
       "audit_status": "Partial",
       "definition_of_done": "Persistent twin versions, explicit observed vs inferred vs simulated state separation, reproducible snapshot diffs.",
       "tests": ["tests/backend/test_digital_twin.py"]
@@ -70,7 +80,7 @@
       "phase": 8,
       "name": "Cellular Simulation Engine",
       "code": "CSE",
-      "file_count": 68,
+      "file_count": 69,
       "audit_status": "Partial",
       "definition_of_done": "Mass conservation checks, RK4 vs adaptive solver convergence, Huang-Ferrell MAPK ultrasensitivity Hill validation against published kinetics.",
       "tests": ["tests/backend/test_simulation_engine.py"]
@@ -79,16 +89,16 @@
       "phase": 9,
       "name": "Autonomous Biological Discovery Engine",
       "code": "ABDE",
-      "file_count": 87,
+      "file_count": 88,
       "audit_status": "Partial",
-      "definition_of_done": "Real state-machine workflow execution wired to BIEL, citation verification, zero stub endpoints in `/agents/orchestrate`.",
+      "definition_of_done": "Human-gated workflow execution wired to BIEL, citation verification, zero stub endpoints in `/agents/orchestrate`.",
       "tests": ["tests/backend/test_ai_scientist.py"]
     },
     {
       "phase": 10,
       "name": "Mutation & Therapeutic Intelligence Engine",
       "code": "MTIE",
-      "file_count": 51,
+      "file_count": 52,
       "audit_status": "Partial",
       "definition_of_done": "Assembly/transcript-aware variant identity, mutant interactome branching, evidence-qualified therapeutic candidates.",
       "tests": ["tests/backend/test_mutation_therapeutics.py"]
@@ -99,17 +109,32 @@
       "code": "MOEIE",
       "file_count": 44,
       "audit_status": "Partial",
-      "definition_of_done": "Empirical Bayesian species coverage uncertainty, genuine paired multi-omics latent correlation/reconstruction benchmark, 3-species interactome transfer.",
+      "definition_of_done": "Empirical Bayesian species coverage uncertainty, paired multi-omics latent correlation benchmarks, cross-species interactome transfer.",
       "tests": ["tests/backend/test_moeie.py"]
     },
     {
       "phase": 12,
       "name": "Biological Intelligence Foundation Model",
       "code": "BIFM",
-      "file_count": 5,
-      "audit_status": "Early Implementation",
-      "definition_of_done": "Honest scoping to interactome representation & link prediction (GatedDualSAGE), real model registry & promotion gates, explicit 501/400 on unsupported modalities.",
-      "tests": ["tests/backend/test_bifm.py"]
+      "file_count": 7,
+      "audit_status": "L2 Specialist (GatedDualSAGE) + L0 Fusion Prototype",
+      "definition_of_done": "Honest L0-L4 governance ledger, trained GatedDualSAGE benchmarked vs baselines, explicit prototype scoping on UnifiedBIFMv2.",
+      "tests": [
+        "tests/backend/test_bifm.py",
+        "tests/backend/test_master_blueprint.py"
+      ]
+    },
+    {
+      "phase": 12.5,
+      "name": "SCIV-15 Remediation, Six Frontiers (C1-C6) & P1 Benchmark Registry",
+      "code": "SCIV-15",
+      "file_count": 30,
+      "audit_status": "Remediated Release Baseline (Prototype Tier Honesty)",
+      "definition_of_done": "Backend CI fixed (torch<2.15), P0-01..P0-10 resolved, durable SQLite governance + rollback, P1 disjoint split policy & YAML registry.",
+      "tests": [
+        "tests/backend/test_execution_m1.py",
+        "tests/backend/test_master_blueprint.py"
+      ]
     }
   ]
 }
