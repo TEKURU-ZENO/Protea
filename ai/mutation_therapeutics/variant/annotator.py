@@ -5,7 +5,13 @@ Enriches genomic and protein variants with ClinVar, VEP, dbSNP, gnomAD, and COSM
 
 from __future__ import annotations
 from typing import Dict, Any, Optional
+import hashlib
 from ai.mutation_therapeutics.schema import GenomicVariant, ProteinMutation
+
+
+def _deterministic_int_tag(seed_str: str) -> int:
+    digest = hashlib.sha256(seed_str.encode("utf-8")).digest()
+    return int.from_bytes(digest[:4], "big")
 
 # High-confidence curated variant annotation database (knowledge cache)
 CURATED_VARIANT_DB: Dict[str, Dict[str, Any]] = {
@@ -140,15 +146,15 @@ class VariantAnnotator:
                 "is_oncogenic_hotspot": True
             }
 
-        # Dynamic heuristic annotation for novel variants
-        is_rare = True
+        # Deterministic heuristic placeholder for uncurated novel variants
+        seed_int = _deterministic_int_tag(key or "novel")
         return {
             "source": "computed_heuristic_annotation",
             "matched_key": key or "novel_variant",
             "clinvar": {
                 "significance": "Uncertain Significance",
                 "review_status": "no assertion provided",
-                "variation_id": f"VAR_{abs(hash(key or 'novel')) % 1000000}",
+                "variation_id": f"VAR_{seed_int % 1000000}",
                 "last_evaluated": "2026-01-01"
             },
             "vep": {
@@ -160,7 +166,7 @@ class VariantAnnotator:
                 "polyphen_prediction": "possibly_damaging"
             },
             "dbsnp": {
-                "rsid": f"rs{abs(hash(key or 'novel')) % 1000000000}",
+                "rsid": f"rs{seed_int % 1000000000}",
                 "global_af": 0.0001
             },
             "gnomad": {
@@ -169,7 +175,7 @@ class VariantAnnotator:
                 "filter": "PASS"
             },
             "cosmic": {
-                "cosmic_id": f"COSM_NOV_{abs(hash(key or 'novel')) % 100000}",
+                "cosmic_id": f"COSM_NOV_{seed_int % 100000}",
                 "primary_sites": ["unspecified"],
                 "sample_count": 1
             },

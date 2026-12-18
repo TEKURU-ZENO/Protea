@@ -27,11 +27,10 @@ class CausalPerturbationEngine:
         nodes: Set[str] = set()
         for e in proj["edges"]:
             rel = e["relation"]
-            is_curated_complex_step = (
-                rel == "INTERACTS_PHYSICALLY_WITH"
-                and e.get("evidence", {}).get("assay") == "curated_pathway"
-            )
-            if rel in ("ACTIVATES", "INHIBITS", "REGULATES") or is_curated_complex_step:
+            # P0-10: Strict causal eligibility — undirected physical or functional PPIs never enter SCM
+            is_explicit_causal_rel = rel in ("ACTIVATES", "INHIBITS", "REGULATES")
+            is_tagged_directed_cascade = bool(e.get("directed_causal", False)) and rel != "FUNCTIONALLY_ASSOCIATED_WITH"
+            if is_explicit_causal_rel or is_tagged_directed_cascade:
                 u, v = e["source"], e["target"]
                 sign = int(e.get("sign", 1))
                 conf = float(e.get("evidence", {}).get("confidence", 0.85))

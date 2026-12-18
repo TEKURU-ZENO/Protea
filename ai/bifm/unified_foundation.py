@@ -8,6 +8,7 @@ alongside an honest benchmark comparing Unified Multimodal vs Single-Modality ba
 
 from __future__ import annotations
 
+import hashlib
 from typing import Any, Dict, List, Optional
 import numpy as np
 import torch
@@ -59,7 +60,11 @@ class UnifiedBiologicalFoundationV2:
 
     def _encode_context_vec(self, context: Optional[ContextRecord]) -> List[float]:
         ctx = context or ContextRecord()
-        t_hash = (hash((ctx.tissue or "").lower()) % 100) / 100.0 if ctx.tissue else 0.0
+        if ctx.tissue:
+            digest = hashlib.sha256(ctx.tissue.strip().lower().encode("utf-8")).digest()
+            t_hash = (int.from_bytes(digest[:4], "big") % 100) / 100.0
+        else:
+            t_hash = 0.0
         has_tr = 1.0 if ctx.treatment else 0.0
         has_ptm = 1.0 if ctx.ptm_state and "phosphoryl" in ctx.ptm_state.lower() else 0.0
         ab_a = float(ctx.abundance_a) if ctx.abundance_a is not None else 0.5

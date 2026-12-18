@@ -7,8 +7,11 @@ CAIE context conditioning, SBI dynamics, and uncertainty/OOD intelligence.
 
 from __future__ import annotations
 
+import logging
 import math
 from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger("ai.protein_interaction.pim_suite")
 
 from packages.biological_contracts import (
     ContextRecord,
@@ -44,6 +47,7 @@ class ProteinInteractionPortfolio:
         biochem_sim = round(dot / (na * nb), 4)
 
         gnn_raw, gnn_cal, is_cal, in_string = None, None, False, False
+        gnn_error: Optional[str] = None
         try:
             from ai.bifm import bifm_foundation_model
 
@@ -57,8 +61,9 @@ class ProteinInteractionPortfolio:
                 gnn_cal = p.calibrated_score
                 is_cal = p.is_calibrated
                 in_string = p.ground_truth_in_string
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("[PIM-1] BIFM link lookup failed for %s-%s: %s", sym_a, sym_b, exc)
+            gnn_error = f"{type(exc).__name__}: {exc}"
 
         return {
             "pim_module": "PIM-1_Sequence_Compatibility",
@@ -68,6 +73,7 @@ class ProteinInteractionPortfolio:
             "gnn_calibrated_probability": gnn_cal,
             "is_calibrated": is_cal,
             "observed_in_string": in_string,
+            "gnn_error": gnn_error,
             "biochemical_descriptor_cosine": biochem_sim,
             "evidence_class": EvidenceClass.CURATED.value if in_string else EvidenceClass.PREDICTED.value,
         }

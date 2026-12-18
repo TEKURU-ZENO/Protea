@@ -7,10 +7,13 @@ with deterministic biochemical motif/domain scanning and strict checksum provena
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 from typing import Any, Dict, List, Optional
 
 import numpy as np
+
+logger = logging.getLogger("ai.protein_intelligence")
 
 
 _KYTE_DOOLITTLE = {
@@ -117,6 +120,7 @@ class ProteinIntelligence2:
         # Attach precomputed ESM-2 / GatedDualSAGE node feature if indexed in BIFM (no random vector!)
         esm2_indexed_vec: Optional[List[float]] = None
         interactome_latent: Optional[List[float]] = None
+        bifm_lookup_error: Optional[str] = None
         try:
             from ai.bifm import bifm_foundation_model
 
@@ -126,8 +130,9 @@ class ProteinIntelligence2:
                 if bifm_foundation_model.X is not None:
                     esm2_indexed_vec = [round(float(x), 6) for x in bifm_foundation_model.X[idx].cpu().tolist()]
                 interactome_latent = bifm_foundation_model.get_protein_embedding(sym).embedding
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("[PIE-2.0] BIFM latent lookup failed for %s: %s", rec.gene_symbol, exc)
+            bifm_lookup_error = f"{type(exc).__name__}: {exc}"
 
         profile = {
             "protein_record": rec.model_dump(),
@@ -143,6 +148,7 @@ class ProteinIntelligence2:
                     "available": esm2_indexed_vec is not None,
                     "dim": len(esm2_indexed_vec) if esm2_indexed_vec else 0,
                     "model_version": "facebook/esm2_t30_150M_UR50D_cached",
+                    "error": bifm_lookup_error,
                 },
                 "interactome_latent": {
                     "available": interactome_latent is not None,

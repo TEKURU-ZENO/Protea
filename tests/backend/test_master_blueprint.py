@@ -162,6 +162,19 @@ def test_layer3_scientific_policy_invariants_and_non_destructive_branching():
     assert branch["reference_edges_preserved"] is True
     assert branch["branch_id"].startswith("ubkg-branch-EGFR-T790M")
 
+    # P0-08: Context vector encoding must be SHA-256 deterministic (independent of PYTHONHASHSEED)
+    ctx_test = ContextRecord(tissue="Lung", treatment="Osimertinib", ptm_state="phosphorylated")
+    v1 = unified_bifm._encode_context_vec(ctx_test)
+    v2 = unified_bifm._encode_context_vec(ctx_test)
+    assert v1 == v2 and 0.0 <= v1[0] <= 1.0
+
+    # P0-10: Undirected physical or functional association edges must never enter causal SCM
+    assert ("EGFR", "ERBB3") not in {
+        (src, dst)
+        for src, targets in cpie_engine.build_causal_scm()[1].items()
+        for dst, _, _ in targets
+    }
+
 
 # Layer 4: Quantitative Benchmark & Exit-Gate Tests
 def test_layer4_empirical_benchmarks():

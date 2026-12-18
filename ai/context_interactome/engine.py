@@ -7,11 +7,14 @@ Includes leave-one-context-out evaluation vs static context-blind baselines.
 
 from __future__ import annotations
 
+import logging
 import math
 from typing import Any, Dict, List, Optional
 
 from packages.biological_contracts import ContextRecord, EvidenceClass
 from pipelines.data_foundation.registry import data_foundation
+
+logger = logging.getLogger("ai.context_interactome")
 
 
 class ContextAwareInteractomeEngine:
@@ -44,8 +47,9 @@ class ContextAwareInteractomeEngine:
                 p = bifm_foundation_model.predict_link(sym_a, sym_b)
                 intrinsic_prior = p.calibrated_score if p.calibrated_score is not None else p.raw_probability
                 intrinsic_source = "BIFM_GatedDualSAGE_calibrated"
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("[CAIE] BIFM intrinsic prior lookup failed for %s-%s: %s", sym_a, sym_b, exc)
+            intrinsic_source = f"bifm_unavailable:{type(exc).__name__}"
 
         # 1. Tissue compatibility multiplier
         tissue_factor = 1.0

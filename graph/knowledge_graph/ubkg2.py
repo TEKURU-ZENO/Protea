@@ -98,9 +98,15 @@ class UBKGv2Graph:
         sign: int = 1,
         timepoint: Optional[float] = None,
         dataset_version: str = "2026.12",
+        directed_causal: Optional[bool] = None,
     ) -> Dict[str, Any]:
         if relation not in RELATIONSHIP_TYPES:
             raise ValueError(f"Unsupported UBKG relation type '{relation}'.")
+        is_causal = (
+            directed_causal
+            if directed_causal is not None
+            else (relation in ("ACTIVATES", "INHIBITS", "REGULATES"))
+        )
         edge = {
             "source": source,
             "target": target,
@@ -116,6 +122,7 @@ class UBKGv2Graph:
                 "dataset_version": dataset_version,
             },
             "sign": sign,
+            "directed_causal": bool(is_causal),
             "timepoint": timepoint,
         }
         # Track sign contradictions between curated/experimental regulatory edges
@@ -195,6 +202,7 @@ class UBKGv2Graph:
                     assay="curated_pathway",
                     context={"pathway_id": pw_id},
                     sign=sign,
+                    directed_causal=True,
                 )
 
         # Register complexes
