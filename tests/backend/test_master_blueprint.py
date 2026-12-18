@@ -299,3 +299,56 @@ def test_layer6_platform_v2_endpoints_end_to_end():
     assert bench_resp.json()["all_passed"] is True
     assert bench_resp.json()["evidence_tier"] == "prototype_engineering_benchmark"
     assert bench_resp.json()["independent_biological_validation"] is False
+
+
+def test_layer7_p1_benchmark_registry_and_disjoint_splits():
+    from benchmarks.split_policy import (
+        BenchmarkManifest,
+        load_benchmark_registry,
+        normalize_protein_identity,
+        partition_disjoint_pairs,
+    )
+
+    reg = load_benchmark_registry()
+    for key in ("datasets", "tasks", "splits", "metrics", "baselines"):
+        assert key in reg and len(reg[key]) > 0
+
+    assert normalize_protein_identity("P00533-2") == "P00533"
+
+    # P00533-1 and P00533-2 share canonical identity; MAPK1 and MAPK3 share PF00069 kinase family
+    proteins = [
+        {"id": "P00533-1", "sequence": "MRPSGTAGAALLALLAALCPASRALEEKKVCQGTSNKLTQLGTFEDHFLSLQRMFNNCEVVLGNLEITYVQRNYDLSFLK", "families": ["PF07714"]},
+        {"id": "P00533-2", "sequence": "MRPSGTAGAALLALLAALCPASRALEEKKVCQGTSNKLTQLGTFEDHFLSLQRMFNNCEVVLGNLEITYVQRNYDLSFLK", "families": ["PF07714"]},
+        {"id": "Q15303", "sequence": "MKPATGLWVWVSLLVAAGTVQPSDSQSVCAGTENKLSSLSDLEQQYRALRKYYENCEVVMGNLEITSIEHNRDLSFLRS", "families": ["PF07714"]},
+        {"id": "P28482", "sequence": "MAAAAAAGAGPEMVRGQVFDVGPRYTNLSYIGEGAYGMVCSAYDNVNKVRVAIKKISPFEHQTYCQRTLREIKILLRFR", "families": ["PF00069"]},
+        {"id": "P27361", "sequence": "MAAAAAQGGGGGEPRRTEGVGPGVPGEVEMVKGQPFDVGPRYTQLQYIGEGAYGMVSSAYDHVRKTRVAIKKISPFEHQ", "families": ["PF00069"]},
+        {"id": "P04637", "sequence": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGPDEAPRMPEAAPPVAPAPAA", "families": ["PF00870"]},
+        {"id": "Q00987", "sequence": "MCNTNMSVPTDGAVTTSQIPASEQETLVRPKPLLLKLLKSVGAQKDTYTMKEVLFYLGQYIMTKRLYDEKQQHIVYCSN", "families": ["PF02201"]},
+    ]
+    pairs = [
+        ("P00533-1", "P00533-2", 1),
+        ("P00533-1", "Q15303", 1),
+        ("P28482", "P27361", 1),
+        ("P04637", "Q00987", 1),
+        ("P04637", "P28482", 0),
+    ]
+    split = partition_disjoint_pairs(pairs, proteins, test_fraction=0.35, seed=42)
+    assert split["zero_entity_and_family_leakage"] is True
+    manifest = BenchmarkManifest(
+        benchmark_id="test_disjoint_split",
+        benchmark_version="1.0.0",
+        git_commit_sha="verified_at_run",
+        dataset_versions={"string": "v12"},
+        dataset_manifest_hashes={"string": "sha256_placeholder"},
+        protein_identifier_mapping_version="UniProt_2026_12",
+        split_definition="family_and_sequence_cluster_disjoint",
+        homology_cluster_version="kmer4_pfam_v1",
+        negative_sampling_policy="degree_matched_unobserved",
+        model_id="graphsage_string_v1",
+        model_checkpoint_hash="sha256",
+        hyperparameters={"hidden": 128},
+        random_seed=42,
+        hardware_and_software_versions={"python": "3.12+"},
+        metrics={"split_clusters": split["cluster_count"]},
+    ).to_dict()
+    assert len(manifest["manifest_sha256"]) == 64

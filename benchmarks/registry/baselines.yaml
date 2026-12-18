@@ -1,0 +1,8 @@
+# PROTEA Baseline Model Comparisons Registry
+required_baselines_per_task:
+  pim1_sequence_ppi: [degree_prior, logistic_regression_esm2, mlp_esm2, gated_dual_sage]
+  caie_context_ppi: [context_blind_static_ppi, rna_coexpression, localization_compatibility]
+  cpie_causal_perturbation: [signed_shortest_path, linear_pathway_model]
+  edale_active_learning: [random_selection, lowest_cost_selection, uncalibrated_uncertainty]
+  unified_bifm: [sequence_only_encoder, interactome_only_gated_dual_sage, simple_concatenation]
+release_rule: "New model families must beat the strongest relevant baseline on the primary held-out disjoint split before promotion."

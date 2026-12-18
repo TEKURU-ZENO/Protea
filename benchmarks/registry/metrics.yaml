@@ -1,0 +1,26 @@
+# PROTEA Scientific Evaluation Metrics & Baselines Registry (Section 8.3)
+metrics:
+  classification: [auroc, auprc, mcc, precision_at_k, recall_at_k, f1, brier_score, log_loss, ece, calibration_slope, bootstrap_ci_95]
+  structure_interface: [dockq, irmsd, lrmsd, fnat, interface_precision, interface_recall, interface_f1, bsa_agreement, clash_count]
+  affinity_kinetics: [log_kd_mae, log_kd_rmse, pearson_r, spearman_rho, r2, pi_coverage_90]
+  causal_perturbation: [effect_size_mae, directional_accuracy, spearman_rho, de_auprc, trajectory_rmse, counterfactual_consistency]
+  active_learning: [cumulative_eig, eig_per_cost, hit_rate, steps_to_threshold, cumulative_regret]
+
+baselines:
+  ppi_sequence:
+    - degree_prior_and_common_neighbors
+    - logistic_regression_sequence_descriptors
+    - random_forest_pair_features
+    - esm2_mlp
+    - gated_dual_sage_specialist
+  context_interactome:
+    - context_blind_static_ppi
+    - rna_coexpression_baseline
+    - subcellular_localization_compatibility
+  causal_perturbation:
+    - signed_shortest_path_propagation
+    - linear_pathway_baseline
+  active_learning:
+    - uniform_random_selection
+    - lowest_cost_greedy
+    - highest_entropy_uncertainty

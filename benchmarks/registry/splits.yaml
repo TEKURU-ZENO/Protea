@@ -1,0 +1,33 @@
+# PROTEA Mandatory Split Policies (Section 8.2)
+splits:
+  random_pair_diagnostic:
+    role: diagnostic_only
+    note: "Basic interpolation sanity check; NEVER valid as sole release evidence."
+  protein_disjoint:
+    role: cold_start_generalization
+    isoform_normalization_required: true
+    note: "No protein (nor any isoform of it) appears in both train and test."
+  sequence_cluster_disjoint:
+    role: homology_generalization
+    min_identity_threshold: 0.30
+    clustering_method: aligned_kmer_or_mmseqs2_cdhit
+    note: "4-mer Jaccard alone is insufficient; cluster homologues before splitting."
+  family_disjoint:
+    role: biological_novelty
+    grouping_keys: [pfam_domain_family, orthology_group]
+    note: "All proteins sharing held-out Pfam/ortholog families reside in the same partition."
+  temporal:
+    role: prospective_generalization
+    partition_key: publication_year_or_release_date
+  assay_disjoint:
+    role: assay_transfer
+    partition_key: experimental_assay_method
+  species_disjoint:
+    role: cross_species_transfer
+    partition_key: ncbi_taxid
+  context_disjoint:
+    role: context_transfer
+    partition_keys: [tissue, cell_type, treatment]
+  structure_disjoint:
+    role: complex_structure_generalization
+    partition_keys: [cath_fold, homologous_complex_cluster]

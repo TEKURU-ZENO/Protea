@@ -1,0 +1,62 @@
+# PROTEA Versioned Dataset Registry (Section 8.1)
+datasets:
+  biogrid_physical:
+    source: BioGRID
+    task_scope: physical_binary_ppi
+    caveats: "Assay-specific capture bias; false-negative rate is unmeasured"
+    license: MIT
+    identifier_scheme: UniProt_Canonical
+  intact_complexes:
+    source: IntAct
+    task_scope: physical_binary_ppi
+    caveats: "Keep experimental affinity separated from binary detection"
+    license: CC-BY-4.0
+    identifier_scheme: UniProt_Canonical
+  huri_yeast_two_hybrid:
+    source: HuRI
+    task_scope: physical_binary_ppi
+    caveats: "Yeast two-hybrid proteome-scale assay bias"
+    license: CC-BY-4.0
+    identifier_scheme: Ensembl_Gene_to_UniProt_Canonical
+  string_v12_physical:
+    source: STRING v12
+    task_scope: functional_association_and_scored_physical_links
+    caveats: "Combined score is NOT a calibrated binding probability; never equate functional links with direct binding"
+    license: CC-BY-4.0
+    identifier_scheme: ENSP_to_GeneSymbol_UniProt
+  pdb_biological_assemblies:
+    source: RCSB PDB
+    task_scope: structure_interface_and_complexes
+    caveats: "Must deduplicate homologous complexes across train/test splits"
+    license: CC0
+    identifier_scheme: PDB_Chain_UniProt
+  pfam_interpro_3did:
+    source: Pfam / InterPro / 3did
+    task_scope: domain_mediated_interactions
+    caveats: "Domain annotation alone is not proof of interaction"
+    license: CC0
+    identifier_scheme: Pfam_ID
+  corum_complexes:
+    source: CORUM
+    task_scope: co_complex_association
+    caveats: "Co-complex membership does not prove pairwise direct physical contact"
+    license: Academic_Open
+    identifier_scheme: UniProt_Canonical
+  skempi_v2_affinity:
+    source: SKEMPI 2.0
+    task_scope: quantitative_affinity_and_mutation_ddg
+    caveats: "Never mix K_D, K_i, and IC50 into an undifferentiated target; enforce target/complex-disjoint splits"
+    license: Academic_Research_Only
+    identifier_scheme: PDB_Mutation_UniProt
+  phosphositeplus_ptm:
+    source: PhosphoSitePlus
+    task_scope: ptm_dependent_interactions
+    caveats: "Check commercial licensing terms before redistribution; require site-level evidence"
+    license: NonCommercial_Academic
+    identifier_scheme: UniProt_Residue
+  depmap_lincs_perturb:
+    source: DepMap / LINCS L1000 / Perturb-seq
+    task_scope: causal_perturbation_response
+    caveats: "Record intervention type, dose, timepoint, and matched vehicle controls"
+    license: CC-BY-4.0
+    identifier_scheme: HGNC_Symbol

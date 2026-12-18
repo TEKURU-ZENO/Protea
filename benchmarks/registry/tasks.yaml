@@ -1,0 +1,35 @@
+# PROTEA Benchmark Tasks Registry (Section 8.3)
+tasks:
+  pim1_sequence_ppi:
+    primary_category: physical_binary_ppi
+    required_splits: [protein_disjoint, sequence_cluster_disjoint, family_disjoint, species_disjoint]
+    primary_metrics: [auroc, auprc, ece, brier_score]
+  pim2_domain_motif:
+    primary_category: domain_mediated
+    required_splits: [family_disjoint, protein_disjoint]
+    primary_metrics: [auprc, f1, calibration_slope]
+  pim3_structure_interface:
+    primary_category: physical_binary_ppi
+    required_splits: [structure_disjoint, family_disjoint]
+    primary_metrics: [dockq, irmsd, interface_f1, confidence_ece]
+  pim4_complex_assembly:
+    primary_category: co_complex_association
+    required_splits: [family_disjoint, structure_disjoint]
+    primary_metrics: [exact_subunit_accuracy, stoichiometry_accuracy, complex_f1]
+  pim5_quantitative_affinity:
+    primary_category: receptor_ligand
+    required_splits: [target_disjoint, structure_disjoint]
+    primary_metrics: [log_kd_mae, pearson_r, spearman_rho, pi_coverage_90]
+    strict_policy: "Never derive K_D from binary PPI classification logits"
+  caie_context_ppi:
+    primary_category: transient_interaction
+    required_splits: [context_disjoint, tissue_disjoint, protein_disjoint]
+    primary_metrics: [tissue_auroc, brier_score, log_loss, selective_coverage]
+  cpie_causal_perturbation:
+    primary_category: regulatory_signaling
+    required_splits: [perturbation_target_disjoint, pathway_disjoint]
+    primary_metrics: [effect_size_mae, directional_accuracy, spearman_rho, counterfactual_consistency]
+  edale_active_learning:
+    primary_category: experimental_selection
+    required_splits: [historical_temporal_replay]
+    primary_metrics: [cumulative_eig, eig_per_cost, experiments_to_threshold, cumulative_regret]
