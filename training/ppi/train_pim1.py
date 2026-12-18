@@ -34,7 +34,10 @@ from benchmarks.core.dataset_loader import dataset_loader
 from benchmarks.core.leakage_auditor import audit_split_integrity
 from benchmarks.core.metrics import compute_classification_metrics
 from benchmarks.core.negative_sampling import sample_partition_negatives
-from benchmarks.core.split_policy import split_interactome_disjoint
+from benchmarks.core.split_policy import (
+    compare_clustering_partitions,
+    split_interactome_disjoint,
+)
 from benchmarks.split_policy import BenchmarkManifest
 
 
@@ -132,6 +135,14 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     bundle = dataset_loader.load_species_interactome(9606)
+    dataset_loader.write_immutable_dataset_manifest(bundle)
+    family_map = dataset_loader.load_uniprot_family_map()
+    cluster_report = compare_clustering_partitions(bundle.proteins, bundle.sequences, family_map=family_map)
+    cluster_report["git_commit_sha"] = current_git_sha()
+    cluster_report["uniprot_family_mapped_proteins"] = sum(1 for p in bundle.proteins if p in family_map)
+    with open("benchmarks/reports/wp01_cluster_agreement_and_provenance.json", "w", encoding="utf-8", newline="\n") as cf:
+        cf.write(json.dumps(cluster_report, indent=2) + "\n")
+
     pos_set = set(bundle.positive_edges)
 
     # 24-dim biochemical descriptors for statistical baseline
@@ -141,17 +152,23 @@ def main() -> None:
     )
     esm_mat = bundle.embeddings.numpy()
 
-    # Primary strict benchmark: Alignment-based Sequence-Cluster-Disjoint + Degree-Matched Hard Negatives
+    # Primary strict benchmark: Alignment-based BLOSUM62 + UniProt Pfam/InterPro Family-Disjoint + Degree-Matched Hard Negatives
     sp = split_interactome_disjoint(
         bundle.positive_edges,
         bundle.proteins,
         bundle.sequences,
-        mode="sequence_cluster_disjoint",
+        family_map=family_map,
+        mode="family_disjoint",
         val_fraction=0.15,
         test_fraction=0.20,
         seed=SEED,
     )
-    audit = audit_split_integrity(sp, bundle.proteins)
+    audit = audit_split_integrity(
+        sp,
+        bundle.proteins,
+        sequences=bundle.sequences,
+        family_map=family_map,
+    )
     assert audit["leakage_free"] is True, f"Leakage detected: {audit}"
 
     neg_tr = sample_partition_negatives(sp["train_edges"], pos_set, list(sp["train_nodes"]), policy="degree_matched_hard", seed=SEED)
@@ -212,6 +229,7 @@ def main() -> None:
     cross_species_eval = {}
     for taxid, name in [(10090, "mouse_10090"), (4932, "yeast_4932")]:
         sp_bundle = dataset_loader.load_species_interactome(taxid)
+        dataset_loader.write_immutable_dataset_manifest(sp_bundle)
         sp_pos = sp_bundle.positive_edges[:3000]
         sp_neg = sample_partition_negatives(
             sp_pos, set(sp_bundle.positive_edges), list(range(len(sp_bundle.proteins))), policy="degree_matched_hard", seed=SEED
@@ -307,18 +325,19 @@ def main() -> None:
             "protein_b": bundle.proteins[v],
             "label": int(y),
             "siamese_prob": round(float(p), 5),
+            "logistic_esm2_prob": round(float(pl), 5),
         }
-        for (u, v), y, p in zip(te_pairs[:100], te_y[:100], prob_siam_te[:100])
+        for (u, v), y, p, pl in zip(te_pairs, te_y, prob_siam_te, prob_lr_te)
     ]
     manifest = BenchmarkManifest(
         benchmark_id="phase2_pim1_sequence_interaction",
-        benchmark_version="1.0.0",
+        benchmark_version="1.1.0",
         git_commit_sha=current_git_sha(),
         dataset_versions={bundle.dataset_id: bundle.version, "Mouse": "10090", "Yeast": "4932"},
         dataset_manifest_hashes={bundle.dataset_id: bundle.manifest_sha256},
         protein_identifier_mapping_version="canonical_isoform_stripped",
-        split_definition="sequence_cluster_disjoint (aligned_identity>=0.30)",
-        homology_cluster_version="aligned_kmer5_seqmatcher_v1",
+        split_definition="family_disjoint (UniProt Pfam/InterPro + BLOSUM62 identity>=0.30, cov>=0.50)",
+        homology_cluster_version="biopython_blosum62_uncapped_plus_uniprot_pfam_v2",
         negative_sampling_policy="degree_matched_hard",
         model_id="pim1_siamese_esm2_v1",
         model_checkpoint_hash=siam_sha,
@@ -331,7 +350,13 @@ def main() -> None:
             "Evaluates on STRING v12 scored physical edges; unobserved pairs are statistical degree-matched negatives rather than verified assays."
         ],
     )
-    out = save_benchmark_report("phase2_pim1_benchmark.json", manifest, per_example_records=per_ex)
+    out = save_benchmark_report(
+        "phase2_pim1_benchmark.json",
+        manifest,
+        per_example_records=per_ex,
+        checkpoint_paths={"pim1_siamese_esm2_v1": siam_path, "pim1_cross_attn_v1": xattn_path},
+        replay_command="python training/ppi/train_pim1.py",
+    )
     print("Saved Phase 2 report:", out)
     print(json.dumps(results, indent=2))
 

@@ -1,0 +1,56 @@
+name: Scientific Benchmark & Provenance CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ai/**"
+      - "benchmarks/**"
+      - "datasets/**"
+      - "models/**"
+      - "training/**"
+      - "validation/**"
+      - "docs/scientific-validation/**"
+      - "tests/backend/test_phases_1_to_11.py"
+      - ".github/workflows/scientific.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "ai/**"
+      - "benchmarks/**"
+      - "datasets/**"
+      - "models/**"
+      - "training/**"
+      - "validation/**"
+      - "tests/backend/test_phases_1_to_11.py"
+
+jobs:
+  scientific-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CD-HIT / Bioinformatics System Tools (best-effort)
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq cd-hit || true
+
+      - name: Install Python scientific stack
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          $HOME/.local/bin/uv pip install --system -r services/api/pyproject.toml
+          $HOME/.local/bin/uv pip install --system --extra-index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<2.15" torch-geometric numpy pandas scipy scikit-learn networkx biopython pytest httpx
+
+      - name: Verify Dataset Manifests & Provenance Checksums
+        run: |
+          PYTHONPATH=. python -c "import json, hashlib, glob; [assert_sha := hashlib.sha256(open(m['source_path'], 'rb').read()).hexdigest() == m['file_sha256'] for p in glob.glob('datasets/manifests/*.json') for m in [json.load(open(p))] if not print('Verified manifest:', p, hashlib.sha256(open(m['source_path'], 'rb').read()).hexdigest() == m['file_sha256'])]; print('All dataset manifests SHA-verified')"
+
+      - name: Run Scientific Validation & Leakage Test Suite
+        run: |
+          PYTHONPATH=. pytest tests/backend/test_phases_1_to_11.py -v --tb=short

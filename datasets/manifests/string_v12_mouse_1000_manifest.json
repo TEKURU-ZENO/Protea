@@ -1,8 +1,36 @@
 {
+  "schema_version": "protea.dataset_manifest.v2",
   "dataset_id": "STRING_v12_Mouse_1000",
   "species_taxid": 10090,
   "version": "STRING_v12.0",
   "license": "CC-BY-4.0",
+  "license_verification": "Verified STRING v12.0 CC-BY-4.0 / UniProt CC-BY-4.0",
+  "upstream_release": "STRING v12.0 (taxid 10090)",
+  "source_urls": [
+    "https://stringdb-downloads.org/download/protein.info.v12.0/10090.protein.info.v12.0.txt.gz",
+    "https://stringdb-downloads.org/download/protein.physical.links.v12.0/10090.protein.physical.links.v12.0.txt.gz",
+    "https://stringdb-downloads.org/download/protein.sequences.v12.0/10090.protein.sequences.v12.0.fa.gz"
+  ],
+  "upstream_file_names": [
+    "10090.protein.info.v12.0.txt.gz",
+    "10090.protein.physical.links.v12.0.txt.gz",
+    "10090.protein.sequences.v12.0.fa.gz"
+  ],
+  "raw_source_checksums": {
+    "data/string/mouse_raw/10090.protein.info.v12.0.txt.gz": "ededc5cefddea16013c4d8f7d5a1080efea22d4b3f1f090c27019eb1d5209c08",
+    "data/string/mouse_raw/10090.protein.physical.links.v12.0.txt.gz": "7a864b6ec28e03f61315af57ed3acf2f5df02512313f105b0a799763a3eb5a0d",
+    "data/string/mouse_raw/10090.protein.sequences.v12.0.fa.gz": "d559b20fd4280701743be2237657e17a410cf4ce69f6ea7ada2912b3ffa3a394"
+  },
+  "raw_retrieval_timestamps_utc": {
+    "data/string/mouse_raw/10090.protein.info.v12.0.txt.gz": "2026-11-29T08:00:33.789496+00:00",
+    "data/string/mouse_raw/10090.protein.physical.links.v12.0.txt.gz": "2026-11-29T08:00:40.786819+00:00",
+    "data/string/mouse_raw/10090.protein.sequences.v12.0.fa.gz": "2026-11-29T08:00:57.433573+00:00"
+  },
+  "transformation_script": "graph/etl/adapters/string_adapter.py + ESM-2 (facebook/esm2_t30_150M_UR50D) 640-d embeddings",
+  "transformation_version": "1.1.0",
+  "filtering_rules": "Top 1,000 physical Mus musculus proteins; physical combined score >= 700; canonical symbol deduplication.",
+  "evidence_channel_selection": "10090.protein.physical.links.v12.0",
+  "identifier_mapping_provenance": "STRING protein.info preferred_name -> canonical UniProt/HGNC dedup",
   "source_path": "data/string/processed_mouse_string_graph.pt",
   "file_sha256": "d9f8bede9d2de881393c1ae168044797fdc75084283d27ae1dc5c35820f81e1d",
   "protein_count": 1000,
@@ -10,5 +38,5 @@
   "sequence_coverage_count": 1000,
   "embedding_dim": 640,
   "identifier_normalization": "canonical_uniprot_gene_dedup",
-  "recorded_at_utc": "2026-12-18T17:44:44.141973+00:00"
+  "recorded_at_utc": "2026-12-18T18:58:51.218582+00:00"
 }

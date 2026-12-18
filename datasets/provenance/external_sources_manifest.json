@@ -1,0 +1,183 @@
+{
+  "schema_version": "protea.external_sources_manifest.v1",
+  "generated_at_utc": "2026-12-18T18:31:23.496908+00:00",
+  "sources": {
+    "uniprot_human": {
+      "dataset_id": "UniProtKB_Reviewed_Human_STRING2000",
+      "source_url": "https://rest.uniprot.org/uniprotkb/search",
+      "upstream_release": "UniProtKB REST API (reviewed:true, organism_id:9606)",
+      "license": "CC-BY-4.0",
+      "local_path": "datasets/raw/uniprot_human_2000.tsv.gz",
+      "raw_uncompressed_sha256": "09982237d94f4cd2bf7c9eb75a4843456a9b6719e831e9c7c1c2200d3a29bb8f",
+      "compressed_file_sha256": "21b90c822ac170964b666dd72fead2e0784b0388d1b88f0a1ed8dc706b691356",
+      "record_count": 1998,
+      "retrieved_at_utc": "2026-12-18T18:30:34.238768+00:00"
+    },
+    "skempi2": {
+      "dataset_id": "SKEMPI_v2.0",
+      "source_url": "https://life.bsc.es/pid/skempi2/database/download/skempi_v2.csv",
+      "upstream_release": "SKEMPI 2.0 (Jankauskaite et al., Bioinformatics 2019)",
+      "license": "Academic/CC-BY (public database)",
+      "local_path": "datasets/raw/skempi_v2.csv",
+      "file_sha256": "76f8e60d09eaa4f05fb265063886859a86895c0b2fb225e31fe82928a883972d",
+      "record_count": 7085,
+      "retrieved_at_utc": "2026-12-18T18:30:40.366559+00:00"
+    },
+    "complex_portal_human": {
+      "dataset_id": "EBI_Complex_Portal_Human_9606",
+      "source_url": "https://ftp.ebi.ac.uk/pub/databases/intact/complex/current/complextab/9606.tsv",
+      "upstream_file_name": "9606.tsv",
+      "upstream_release": "EMBL-EBI Complex Portal (current ComplexTab 9606)",
+      "license": "CC-BY-4.0",
+      "local_path": "datasets/raw/complex_portal_9606.tsv.gz",
+      "raw_uncompressed_sha256": "f9e977e0cce4f518de066eb267c70cabc2f8c1e659cfc1c164fbee41d4380d53",
+      "compressed_file_sha256": "db4d92670ade6e4963b1b1171212bb03314de310b28b2efb6b92d42175b9b83b",
+      "record_count": 2533,
+      "retrieved_at_utc": "2026-12-18T18:31:04.771268+00:00"
+    },
+    "biomodels_mapk": {
+      "dataset_id": "BioModels_BIOMD0000000010_Kholodenko2000",
+      "source_url": "https://www.ebi.ac.uk/biomodels/model/download/BIOMD0000000010?filename=BIOMD0000000010_url.xml",
+      "upstream_release": "BioModels Curated BIOMD0000000010 (Kholodenko 2000, Eur J Biochem 267:1583)",
+      "license": "CC0 1.0 Public Domain",
+      "local_path": "datasets/raw/biomodels_BIOMD0000000010.xml",
+      "file_sha256": "906964e07ffd570ad94a03c1222e230b54b913cd536b008392bfb6155930a966",
+      "retrieved_at_utc": "2026-12-18T18:31:08.120882+00:00"
+    },
+    "rcsb_pdb_complexes": {
+      "dataset_id": "RCSB_PDB_Experimental_Complexes_Subset",
+      "license": "CC0 1.0 / RCSB PDB Open Access",
+      "structures": [
+        {
+          "pdb_id": "1BRS",
+          "source_url": "https://files.rcsb.org/download/1BRS.pdb",
+          "local_path": "datasets/raw/pdb/1BRS.pdb.gz",
+          "raw_pdb_sha256": "0076aae54252706a8c8c02f7b1e71ce2394b0e928b413590b4ac12aade9e8f6c",
+          "compressed_file_sha256": "3401d0daa8ab2fd0296afd99dde7c67d22e9a2e2c91869466203441eaf5e2171",
+          "atom_line_count": 4640
+        },
+        {
+          "pdb_id": "1PPF",
+          "source_url": "https://files.rcsb.org/download/1PPF.pdb",
+          "local_path": "datasets/raw/pdb/1PPF.pdb.gz",
+          "raw_pdb_sha256": "944310bd32bea476767ea88c7eb6307748b78a0ef68bb3f3abe1488c87ac10ce",
+          "compressed_file_sha256": "8ecb434e91890ff5f9406a6bf7b51614a7d17d192083a7deff1b891a2d4983dd",
+          "atom_line_count": 2054
+        },
+        {
+          "pdb_id": "1CGI",
+          "source_url": "https://files.rcsb.org/download/1CGI.pdb",
+          "local_path": "datasets/raw/pdb/1CGI.pdb.gz",
+          "raw_pdb_sha256": "c3299f16d91f023a9bfa6f613366b57002d88d6b807fafccf6b3982675e55e27",
+          "compressed_file_sha256": "1d97dc12878c28b2423f7bea41e999daab6f453db7411b95036b843274049a93",
+          "atom_line_count": 2239
+        },
+        {
+          "pdb_id": "1CHO",
+          "source_url": "https://files.rcsb.org/download/1CHO.pdb",
+          "local_path": "datasets/raw/pdb/1CHO.pdb.gz",
+          "raw_pdb_sha256": "9a4dcccc53bbce1c252ffc8fd342c671a845dae6ed422cdd3cf223e2633a1c51",
+          "compressed_file_sha256": "1747522884b1e1fea573a4db524614d5824438899bb42c9beb91f9f6b1a2655a",
+          "atom_line_count": 2150
+        },
+        {
+          "pdb_id": "1CSE",
+          "source_url": "https://files.rcsb.org/download/1CSE.pdb",
+          "local_path": "datasets/raw/pdb/1CSE.pdb.gz",
+          "raw_pdb_sha256": "853f4969f291d012451e074159eda195205430e13111ab370a26911a03e4d34d",
+          "compressed_file_sha256": "35d5564272920565d80e150c14fad9ebacde005e322b5c25a46a1f426600c0d6",
+          "atom_line_count": 2442
+        },
+        {
+          "pdb_id": "1EMV",
+          "source_url": "https://files.rcsb.org/download/1EMV.pdb",
+          "local_path": "datasets/raw/pdb/1EMV.pdb.gz",
+          "raw_pdb_sha256": "26776676d7152fd04f4419088553fbd2f5ae37a99d73cc458449165309981b5b",
+          "compressed_file_sha256": "f3574f747ccd221e74d875c260fd7601ffe0169a4d52213d4352f90fb56985b4",
+          "atom_line_count": 1690
+        },
+        {
+          "pdb_id": "1EAW",
+          "source_url": "https://files.rcsb.org/download/1EAW.pdb",
+          "local_path": "datasets/raw/pdb/1EAW.pdb.gz",
+          "raw_pdb_sha256": "b279d9f3aaabc35791c52011276e3a1f7ce2d9218650233911fd0df9ec622086",
+          "compressed_file_sha256": "61adec98db759ba9141a3fcfab4a1e7791c0d4a92b7be894af7b99f629154b26",
+          "atom_line_count": 4618
+        },
+        {
+          "pdb_id": "1FFW",
+          "source_url": "https://files.rcsb.org/download/1FFW.pdb",
+          "local_path": "datasets/raw/pdb/1FFW.pdb.gz",
+          "raw_pdb_sha256": "81ab9b82e2ce6adbe7dd0c8ffc498049e77fe86bd07dd3230afb471b76874721",
+          "compressed_file_sha256": "fd7d7df20ddd9496b637f396980a6c4ba80dc91f81db0b6844662aeb56999854",
+          "atom_line_count": 2982
+        },
+        {
+          "pdb_id": "1JTG",
+          "source_url": "https://files.rcsb.org/download/1JTG.pdb",
+          "local_path": "datasets/raw/pdb/1JTG.pdb.gz",
+          "raw_pdb_sha256": "d8b777a7fbb1875d4c1d17a7272dfedebde619d661ba286fcbda4cd1d3473d60",
+          "compressed_file_sha256": "0117186a5d81d0188f15fb72809180df872211c59558abac8bd79a26cf35368b",
+          "atom_line_count": 6505
+        },
+        {
+          "pdb_id": "1KTZ",
+          "source_url": "https://files.rcsb.org/download/1KTZ.pdb",
+          "local_path": "datasets/raw/pdb/1KTZ.pdb.gz",
+          "raw_pdb_sha256": "54adccd77517b42c9d6019afe4eee8c0a6aa9e7fd6966a0c1121eda7b3e9426e",
+          "compressed_file_sha256": "2dd6d97399d4cd068f34f1d5458496d4e53efe0ff00901bc6cac5118898d05f2",
+          "atom_line_count": 1493
+        },
+        {
+          "pdb_id": "1VFB",
+          "source_url": "https://files.rcsb.org/download/1VFB.pdb",
+          "local_path": "datasets/raw/pdb/1VFB.pdb.gz",
+          "raw_pdb_sha256": "e95e6f68eb94395d3967723203c231006f10647c17e9cccd402cc936cffc788b",
+          "compressed_file_sha256": "f53e89b9a9721f8e00b182cbab9194968b397741703bd95dc3b293b387a858e8",
+          "atom_line_count": 3408
+        },
+        {
+          "pdb_id": "2PCC",
+          "source_url": "https://files.rcsb.org/download/2PCC.pdb",
+          "local_path": "datasets/raw/pdb/2PCC.pdb.gz",
+          "raw_pdb_sha256": "d9c19f316054d86cbf84900fe36b67fb55e1c793377c64b099786c42248bff0e",
+          "compressed_file_sha256": "d62435de71a82daf8c79195f9138ebac0700cb9a92f7af79936e478126548ad4",
+          "atom_line_count": 6436
+        },
+        {
+          "pdb_id": "2SNI",
+          "source_url": "https://files.rcsb.org/download/2SNI.pdb",
+          "local_path": "datasets/raw/pdb/2SNI.pdb.gz",
+          "raw_pdb_sha256": "57b46925c1ab2fca27da0ea48a9f00b2e9fbb296ea9b61bc57f4f8f452ac7380",
+          "compressed_file_sha256": "1c2d888ac1de2daa9283edb4a2eddf6bb78a140983bd3b93fef550a70a20ea5e",
+          "atom_line_count": 2451
+        },
+        {
+          "pdb_id": "3SGB",
+          "source_url": "https://files.rcsb.org/download/3SGB.pdb",
+          "local_path": "datasets/raw/pdb/3SGB.pdb.gz",
+          "raw_pdb_sha256": "bea7a09c60bd0a98c4cb2e8a6d6a30211a1cd1d3d43efe55744ec0b7ef71332a",
+          "compressed_file_sha256": "235ef4ff0becd85a0d85c5463929848d0a78a2d1dfa1272c6d94ba6658713333",
+          "atom_line_count": 1690
+        },
+        {
+          "pdb_id": "4G0N",
+          "source_url": "https://files.rcsb.org/download/4G0N.pdb",
+          "local_path": "datasets/raw/pdb/4G0N.pdb.gz",
+          "raw_pdb_sha256": "06b4bec427331526a8d31b9ff244a02b8488e4cc2180d87bffe8293c144a428a",
+          "compressed_file_sha256": "f39408dbbcd5fcac9561884c4b4d7a45af5d08c17fde77837368c6a5b1ee85f6",
+          "atom_line_count": 1875
+        },
+        {
+          "pdb_id": "1WQ1",
+          "source_url": "https://files.rcsb.org/download/1WQ1.pdb",
+          "local_path": "datasets/raw/pdb/1WQ1.pdb.gz",
+          "raw_pdb_sha256": "76b171fbf5ee302604ba291e98f74767a08c4dfc593b7432b0d459f8c8c7b3d3",
+          "compressed_file_sha256": "eb11a88fe4daf5476b67b9be0f99a0ea6c05c20a54ff538a24f242e7369cb7e7",
+          "atom_line_count": 3854
+        }
+      ],
+      "retrieved_at_utc": "2026-12-18T18:31:23.496895+00:00"
+    }
+  }
+}

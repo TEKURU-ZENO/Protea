@@ -1,8 +1,36 @@
 {
+  "schema_version": "protea.dataset_manifest.v2",
   "dataset_id": "STRING_v12_Yeast_1000",
   "species_taxid": 4932,
   "version": "STRING_v12.0",
   "license": "CC-BY-4.0",
+  "license_verification": "Verified STRING v12.0 CC-BY-4.0 / UniProt CC-BY-4.0",
+  "upstream_release": "STRING v12.0 (taxid 4932)",
+  "source_urls": [
+    "https://stringdb-downloads.org/download/protein.info.v12.0/4932.protein.info.v12.0.txt.gz",
+    "https://stringdb-downloads.org/download/protein.physical.links.v12.0/4932.protein.physical.links.v12.0.txt.gz",
+    "https://stringdb-downloads.org/download/protein.sequences.v12.0/4932.protein.sequences.v12.0.fa.gz"
+  ],
+  "upstream_file_names": [
+    "4932.protein.info.v12.0.txt.gz",
+    "4932.protein.physical.links.v12.0.txt.gz",
+    "4932.protein.sequences.v12.0.fa.gz"
+  ],
+  "raw_source_checksums": {
+    "data/string/yeast_raw/4932.protein.info.v12.0.txt.gz": "ad69b4594f35cf6ffeb52afbfc3fe30d639bb76e0b883bc914dce8b2acb3e29c",
+    "data/string/yeast_raw/4932.protein.physical.links.v12.0.txt.gz": "a9d9d5812b0c3c798fee839751b884587ea85174b733149b5ac87d7d87683958",
+    "data/string/yeast_raw/4932.protein.sequences.v12.0.fa.gz": "6c1525b0b1c279ff39b82357fa17cc38faf52f05f6aef0ff57bfcd7738ff9a69"
+  },
+  "raw_retrieval_timestamps_utc": {
+    "data/string/yeast_raw/4932.protein.info.v12.0.txt.gz": "2026-11-29T17:05:00.611443+00:00",
+    "data/string/yeast_raw/4932.protein.physical.links.v12.0.txt.gz": "2026-11-29T17:05:13.003566+00:00",
+    "data/string/yeast_raw/4932.protein.sequences.v12.0.fa.gz": "2026-11-29T17:05:19.861293+00:00"
+  },
+  "transformation_script": "graph/etl/adapters/string_adapter.py + ESM-2 (facebook/esm2_t30_150M_UR50D) 640-d embeddings",
+  "transformation_version": "1.1.0",
+  "filtering_rules": "Top 1,000 physical Saccharomyces cerevisiae proteins; physical combined score >= 700.",
+  "evidence_channel_selection": "4932.protein.physical.links.v12.0",
+  "identifier_mapping_provenance": "STRING protein.info preferred_name -> canonical UniProt/HGNC dedup",
   "source_path": "data/string/processed_yeast_string_graph.pt",
   "file_sha256": "bccb764a079947ba566601f782f2eb896b3ec148b17ca3e9a1223dc70ff72688",
   "protein_count": 1000,
@@ -10,5 +38,5 @@
   "sequence_coverage_count": 1000,
   "embedding_dim": 640,
   "identifier_normalization": "canonical_uniprot_gene_dedup",
-  "recorded_at_utc": "2026-12-18T17:44:44.406020+00:00"
+  "recorded_at_utc": "2026-12-18T18:58:52.588339+00:00"
 }

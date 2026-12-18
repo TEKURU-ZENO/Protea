@@ -11,6 +11,12 @@ on:
       - "packages/**"
       - "pipelines/**"
       - "configs/**"
+      - "training/**"
+      - "models/**"
+      - "datasets/**"
+      - "validation/**"
+      - "scripts/**"
+      - "docs/**"
       - "tests/backend/**"
       - ".github/workflows/backend.yml"
   pull_request:
@@ -23,6 +29,12 @@ on:
       - "packages/**"
       - "pipelines/**"
       - "configs/**"
+      - "training/**"
+      - "models/**"
+      - "datasets/**"
+      - "validation/**"
+      - "scripts/**"
+      - "docs/**"
       - "tests/backend/**"
 
 jobs:
@@ -44,7 +56,7 @@ jobs:
       - name: Install dependencies (API + Scientific ML Stack + Test Suite)
         run: |
           uv pip install --system -r services/api/pyproject.toml
-          uv pip install --system --extra-index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<2.15" torch-geometric numpy pandas scipy scikit-learn networkx pytest pytest-asyncio httpx
+          uv pip install --system --extra-index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<2.15" torch-geometric numpy pandas scipy scikit-learn networkx biopython pytest pytest-asyncio httpx
 
       - name: Run full backend pytest suite
         run: |

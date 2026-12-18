@@ -1,8 +1,36 @@
 {
+  "schema_version": "protea.dataset_manifest.v2",
   "dataset_id": "STRING_v12_Human_2000",
   "species_taxid": 9606,
   "version": "STRING_v12.0",
   "license": "CC-BY-4.0",
+  "license_verification": "Verified STRING v12.0 CC-BY-4.0 / UniProt CC-BY-4.0",
+  "upstream_release": "STRING v12.0 (taxid 9606)",
+  "source_urls": [
+    "https://stringdb-downloads.org/download/protein.info.v12.0/9606.protein.info.v12.0.txt.gz",
+    "https://stringdb-downloads.org/download/protein.physical.links.v12.0/9606.protein.physical.links.v12.0.txt.gz",
+    "https://stringdb-downloads.org/download/protein.sequences.v12.0/9606.protein.sequences.v12.0.fa.gz"
+  ],
+  "upstream_file_names": [
+    "9606.protein.info.v12.0.txt.gz",
+    "9606.protein.physical.links.v12.0.txt.gz",
+    "9606.protein.sequences.v12.0.fa.gz"
+  ],
+  "raw_source_checksums": {
+    "data/string/raw/9606.protein.info.v12.0.txt.gz": "144de4b0d98c6a7dfde6ddc2591cf88657f27b989eadff4f501450c3ed1f0f1c",
+    "data/string/raw/9606.protein.physical.links.v12.0.txt.gz": "1ca87209a93cf7685e9c2997fbcfbfc69fedc6a803ccc1df917318a651df0823",
+    "data/string/raw/9606.protein.sequences.v12.0.fa.gz": "afe5ebc2d26777a930f947f350c01dc4261d6fa29dd3f217b22fc0225e066ee1"
+  },
+  "raw_retrieval_timestamps_utc": {
+    "data/string/raw/9606.protein.info.v12.0.txt.gz": "2026-11-28T10:52:57.098149+00:00",
+    "data/string/raw/9606.protein.physical.links.v12.0.txt.gz": "2026-11-28T13:18:00.434300+00:00",
+    "data/string/raw/9606.protein.sequences.v12.0.fa.gz": "2026-11-28T13:18:39.084852+00:00"
+  },
+  "transformation_script": "graph/etl/adapters/string_adapter.py + ESM-2 (facebook/esm2_t30_150M_UR50D) 640-d embeddings",
+  "transformation_version": "1.1.0",
+  "filtering_rules": "Top 2,000 highest-degree physical human proteins; combined physical score >= 700; canonical gene-symbol deduplication.",
+  "evidence_channel_selection": "protein.physical.links.v12.0 + string_human_ppi_raw.json (escore/dscore/ascore/tscore separated)",
+  "identifier_mapping_provenance": "STRING protein.info preferred_name -> canonical UniProt/HGNC dedup",
   "source_path": "data/string/processed_string_graph.pt",
   "file_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
   "protein_count": 2000,
@@ -10,5 +38,5 @@
   "sequence_coverage_count": 2000,
   "embedding_dim": 640,
   "identifier_normalization": "canonical_uniprot_gene_dedup",
-  "recorded_at_utc": "2026-12-18T17:44:43.969351+00:00"
+  "recorded_at_utc": "2026-12-18T18:52:10.047790+00:00"
 }
