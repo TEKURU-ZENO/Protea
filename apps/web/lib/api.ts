@@ -252,12 +252,24 @@ export const platformApi = {
   }) => apiClient.post("/api/v1/platform/discovery/flagship", payload),
   listGovernanceModels: () =>
     apiClient.get("/api/v1/platform/governance/models"),
+  listGovernanceAudit: (model_id?: string) =>
+    apiClient.get("/api/v1/platform/governance/audit", {
+      params: model_id ? { model_id } : undefined,
+    }),
   promoteGovernanceModel: (payload: {
     model_id: string;
     target_level: "L0" | "L1" | "L2" | "L3" | "L4";
     approved_by: string;
     rationale: string;
+    evidence_tier?: string;
+    dataset_version?: string;
+    benchmark_version?: string;
   }) => apiClient.post("/api/v1/platform/governance/promote", payload),
+  rollbackGovernanceModel: (payload: {
+    model_id: string;
+    approved_by: string;
+    rationale: string;
+  }) => apiClient.post("/api/v1/platform/governance/rollback", payload),
   runMasterBenchmarks: () =>
     apiClient.get("/api/v1/platform/benchmarks/master"),
 };

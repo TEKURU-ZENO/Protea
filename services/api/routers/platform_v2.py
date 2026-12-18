@@ -132,6 +132,17 @@ class MaturityPromoteRequest(BaseModel):
     target_level: MaturityLevel
     approved_by: str = Field(..., min_length=2)
     rationale: str = Field(..., min_length=5)
+    reviewer_role: str = "scientific_reviewer"
+    evidence_tier: str = "prototype_engineering_benchmark"
+    dataset_version: str = ""
+    benchmark_version: str = ""
+    checkpoint_sha256: Optional[str] = None
+
+
+class MaturityRollbackRequest(BaseModel):
+    model_id: str
+    approved_by: str = Field(..., min_length=2)
+    rationale: str = Field(..., min_length=5)
 
 
 @router.get("/taxonomy")
@@ -293,12 +304,39 @@ def list_governance_models():
 def promote_governance_model(req: MaturityPromoteRequest):
     try:
         return governance_registry.promote_maturity(
-            req.model_id, req.target_level, req.approved_by, req.rationale
+            req.model_id,
+            req.target_level,
+            req.approved_by,
+            req.rationale,
+            reviewer_role=req.reviewer_role,
+            evidence_tier=req.evidence_tier,
+            dataset_version=req.dataset_version,
+            benchmark_version=req.benchmark_version,
+            checkpoint_sha256=req.checkpoint_sha256,
         )
     except KeyError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/governance/rollback")
+def rollback_governance_model(req: MaturityRollbackRequest):
+    try:
+        return governance_registry.rollback_maturity(
+            req.model_id, req.approved_by, req.rationale
+        )
+    except KeyError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/governance/audit")
+def get_governance_audit_events(model_id: Optional[str] = None, limit: int = 50):
+    return {
+        "events": governance_registry.list_audit_events(model_id=model_id, limit=limit)
+    }
 
 
 @router.post("/fusion/encode")

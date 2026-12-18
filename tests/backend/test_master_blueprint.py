@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ai.ai_scientist.abde_v2 import ABDEV2DiscoverySynthesizer
-from ai.bifm.governance import governance_registry
+from ai.bifm.governance import ModelGovernanceRegistry
 from ai.bifm.unified_foundation import unified_bifm
 from ai.causal_perturbation.engine import cpie_engine
 from ai.context_interactome.engine import caie_engine
@@ -128,7 +128,7 @@ def test_layer2_pim_saii_caie_sbi_cpie_edale_integration():
 
 
 # Layer 3: Scientific Invariant & Policy Rejection Tests
-def test_layer3_scientific_policy_invariants_and_non_destructive_branching():
+def test_layer3_scientific_policy_invariants_and_non_destructive_branching(tmp_path):
     # PIM-5 must block deriving K_D from binary PPI scores
     with pytest.raises(PIMPolicyViolation):
         pim_suite.pim5_affinity_kinetics("EGFR", "GRB2", from_binary_ppi_score=True)
@@ -141,14 +141,47 @@ def test_layer3_scientific_policy_invariants_and_non_destructive_branching():
             is_coexpression_only=True,
         )
 
+    # Durable Section 13 L0-L4 Governance checks (isolated SQLite db)
+    gov = ModelGovernanceRegistry(db_path=str(tmp_path / "gov_test.db"))
     # Uncalibrated model cannot be promoted to L3 or L4
     with pytest.raises(ValueError):
-        governance_registry.promote_maturity(
+        gov.promote_maturity(
             "unified_bifm_fusion_v2",
             MaturityLevel.L4_PRODUCTION_RELEASED,
             approved_by="LeadReviewer",
             rationale="Attempt bypassing calibration check",
+            evidence_tier="independent_empirical_validation",
+            dataset_version="STRING_v12",
+            benchmark_version="SCIV-15",
         )
+    # Synthetic / prototype benchmark cannot promote any model to L2+ / L3+
+    with pytest.raises(ValueError):
+        gov.promote_maturity(
+            "graphsage_string_v1",
+            MaturityLevel.L3_INDEPENDENTLY_VALIDATED,
+            approved_by="LeadReviewer",
+            rationale="Attempt L3 promotion using synthetic benchmark",
+            evidence_tier="prototype_engineering_benchmark",
+            dataset_version="STRING_v12",
+            benchmark_version="SCIV-15",
+        )
+    # Valid independent promotion -> SQLite persisted -> Rollback restores prior L2
+    promo = gov.promote_maturity(
+        "graphsage_string_v1",
+        MaturityLevel.L3_INDEPENDENTLY_VALIDATED,
+        approved_by="LeadReviewer",
+        rationale="Independent human/mouse/yeast STRING replication verified",
+        evidence_tier="independent_empirical_validation",
+        dataset_version="STRING_v12_mouse_yeast",
+        benchmark_version="SCIV-15_v1",
+        checkpoint_sha256="verified_sha256_digest",
+    )
+    assert promo["new_maturity"] == "L3"
+    gov_reloaded = ModelGovernanceRegistry(db_path=str(tmp_path / "gov_test.db"))
+    assert [c["maturity_level"] for c in gov_reloaded.list_cards() if c["model_id"] == "graphsage_string_v1"][0] == "L3"
+    rb = gov_reloaded.rollback_maturity("graphsage_string_v1", approved_by="ReleaseEng", rationale="Revert after audit")
+    assert rb["restored_maturity"] == "L2"
+    assert len(gov_reloaded.list_audit_events("graphsage_string_v1")) == 2
 
     # Non-destructive variant branching must preserve reference edges untouched
     before_count = len(ubkg_v2.edges)
