@@ -43,10 +43,17 @@ jobs:
 
       - name: Install dependencies (API + Scientific ML Stack + Test Suite)
         run: |
-          uv pip install --system --index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<2.15"
           uv pip install --system -r services/api/pyproject.toml
-          uv pip install --system torch-geometric numpy pandas scipy scikit-learn networkx pytest pytest-asyncio httpx
+          uv pip install --system --extra-index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<2.15" torch-geometric numpy pandas scipy scikit-learn networkx pytest pytest-asyncio httpx
 
       - name: Run full backend pytest suite
         run: |
-          PYTHONPATH=. pytest tests/backend/ -v
+          set +e
+          PYTHONPATH=. pytest tests/backend/ -v --tb=short > /tmp/pytest.log 2>&1
+          status=$?
+          cat /tmp/pytest.log
+          if [ $status -ne 0 ]; then
+            summary=$(grep -E "ERROR|FAILED|ModuleNotFoundError|ImportError|AttributeError" /tmp/pytest.log | tail -n 15 | tr '\n' ' ')
+            echo "::error::pytest exit $status: $summary"
+            exit $status
+          fi
