@@ -1,15 +1,16 @@
 """
-PROTEA Phase 3 — Real 3D Coordinate Geometry & Complex Interface Metrics (SAII & PIM-3)
+PROTEA WP-02 — Real 3D Coordinate Geometry & Complex Interface Metrics (SAII & PIM-3)
 Computes genuine Euclidean residue contact maps, hydrogen-bond/salt-bridge/hydrophobic contacts,
-steric clashes, BSA estimates, iRMSD, lRMSD, F_nat, and DockQ from real PDB atom coordinates.
+steric clashes, BSA estimates, iRMSD, lRMSD, F_nat, and DockQ from experimental RCSB PDB coordinates,
+supporting multi-chain assembly partners and alternate-conformation filtering.
 """
 
 from __future__ import annotations
 
-import math
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 import numpy as np
+from scipy.spatial.distance import cdist
 
 _HYDROPHOBIC = {"ALA", "VAL", "LEU", "ILE", "PHE", "TRP", "MET", "PRO"}
 _BASIC = {"LYS", "ARG", "HIS"}
@@ -17,13 +18,16 @@ _ACIDIC = {"ASP", "GLU"}
 
 
 def parse_pdb_atoms_by_chain(pdb_content: str) -> Dict[str, List[Dict[str, Any]]]:
-    """Parses PDB ATOM records grouped by chain ID with exact x, y, z coordinates."""
+    """Parses PDB ATOM records grouped by chain ID (primary conformer ''/'A') with exact x, y, z."""
     if not pdb_content or not pdb_content.strip():
         raise ValueError("Empty PDB content supplied to coordinate parser.")
 
     chains: Dict[str, List[Dict[str, Any]]] = {}
     for line in pdb_content.splitlines():
         if not line.startswith("ATOM  ") or len(line) < 54:
+            continue
+        alt_loc = line[16] if len(line) > 16 else " "
+        if alt_loc not in (" ", "A"):
             continue
         atom_name = line[12:16].strip()
         res_name = line[17:20].strip().upper()
@@ -38,6 +42,7 @@ def parse_pdb_atoms_by_chain(pdb_content: str) -> Dict[str, List[Dict[str, Any]]
         element = (line[76:78].strip() if len(line) >= 78 else atom_name[0]).upper()
         chains.setdefault(chain_id, []).append(
             {
+                "chain": chain_id,
                 "atom": atom_name,
                 "res_name": res_name,
                 "res_seq": res_seq,
@@ -50,6 +55,16 @@ def parse_pdb_atoms_by_chain(pdb_content: str) -> Dict[str, List[Dict[str, Any]]
     return chains
 
 
+def _collect_chain_group(chains: Dict[str, List[Dict[str, Any]]], spec: str) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    for ch in spec:
+        if ch in chains:
+            out.extend(chains[ch])
+    if not out and spec in chains:
+        return chains[spec]
+    return out
+
+
 def compute_interface_geometry(
     pdb_content: str,
     chain_a: Optional[str] = None,
@@ -58,13 +73,13 @@ def compute_interface_geometry(
     heavy_cutoff: float = 5.0,
 ) -> Dict[str, Any]:
     """
-    Computes genuine 3D coordinate inter-chain interface descriptors:
+    Computes genuine 3D coordinate inter-chain interface descriptors using scipy cdist:
     - Residue contact pairs (C_alpha <= ca_cutoff or heavy atom <= heavy_cutoff)
     - Hydrogen-bond proxies (N-O / O-N <= 3.5 A)
     - Salt-bridge proxies (basic-acidic residues <= 4.5 A)
-    - Hydrophobic contact count (<= 6.0 A)
+    - Hydrophobic contact count (<= 6.5 A)
     - Steric clashes (< 2.0 A)
-    - Estimated Buried Surface Area (BSA in A^2 via interface residue delta SASA approximation)
+    - Estimated Buried Surface Area (BSA in A^2 via interface residue approximation)
     """
     chains = parse_pdb_atoms_by_chain(pdb_content)
     chain_ids = sorted(chains.keys())
@@ -74,28 +89,30 @@ def compute_interface_geometry(
         )
     ca_id = chain_a or chain_ids[0]
     cb_id = chain_b or chain_ids[1]
-    atoms_a = chains[ca_id]
-    atoms_b = chains[cb_id]
+    atoms_a = _collect_chain_group(chains, ca_id)
+    atoms_b = _collect_chain_group(chains, cb_id)
+    if not atoms_a or not atoms_b:
+        raise ValueError(f"Chain group ({ca_id}, {cb_id}) missing in PDB chains {chain_ids}.")
 
     coords_a = np.vstack([a["coord"] for a in atoms_a])
     coords_b = np.vstack([b["coord"] for b in atoms_b])
-    diff = coords_a[:, None, :] - coords_b[None, :, :]
-    dists = np.linalg.norm(diff, axis=-1)
+    dists = cdist(coords_a, coords_b)
 
     clashes = int(np.sum(dists < 2.0))
     heavy_hits = np.argwhere(dists <= heavy_cutoff)
 
-    iface_res_a: Set[int] = set()
-    iface_res_b: Set[int] = set()
-    contact_pairs: Set[Tuple[int, int]] = set()
-    hbonds: Set[Tuple[int, int]] = set()
-    salt_bridges: Set[Tuple[int, int]] = set()
-    hydrophobic: Set[Tuple[int, int]] = set()
+    iface_res_a: Set[Tuple[str, int]] = set()
+    iface_res_b: Set[Tuple[str, int]] = set()
+    contact_pairs: Set[Tuple[Tuple[str, int], Tuple[str, int]]] = set()
+    hbonds: Set[Tuple[Tuple[str, int], Tuple[str, int]]] = set()
+    salt_bridges: Set[Tuple[Tuple[str, int], Tuple[str, int]]] = set()
+    hydrophobic: Set[Tuple[Tuple[str, int], Tuple[str, int]]] = set()
 
     for ia, ib in heavy_hits:
         aa, ab = atoms_a[ia], atoms_b[ib]
         d = float(dists[ia, ib])
-        ra, rb = aa["res_seq"], ab["res_seq"]
+        ra = (aa["chain"], aa["res_seq"])
+        rb = (ab["chain"], ab["res_seq"])
         iface_res_a.add(ra)
         iface_res_b.add(rb)
         contact_pairs.add((ra, rb))
@@ -108,23 +125,22 @@ def compute_interface_geometry(
         ):
             salt_bridges.add((ra, rb))
 
-    # C_alpha contact check & hydrophobic packing (<= 6.5 A)
     ca_atoms_a = [a for a in atoms_a if a["atom"] == "CA"]
     ca_atoms_b = [b for b in atoms_b if b["atom"] == "CA"]
     if ca_atoms_a and ca_atoms_b:
         ca_da = np.vstack([a["coord"] for a in ca_atoms_a])
         ca_db = np.vstack([b["coord"] for b in ca_atoms_b])
-        ca_dists = np.linalg.norm(ca_da[:, None, :] - ca_db[None, :, :], axis=-1)
+        ca_dists = cdist(ca_da, ca_db)
         for ia, ib in np.argwhere(ca_dists <= ca_cutoff):
             aa, ab = ca_atoms_a[ia], ca_atoms_b[ib]
-            ra, rb = aa["res_seq"], ab["res_seq"]
+            ra = (aa["chain"], aa["res_seq"])
+            rb = (ab["chain"], ab["res_seq"])
             iface_res_a.add(ra)
             iface_res_b.add(rb)
             contact_pairs.add((ra, rb))
             if aa["res_name"] in _HYDROPHOBIC and ab["res_name"] in _HYDROPHOBIC and float(ca_dists[ia, ib]) <= 6.5:
                 hydrophobic.add((ra, rb))
 
-    # Approximate BSA (~65 A^2 per buried interface residue across both sides)
     bsa_estimate = round(65.0 * (len(iface_res_a) + len(iface_res_b)), 2)
 
     return {
@@ -164,7 +180,7 @@ def evaluate_complex_dockq(
 ) -> Dict[str, Any]:
     """
     Computes genuine complex evaluation metrics against an experimental reference complex:
-      - F_nat (fraction of native residue contacts recovered within 5.0 A heavy / 8.0 A CA)
+      - F_nat (fraction of native residue contacts recovered)
       - iRMSD (interface backbone CA RMSD after Kabsch superposition)
       - lRMSD (ligand chain backbone CA RMSD after receptor superposition)
       - DockQ = (F_nat + 1/(1 + (iRMSD/1.5)^2) + 1/(1 + (lRMSD/8.5)^2)) / 3
@@ -177,36 +193,34 @@ def evaluate_complex_dockq(
     ca_id = ref_geom["chain_a"]
     cb_id = ref_geom["chain_b"]
 
-    def _ca_map(atoms: List[Dict[str, Any]]) -> Dict[int, np.ndarray]:
-        return {a["res_seq"]: a["coord"] for a in atoms if a["atom"] == "CA"}
+    def _ca_map(atoms: List[Dict[str, Any]]) -> Dict[Tuple[str, int], np.ndarray]:
+        return {(a["chain"], a["res_seq"]): a["coord"] for a in atoms if a["atom"] == "CA"}
 
-    ref_ca_a = _ca_map(ref_chains[ca_id])
-    ref_ca_b = _ca_map(ref_chains[cb_id])
-    pred_ca_a = _ca_map(pred_chains[ca_id])
-    pred_ca_b = _ca_map(pred_chains[cb_id])
+    ref_ca_a = _ca_map(_collect_chain_group(ref_chains, ca_id))
+    ref_ca_b = _ca_map(_collect_chain_group(ref_chains, cb_id))
+    pred_ca_a = _ca_map(_collect_chain_group(pred_chains, ca_id))
+    pred_ca_b = _ca_map(_collect_chain_group(pred_chains, cb_id))
 
-    ref_contacts = set(
+    ref_contacts = {
         (ra, rb)
         for ra in ref_geom["interface_residues_a"]
         for rb in ref_geom["interface_residues_b"]
         if ra in ref_ca_a and rb in ref_ca_b and np.linalg.norm(ref_ca_a[ra] - ref_ca_b[rb]) <= 8.0
-    )
-    pred_contacts = set(
+    }
+    pred_contacts = {
         (ra, rb)
         for ra in pred_geom["interface_residues_a"]
         for rb in pred_geom["interface_residues_b"]
         if ra in pred_ca_a and rb in pred_ca_b and np.linalg.norm(pred_ca_a[ra] - pred_ca_b[rb]) <= 8.0
-    )
+    }
     fnat = len(ref_contacts & pred_contacts) / max(1, len(ref_contacts))
 
-    # Interface RMSD across common interface residues
     common_a = sorted(set(ref_geom["interface_residues_a"]) & set(ref_ca_a) & set(pred_ca_a))
     common_b = sorted(set(ref_geom["interface_residues_b"]) & set(ref_ca_b) & set(pred_ca_b))
     ref_iface = [ref_ca_a[r] for r in common_a] + [ref_ca_b[r] for r in common_b]
     pred_iface = [pred_ca_a[r] for r in common_a] + [pred_ca_b[r] for r in common_b]
     irmsd = _kabsch_rmsd(np.array(pred_iface), np.array(ref_iface)) if ref_iface else 10.0
 
-    # Ligand RMSD after superposing receptor chain A
     rec_res = sorted(set(ref_ca_a) & set(pred_ca_a))
     lig_res = sorted(set(ref_ca_b) & set(pred_ca_b))
     if rec_res and lig_res:

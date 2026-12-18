@@ -1,0 +1,29 @@
+protocol_id: wp02_pim_and_structural_validation_v1
+version: 1.0.0
+objective: >
+  Evaluate PIM-2..7 and SAII exclusively on traceable, permissively licensed external
+  experimental datasets with strict complex/subunit/family-disjoint partitioning and zero
+  synthetic benchmark scores or silent missing-data fallbacks.
+datasets:
+  uniprot_human:
+    path: datasets/raw/uniprot_human_2000.tsv.gz
+    license: CC-BY-4.0
+    tasks: [PIM-2, PIM-6]
+  skempi2:
+    path: datasets/raw/skempi_v2.csv
+    license: Academic/CC-BY
+    tasks: [PIM-5, PIM-7]
+  ebi_complex_portal_9606:
+    path: datasets/raw/complex_portal_9606.tsv.gz
+    license: CC-BY-4.0
+    tasks: [PIM-4]
+  rcsb_pdb_16_complexes:
+    path: datasets/raw/pdb/*.pdb.gz
+    license: CC0-1.0
+    tasks: [SAII/PIM-3, PIM-5_structural_cohort, PIM-7_structural_cohort]
+rules:
+  - No synthetic coordinate strings in scientific benchmark outputs.
+  - Silent torch.zeros missing-embedding fallbacks are prohibited; missing items must be logged in exclusion_reasons.
+  - Every SKEMPI prediction must carry pdb_id, mutation, and PubMed Reference PMID.
+  - Complex Portal assemblies must be split with zero shared protein subunits across train and test.
+  - SKEMPI splits must have zero overlapping #Pdb complexes between train and test.

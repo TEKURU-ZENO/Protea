@@ -99,7 +99,14 @@ def test_phase3_4_real_coordinate_geometry_and_biophysical_reports():
 
     assert os.path.exists("models/checkpoints/pim5_affinity_v1.pt")
     assert os.path.exists("models/checkpoints/pim7_rewiring_v1.pt")
-    assert os.path.exists("benchmarks/reports/phase3_4_pim_advanced.json")
+    rep_p34 = "benchmarks/reports/phase3_4_pim_advanced.json"
+    assert os.path.exists(rep_p34)
+    with open(rep_p34, "r", encoding="utf-8") as f:
+        m34 = json.load(f)["manifest"]["metrics"]
+    assert m34["saii_pim3_3d_geometry"]["crystal_complexes_evaluated"] == 16
+    assert m34["pim4_complex_assembly"]["shared_subunits_between_train_and_test"] == 0
+    assert m34["pim5_and_pim7"]["skempi2_cohort_summary"]["valid_included_rows"] >= 6000
+    assert m34["pim5_and_pim7"]["skempi2_cohort_summary"]["test_pdbs"] >= 50
 
 
 def test_phase5_to_9_models_identifiability_and_edale_replay():
