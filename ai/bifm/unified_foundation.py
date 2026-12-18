@@ -110,12 +110,45 @@ class UnifiedBiologicalFoundationV2:
 
         return {
             "protein": protein_symbol.strip().upper(),
+            "model_id": "unified_bifm_fusion_v2",
+            "training_status": "untrained_architecture_prototype",
             "shared_latent_32d": [round(float(x), 5) for x in out["shared_latent"][0].tolist()],
             "observed_modalities": observed_mods,
             "missing_modalities": missing_mods,
             "modality_dropout_uncertainty": round(0.05 + 0.15 * len(missing_mods), 4),
             "evidence_class": EvidenceClass.INFERRED.value,
         }
+
+    def run_self_supervised_alignment_step(self, proteins: List[str]) -> Dict[str, Any]:
+        """Executes one reproducible PyTorch training step (sequence-to-interactome contrastive cosine loss) for research prototyping."""
+        from ai.protein_intelligence.representation import pie_v2
+
+        seq_batch, net_batch, ctx_batch = [], [], []
+        for sym in proteins:
+            prof = pie_v2.build_multiscale_profile(sym)
+            nv = prof["representations"]["interactome_latent"]["vector"]
+            if nv:
+                seq_batch.append(prof["representations"]["protein_biochemical_24d"]["vector"])
+                net_batch.append(nv)
+                ctx_batch.append(self._encode_context_vec(None))
+        if len(seq_batch) < 2:
+            raise ValueError("At least 2 indexed proteins required for cross-modal alignment step.")
+
+        self.encoder.train()
+        opt = torch.optim.Adam(self.encoder.parameters(), lr=1e-3)
+        opt.zero_grad()
+        out = self.encoder(
+            torch.tensor(seq_batch, dtype=torch.float32),
+            torch.tensor(net_batch, dtype=torch.float32),
+            torch.tensor(ctx_batch, dtype=torch.float32),
+        )
+        loss = (1.0 - torch.nn.functional.cosine_similarity(out["private_sequence"], out["private_interactome"]).mean()) + 0.01 * (
+            out["shared_latent"] ** 2
+        ).mean()
+        loss.backward()
+        opt.step()
+        self.encoder.eval()
+        return {"proteins_trained": len(seq_batch), "alignment_loss": round(float(loss.item()), 5)}
 
     def benchmark_cross_modal_transfer(self) -> Dict[str, Any]:
         """
@@ -152,7 +185,11 @@ class UnifiedBiologicalFoundationV2:
         specialist_test_auc = bifm_foundation_model.genuine_metrics.get("test_roc_auc", 0.0)
 
         return {
-            "benchmark_type": "cross_modal_transfer_and_specialist_comparison",
+            "benchmark_type": "prototype_cross_modal_probe_and_specialist_comparison",
+            "evidence_tier": "prototype_engineering_benchmark",
+            "independent_biological_validation": False,
+            "training_status": "untrained_architecture_prototype",
+            "limitation": "Evaluates linear ridge projection on 16 proteins (12 train / 4 test) with untrained CrossModalFusionEncoder; NOT a trained foundation model.",
             "aligned_proteins_count": len(X_arr),
             "heldout_seq_to_interactome_mean_cosine": round(float(np.mean(cosines)), 4),
             "caie_context_roc_auc": caie_bench["caie_contextual_roc_auc"],

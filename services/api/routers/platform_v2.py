@@ -327,6 +327,12 @@ def run_master_blueprint_benchmarks():
     )
     report = {
         "benchmark_id": "SCIV-15_Master_Blueprint_Validation",
+        "evidence_tier": "prototype_engineering_benchmark",
+        "independent_biological_validation": False,
+        "scientific_caveat": (
+            "These metrics verify software integration and prototype biological priors only; "
+            "independent empirical replication on protein/family/tissue/perturbation-disjoint splits is required before L3 promotion."
+        ),
         "caie_context_generalization": caie_res,
         "cpie_heldout_perturbations": cpie_res,
         "edale_active_learning": edale_res,

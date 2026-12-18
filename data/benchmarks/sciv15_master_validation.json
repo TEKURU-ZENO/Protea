@@ -1,7 +1,13 @@
 {
   "benchmark_id": "SCIV-15_Master_Blueprint_Validation",
+  "evidence_tier": "prototype_engineering_benchmark",
+  "independent_biological_validation": false,
+  "scientific_caveat": "These metrics verify software integration and prototype biological priors only; independent empirical replication on protein/family/tissue/perturbation-disjoint splits is required before L3 promotion.",
   "caie_context_generalization": {
-    "evaluation_type": "context_held_out_regimes",
+    "evaluation_type": "prototype_context_regime_checks",
+    "evidence_tier": "prototype_engineering_benchmark",
+    "independent_biological_validation": false,
+    "limitation": "Evaluated on 10 curated pathway/context cases coupled with CAIE context rules; not an external tissue-disjoint dataset.",
     "case_count": 10,
     "static_prior_roc_auc": 0.52,
     "caie_contextual_roc_auc": 1.0,
@@ -11,7 +17,10 @@
     "passed": true
   },
   "cpie_heldout_perturbations": {
-    "benchmark_type": "heldout_perturbation_response",
+    "benchmark_type": "prototype_curated_perturbation_directional_check",
+    "evidence_tier": "prototype_engineering_benchmark",
+    "independent_biological_validation": false,
+    "limitation": "Evaluates directional recovery on 12 curated pathway cases without quantitative dose-response or external perturb-seq held-out targets.",
     "cases_tested": 12,
     "directional_accuracy": 1.0,
     "details": [
@@ -103,7 +112,10 @@
     "passed": true
   },
   "edale_active_learning": {
-    "benchmark_type": "retrospective_active_learning_selection",
+    "benchmark_type": "prototype_synthetic_catalogue_selection",
+    "evidence_tier": "prototype_engineering_benchmark",
+    "independent_biological_validation": false,
+    "limitation": "Compares EIG per cost against mean uniform selection across the built-in synthetic assay catalog; historical experimental replay required for L3.",
     "edale_best_assay": "Co-Immunoprecipitation / Proximity Ligation Assay (PLA)",
     "edale_eig_bits": 0.2845,
     "edale_eig_per_cost": 0.1897,
@@ -112,7 +124,11 @@
     "passed": true
   },
   "unified_bifm_cross_modal_transfer": {
-    "benchmark_type": "cross_modal_transfer_and_specialist_comparison",
+    "benchmark_type": "prototype_cross_modal_probe_and_specialist_comparison",
+    "evidence_tier": "prototype_engineering_benchmark",
+    "independent_biological_validation": false,
+    "training_status": "untrained_architecture_prototype",
+    "limitation": "Evaluates linear ridge projection on 16 proteins (12 train / 4 test) with untrained CrossModalFusionEncoder; NOT a trained foundation model.",
     "aligned_proteins_count": 16,
     "heldout_seq_to_interactome_mean_cosine": 0.8769,
     "caie_context_roc_auc": 1.0,

@@ -136,6 +136,8 @@ class StructureAwareInteractionEngine:
                 if (struct_a.is_experimental and struct_b.is_experimental)
                 else "Computational domain/AlphaFold-reference estimate; not experimental complex proof"
             ),
+            "model_id": "saii_domain_interface_v1",
+            "inference_methodology": "curated_domain_pair_compatibility_and_pdb_geometry_heuristic",
             "evidence_class": EvidenceClass.INFERRED.value,
             "matched_domain_interfaces": matched_pairs,
         }

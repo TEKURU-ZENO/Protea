@@ -136,6 +136,8 @@ class ExperimentalDesignActiveLearningEngine:
         return {
             "hypothesis_priors": [round(p, 4) for p in priors],
             "cost_weight_lambda": cost_weight_lambda,
+            "model_id": "edale_shannon_eig_v1",
+            "inference_methodology": "analytical_shannon_mutual_information_over_assay_catalog",
             "recommended_experiment": ranked[0] if ranked else None,
             "ranked_experiments": ranked,
         }
@@ -178,7 +180,10 @@ class ExperimentalDesignActiveLearningEngine:
         random_baseline_eig_per_cost = sum(all_eig_per_cost) / len(all_eig_per_cost)
 
         return {
-            "benchmark_type": "retrospective_active_learning_selection",
+            "benchmark_type": "prototype_synthetic_catalogue_selection",
+            "evidence_tier": "prototype_engineering_benchmark",
+            "independent_biological_validation": False,
+            "limitation": "Compares EIG per cost against mean uniform selection across the built-in synthetic assay catalog; historical experimental replay required for L3.",
             "edale_best_assay": best["assay_type"],
             "edale_eig_bits": best["expected_information_gain"],
             "edale_eig_per_cost": round(best_eig_per_cost, 4),

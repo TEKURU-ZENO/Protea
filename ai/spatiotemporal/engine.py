@@ -68,6 +68,8 @@ class SpatiotemporalBiologicalEngine:
             "tissue": tissue,
             "treatment": treatment,
             "snapshots": snapshots,
+            "inference_methodology": "caie_time_conditioned_rule_projection",
+            "limitation": "Generated from static CAIE biological priors rather than fitted longitudinal proteomics time courses.",
             "evidence_class": EvidenceClass.INFERRED.value,
         }
 
@@ -123,6 +125,7 @@ class SpatiotemporalBiologicalEngine:
             "neighborhood_edges_count": len(edges),
             "neighborhood_edges": edges[:50],
             "morans_i": round(morans_i, 4),
+            "inference_methodology": "euclidean_spatial_graph_morans_i",
             "disclaimer": "Spatial proximity does not prove direct physical intracellular signaling without ligand-receptor and contact evidence.",
             "evidence_class": EvidenceClass.INFERRED.value,
         }

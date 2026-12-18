@@ -180,18 +180,26 @@ def test_layer3_scientific_policy_invariants_and_non_destructive_branching():
 def test_layer4_empirical_benchmarks():
     caie_res = caie_engine.benchmark_context_generalization()
     assert caie_res["passed"] is True
+    assert caie_res["evidence_tier"] == "prototype_engineering_benchmark"
+    assert caie_res["independent_biological_validation"] is False
     assert caie_res["caie_contextual_roc_auc"] > caie_res["static_prior_roc_auc"]
 
     cpie_res = cpie_engine.benchmark_heldout_perturbations()
     assert cpie_res["passed"] is True
+    assert cpie_res["evidence_tier"] == "prototype_engineering_benchmark"
     assert cpie_res["directional_accuracy"] >= 0.9
 
     edale_res = edale_engine.benchmark_active_learning()
     assert edale_res["passed"] is True
+    assert edale_res["evidence_tier"] == "prototype_engineering_benchmark"
     assert edale_res["edale_eig_per_cost"] > edale_res["random_baseline_eig_per_cost"]
 
+    step_loss = unified_bifm.run_self_supervised_alignment_step(["EGFR", "GRB2", "BRAF", "MAP2K1"])
+    assert step_loss["proteins_trained"] == 4
     bifm_res = unified_bifm.benchmark_cross_modal_transfer()
     assert bifm_res["passed"] is True
+    assert bifm_res["evidence_tier"] == "prototype_engineering_benchmark"
+    assert bifm_res["training_status"] == "untrained_architecture_prototype"
     assert "Preserve specialist GatedDualSAGE" in bifm_res["exit_gate_recommendation"]
 
 
@@ -256,3 +264,5 @@ def test_layer6_platform_v2_endpoints_end_to_end():
     bench_resp = client.get("/api/v1/platform/benchmarks/master")
     assert bench_resp.status_code == 200
     assert bench_resp.json()["all_passed"] is True
+    assert bench_resp.json()["evidence_tier"] == "prototype_engineering_benchmark"
+    assert bench_resp.json()["independent_biological_validation"] is False

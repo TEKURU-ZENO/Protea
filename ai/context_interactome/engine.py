@@ -154,6 +154,8 @@ class ContextAwareInteractomeEngine:
                 "ptm_factor": round(ptm_factor, 4),
             },
             "context_uncertainty": context_uncertainty,
+            "model_id": "caie_context_interactome_v1",
+            "inference_methodology": "rule_based_biological_prior_overlay",
             "notes": tissue_notes,
             "evidence_class": EvidenceClass.INFERRED.value,
         }
@@ -194,7 +196,10 @@ class ContextAwareInteractomeEngine:
         static_brier = float(brier_score_loss(y_true, static_scores))
 
         return {
-            "evaluation_type": "context_held_out_regimes",
+            "evaluation_type": "prototype_context_regime_checks",
+            "evidence_tier": "prototype_engineering_benchmark",
+            "independent_biological_validation": False,
+            "limitation": "Evaluated on 10 curated pathway/context cases coupled with CAIE context rules; not an external tissue-disjoint dataset.",
             "case_count": len(eval_cases),
             "static_prior_roc_auc": round(static_auc, 4),
             "caie_contextual_roc_auc": round(caie_auc, 4),

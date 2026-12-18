@@ -114,6 +114,8 @@ class CausalPerturbationEngine:
                 ),
             },
             "evidence_class": EvidenceClass.INFERRED.value,
+            "model_id": "cpie_scm_surgery_v1",
+            "inference_methodology": "pearl_do_calculus_graph_surgery_with_damped_attenuation",
         }
 
     def record_experimental_perturbation(self, record: PerturbationRecord) -> Dict[str, Any]:
@@ -162,7 +164,10 @@ class CausalPerturbationEngine:
 
         acc = correct / len(heldout_cases)
         return {
-            "benchmark_type": "heldout_perturbation_response",
+            "benchmark_type": "prototype_curated_perturbation_directional_check",
+            "evidence_tier": "prototype_engineering_benchmark",
+            "independent_biological_validation": False,
+            "limitation": "Evaluates directional recovery on 12 curated pathway cases without quantitative dose-response or external perturb-seq held-out targets.",
             "cases_tested": len(heldout_cases),
             "directional_accuracy": round(acc, 4),
             "details": details,
