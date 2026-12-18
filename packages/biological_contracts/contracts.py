@@ -516,3 +516,55 @@ class ModelCardGovernance(BaseModel):
     known_failure_modes: List[str] = Field(default_factory=list)
     release_approved: bool = False
 
+
+class PTMRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    protein_symbol: str
+    uniprot_accession: Optional[str] = None
+    residue_position: int = Field(..., ge=1)
+    residue_aa: str = Field(..., min_length=1, max_length=3)
+    modification_type: str  # phosphorylation, acetylation, ubiquitination, methylation
+    occupancy: Optional[float] = Field(None, ge=0.0, le=1.0)
+    source_database: str = "curated_ptm"
+    condition: Optional[str] = None
+    evidence_class: EvidenceClass = EvidenceClass.CURATED
+
+
+class SimulationRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    simulation_id: str
+    model_name: str
+    solver: str
+    timepoints: List[float]
+    state_trajectories: Dict[str, List[float]]
+    parameter_sources: Dict[str, str] = Field(default_factory=dict)
+    assumptions: List[str] = Field(default_factory=list)
+    conservation_verified: bool = False
+    identifiability_status: str = "partially_identifiable"
+    evidence_class: EvidenceClass = EvidenceClass.SIMULATED
+
+
+class BenchmarkManifestRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    benchmark_id: str
+    benchmark_version: str
+    git_commit_sha: str
+    dataset_versions: Dict[str, str]
+    dataset_manifest_hashes: Dict[str, str]
+    split_definition: str
+    homology_cluster_version: str
+    negative_sampling_policy: str
+    model_id: str
+    model_checkpoint_hash: str
+    random_seed: int
+    metrics: Dict[str, Any]
+    confidence_intervals: Dict[str, Any] = Field(default_factory=dict)
+    calibration_results: Dict[str, Any] = Field(default_factory=dict)
+    limitations: List[str] = Field(default_factory=list)
+    evidence_tier: str = "independent_empirical_benchmark"
+    manifest_sha256: str
+
+

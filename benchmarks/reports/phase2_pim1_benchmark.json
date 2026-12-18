@@ -1,0 +1,813 @@
+{
+  "manifest": {
+    "benchmark_id": "phase2_pim1_sequence_interaction",
+    "benchmark_version": "1.0.0",
+    "git_commit_sha": "04fc034",
+    "dataset_versions": {
+      "STRING_v12_Human_2000": "STRING_v12.0",
+      "Mouse": "10090",
+      "Yeast": "4932"
+    },
+    "dataset_manifest_hashes": {
+      "STRING_v12_Human_2000": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
+    },
+    "protein_identifier_mapping_version": "canonical_isoform_stripped",
+    "split_definition": "sequence_cluster_disjoint (aligned_identity>=0.30)",
+    "homology_cluster_version": "aligned_kmer5_seqmatcher_v1",
+    "negative_sampling_policy": "degree_matched_hard",
+    "model_id": "pim1_siamese_esm2_v1",
+    "model_checkpoint_hash": "94004f33bb5fe0acca303439a5216481301b3215b8e33d5ab26942dfede98ed8",
+    "hyperparameters": {
+      "epochs": 18,
+      "lr": 0.001,
+      "proj_dim": 128
+    },
+    "random_seed": 42,
+    "hardware_and_software_versions": {
+      "device": "cuda"
+    },
+    "metrics": {
+      "split_audit": {
+        "mode": "sequence_cluster_disjoint",
+        "edge_overlap_count": 0,
+        "protein_isoform_overlap_count": 0,
+        "cluster_overlap_count": 0,
+        "dropped_cross_boundary_edges": 24007,
+        "train_node_count": 1311,
+        "val_node_count": 295,
+        "test_node_count": 394,
+        "train_edge_count": 22639,
+        "val_edge_count": 1095,
+        "test_edge_count": 1858,
+        "leakage_free": true
+      },
+      "sequence_cluster_disjoint_hard_negatives": {
+        "logistic_biochem_24d": {
+          "auroc": 0.6082,
+          "auprc": 0.6311,
+          "mcc": 0.155,
+          "f1": 0.5281,
+          "precision_at_10pct": 0.7661,
+          "recall_at_10pct": 0.1534,
+          "brier_score": 0.241,
+          "log_loss": 0.6751,
+          "ece": 0.0334,
+          "calibration_slope": 0.7792,
+          "calibration_intercept": 0.088
+        },
+        "logistic_esm2": {
+          "auroc": 0.7219,
+          "auprc": 0.7262,
+          "mcc": 0.3225,
+          "f1": 0.6453,
+          "precision_at_10pct": 0.871,
+          "recall_at_10pct": 0.1744,
+          "brier_score": 0.2147,
+          "log_loss": 0.6203,
+          "ece": 0.0406,
+          "calibration_slope": 0.7354,
+          "calibration_intercept": 0.0781
+        },
+        "random_forest_esm2": {
+          "auroc": 0.7272,
+          "auprc": 0.7248,
+          "mcc": 0.3054,
+          "f1": 0.5172,
+          "precision_at_10pct": 0.8844,
+          "recall_at_10pct": 0.1771,
+          "brier_score": 0.2214,
+          "log_loss": 0.6333,
+          "ece": 0.0946,
+          "calibration_slope": 2.1106,
+          "calibration_intercept": 0.473
+        },
+        "siamese_pair_esm2": {
+          "auroc": 0.7829,
+          "auprc": 0.777,
+          "mcc": 0.4126,
+          "f1": 0.7189,
+          "precision_at_10pct": 0.8871,
+          "recall_at_10pct": 0.1776,
+          "brier_score": 0.19,
+          "log_loss": 0.5583,
+          "ece": 0.0229,
+          "calibration_slope": 0.9459,
+          "calibration_intercept": 0.0357,
+          "temperature": 1.3724,
+          "ci_95": {
+            "auroc": {
+              "low": 0.7667,
+              "high": 0.7979
+            },
+            "auprc": {
+              "low": 0.7579,
+              "high": 0.7941
+            }
+          }
+        },
+        "cross_attention_pair_net": {
+          "auroc": 0.7219,
+          "auprc": 0.711,
+          "mcc": 0.3206,
+          "f1": 0.6682,
+          "precision_at_10pct": 0.8306,
+          "recall_at_10pct": 0.1663,
+          "brier_score": 0.2123,
+          "log_loss": 0.612,
+          "ece": 0.0275,
+          "calibration_slope": 0.8833,
+          "calibration_intercept": 0.0527,
+          "temperature": 1.4859,
+          "ci_95": {
+            "auroc": {
+              "low": 0.7057,
+              "high": 0.7386
+            },
+            "auprc": {
+              "low": 0.6898,
+              "high": 0.7302
+            }
+          }
+        }
+      },
+      "random_pair_diagnostic_siamese": {
+        "auroc": 0.8547,
+        "auprc": 0.8462,
+        "mcc": 0.5332,
+        "f1": 0.7794,
+        "precision_at_10pct": 0.9283,
+        "recall_at_10pct": 0.1857,
+        "brier_score": 0.1587,
+        "log_loss": 0.4803,
+        "ece": 0.0512,
+        "calibration_slope": 1.283,
+        "calibration_intercept": -0.042
+      },
+      "species_disjoint_zero_shot": {
+        "mouse_10090": {
+          "sample_size": 6000,
+          "siamese_esm2": {
+            "auroc": 0.7731,
+            "auprc": 0.7721,
+            "mcc": 0.4004,
+            "f1": 0.7226,
+            "precision_at_10pct": 0.9217,
+            "recall_at_10pct": 0.1843,
+            "brier_score": 0.1997,
+            "log_loss": 0.5929,
+            "ece": 0.0642,
+            "calibration_slope": 1.1562,
+            "calibration_intercept": -0.0804,
+            "ci_95": {
+              "auroc": {
+                "low": 0.7606,
+                "high": 0.7838
+              },
+              "auprc": {
+                "low": 0.7592,
+                "high": 0.7833
+              }
+            }
+          }
+        },
+        "yeast_4932": {
+          "sample_size": 6000,
+          "siamese_esm2": {
+            "auroc": 0.7596,
+            "auprc": 0.7168,
+            "mcc": 0.4196,
+            "f1": 0.7315,
+            "precision_at_10pct": 0.7717,
+            "recall_at_10pct": 0.1543,
+            "brier_score": 0.1981,
+            "log_loss": 0.5808,
+            "ece": 0.0446,
+            "calibration_slope": 1.1029,
+            "calibration_intercept": 0.0371,
+            "ci_95": {
+              "auroc": {
+                "low": 0.748,
+                "high": 0.7712
+              },
+              "auprc": {
+                "low": 0.7028,
+                "high": 0.7334
+              }
+            }
+          }
+        }
+      }
+    },
+    "confidence_intervals": {},
+    "calibration_results": {},
+    "failure_cases": [],
+    "limitations": [
+      "Evaluates on STRING v12 scored physical edges; unobserved pairs are statistical degree-matched negatives rather than verified assays."
+    ],
+    "evidence_tier": "independent_empirical_benchmark",
+    "manifest_sha256": "87c8e57b0c284d90fc1e78f147226c749e63503fa890f3860072a868d84e80e7"
+  },
+  "sample_predictions_count": 100,
+  "per_example_predictions_preview": [
+    {
+      "protein_a": "ACE2",
+      "protein_b": "HSPA5",
+      "label": 1,
+      "siamese_prob": 0.7366
+    },
+    {
+      "protein_a": "ACE2",
+      "protein_b": "IGLL5",
+      "label": 1,
+      "siamese_prob": 0.53968
+    },
+    {
+      "protein_a": "AFF1",
+      "protein_b": "CCNT2",
+      "label": 1,
+      "siamese_prob": 0.62724
+    },
+    {
+      "protein_a": "AFF1",
+      "protein_b": "EAF1",
+      "label": 1,
+      "siamese_prob": 0.63554
+    },
+    {
+      "protein_a": "AFF1",
+      "protein_b": "EAF2",
+      "label": 1,
+      "siamese_prob": 0.65847
+    },
+    {
+      "protein_a": "AFF1",
+      "protein_b": "ELL",
+      "label": 1,
+      "siamese_prob": 0.67594
+    },
+    {
+      "protein_a": "AFF1",
+      "protein_b": "ELL2",
+      "label": 1,
+      "siamese_prob": 0.68684
+    },
+    {
+      "protein_a": "AGO3",
+      "protein_b": "RPP14",
+      "label": 1,
+      "siamese_prob": 0.63889
+    },
+    {
+      "protein_a": "AKT1",
+      "protein_b": "AKT2",
+      "label": 1,
+      "siamese_prob": 0.86938
+    },
+    {
+      "protein_a": "AKT1",
+      "protein_b": "AKT3",
+      "label": 1,
+      "siamese_prob": 0.8696
+    },
+    {
+      "protein_a": "AKT1",
+      "protein_b": "CTTN",
+      "label": 1,
+      "siamese_prob": 0.48434
+    },
+    {
+      "protein_a": "AKT1",
+      "protein_b": "HSPA5",
+      "label": 1,
+      "siamese_prob": 0.62556
+    },
+    {
+      "protein_a": "AKT1",
+      "protein_b": "MDM2",
+      "label": 1,
+      "siamese_prob": 0.86892
+    },
+    {
+      "protein_a": "AKT1",
+      "protein_b": "PTK2",
+      "label": 1,
+      "siamese_prob": 0.7162
+    },
+    {
+      "protein_a": "AKT1",
+      "protein_b": "RPTOR",
+      "label": 1,
+      "siamese_prob": 0.86909
+    },
+    {
+      "protein_a": "AKT1",
+      "protein_b": "TRAF6",
+      "label": 1,
+      "siamese_prob": 0.73679
+    },
+    {
+      "protein_a": "AKT1",
+      "protein_b": "TUBB",
+      "label": 1,
+      "siamese_prob": 0.52401
+    },
+    {
+      "protein_a": "AKT1",
+      "protein_b": "WAS",
+      "label": 1,
+      "siamese_prob": 0.55465
+    },
+    {
+      "protein_a": "AKT2",
+      "protein_b": "AKT3",
+      "label": 1,
+      "siamese_prob": 0.86905
+    },
+    {
+      "protein_a": "ALYREF",
+      "protein_b": "CDC40",
+      "label": 1,
+      "siamese_prob": 0.66432
+    },
+    {
+      "protein_a": "ALYREF",
+      "protein_b": "DDX39B",
+      "label": 1,
+      "siamese_prob": 0.63911
+    },
+    {
+      "protein_a": "ALYREF",
+      "protein_b": "MAGOH",
+      "label": 1,
+      "siamese_prob": 0.41114
+    },
+    {
+      "protein_a": "ALYREF",
+      "protein_b": "MAGOHB",
+      "label": 1,
+      "siamese_prob": 0.42921
+    },
+    {
+      "protein_a": "ALYREF",
+      "protein_b": "PPIL1",
+      "label": 1,
+      "siamese_prob": 0.32423
+    },
+    {
+      "protein_a": "ALYREF",
+      "protein_b": "PPIL2",
+      "label": 1,
+      "siamese_prob": 0.50732
+    },
+    {
+      "protein_a": "ALYREF",
+      "protein_b": "PQBP1",
+      "label": 1,
+      "siamese_prob": 0.80272
+    },
+    {
+      "protein_a": "ALYREF",
+      "protein_b": "PRPF19",
+      "label": 1,
+      "siamese_prob": 0.56988
+    },
+    {
+      "protein_a": "ALYREF",
+      "protein_b": "SRRM1",
+      "label": 1,
+      "siamese_prob": 0.80415
+    },
+    {
+      "protein_a": "ALYREF",
+      "protein_b": "TCERG1",
+      "label": 1,
+      "siamese_prob": 0.75249
+    },
+    {
+      "protein_a": "ALYREF",
+      "protein_b": "UPF1",
+      "label": 1,
+      "siamese_prob": 0.45979
+    },
+    {
+      "protein_a": "AMBRA1",
+      "protein_b": "BCL2",
+      "label": 1,
+      "siamese_prob": 0.6031
+    },
+    {
+      "protein_a": "AMBRA1",
+      "protein_b": "CDKN1B",
+      "label": 1,
+      "siamese_prob": 0.58962
+    },
+    {
+      "protein_a": "AMBRA1",
+      "protein_b": "DCAF10",
+      "label": 1,
+      "siamese_prob": 0.60485
+    },
+    {
+      "protein_a": "AMBRA1",
+      "protein_b": "DCAF7",
+      "label": 1,
+      "siamese_prob": 0.57118
+    },
+    {
+      "protein_a": "AMBRA1",
+      "protein_b": "DDA1",
+      "label": 1,
+      "siamese_prob": 0.65381
+    },
+    {
+      "protein_a": "AMBRA1",
+      "protein_b": "DTL",
+      "label": 1,
+      "siamese_prob": 0.50224
+    },
+    {
+      "protein_a": "AMBRA1",
+      "protein_b": "PIK3C3",
+      "label": 1,
+      "siamese_prob": 0.6059
+    },
+    {
+      "protein_a": "AMBRA1",
+      "protein_b": "TRAF6",
+      "label": 1,
+      "siamese_prob": 0.65268
+    },
+    {
+      "protein_a": "ANAPC10",
+      "protein_b": "ANAPC15",
+      "label": 1,
+      "siamese_prob": 0.59851
+    },
+    {
+      "protein_a": "ANAPC10",
+      "protein_b": "ANAPC16",
+      "label": 1,
+      "siamese_prob": 0.56364
+    },
+    {
+      "protein_a": "ANAPC10",
+      "protein_b": "CCNA2",
+      "label": 1,
+      "siamese_prob": 0.67644
+    },
+    {
+      "protein_a": "ANAPC10",
+      "protein_b": "CDC16",
+      "label": 1,
+      "siamese_prob": 0.61017
+    },
+    {
+      "protein_a": "ANAPC10",
+      "protein_b": "CDC23",
+      "label": 1,
+      "siamese_prob": 0.62967
+    },
+    {
+      "protein_a": "ANAPC10",
+      "protein_b": "CDC26",
+      "label": 1,
+      "siamese_prob": 0.61068
+    },
+    {
+      "protein_a": "ANAPC15",
+      "protein_b": "ANAPC16",
+      "label": 1,
+      "siamese_prob": 0.66891
+    },
+    {
+      "protein_a": "ANAPC15",
+      "protein_b": "CCNA2",
+      "label": 1,
+      "siamese_prob": 0.55497
+    },
+    {
+      "protein_a": "ANAPC15",
+      "protein_b": "CDC16",
+      "label": 1,
+      "siamese_prob": 0.60853
+    },
+    {
+      "protein_a": "ANAPC15",
+      "protein_b": "CDC23",
+      "label": 1,
+      "siamese_prob": 0.61611
+    },
+    {
+      "protein_a": "ANAPC15",
+      "protein_b": "CDC26",
+      "label": 1,
+      "siamese_prob": 0.55191
+    },
+    {
+      "protein_a": "ANAPC16",
+      "protein_b": "CCNA2",
+      "label": 1,
+      "siamese_prob": 0.49082
+    },
+    {
+      "protein_a": "ANAPC16",
+      "protein_b": "CDC16",
+      "label": 1,
+      "siamese_prob": 0.57226
+    },
+    {
+      "protein_a": "ANAPC16",
+      "protein_b": "CDC23",
+      "label": 1,
+      "siamese_prob": 0.59971
+    },
+    {
+      "protein_a": "ANAPC16",
+      "protein_b": "CDC26",
+      "label": 1,
+      "siamese_prob": 0.47729
+    },
+    {
+      "protein_a": "AP1B1",
+      "protein_b": "AP2B1",
+      "label": 1,
+      "siamese_prob": 0.68416
+    },
+    {
+      "protein_a": "AP1B1",
+      "protein_b": "AP4M1",
+      "label": 1,
+      "siamese_prob": 0.58312
+    },
+    {
+      "protein_a": "AP1B1",
+      "protein_b": "EPS15",
+      "label": 1,
+      "siamese_prob": 0.58973
+    },
+    {
+      "protein_a": "AP2B1",
+      "protein_b": "AP4M1",
+      "label": 1,
+      "siamese_prob": 0.56796
+    },
+    {
+      "protein_a": "AP2B1",
+      "protein_b": "EPS15",
+      "label": 1,
+      "siamese_prob": 0.6142
+    },
+    {
+      "protein_a": "APOA4",
+      "protein_b": "APOB",
+      "label": 1,
+      "siamese_prob": 0.84033
+    },
+    {
+      "protein_a": "APOA4",
+      "protein_b": "APOH",
+      "label": 1,
+      "siamese_prob": 0.63169
+    },
+    {
+      "protein_a": "APOA4",
+      "protein_b": "LCAT",
+      "label": 1,
+      "siamese_prob": 0.78681
+    },
+    {
+      "protein_a": "APOA4",
+      "protein_b": "PEX3",
+      "label": 1,
+      "siamese_prob": 0.72473
+    },
+    {
+      "protein_a": "APOA4",
+      "protein_b": "SELENOS",
+      "label": 1,
+      "siamese_prob": 0.76754
+    },
+    {
+      "protein_a": "APOB",
+      "protein_b": "APOH",
+      "label": 1,
+      "siamese_prob": 0.5385
+    },
+    {
+      "protein_a": "APOB",
+      "protein_b": "LCAT",
+      "label": 1,
+      "siamese_prob": 0.76231
+    },
+    {
+      "protein_a": "APOB",
+      "protein_b": "PEX3",
+      "label": 1,
+      "siamese_prob": 0.7331
+    },
+    {
+      "protein_a": "APOB",
+      "protein_b": "SELENOS",
+      "label": 1,
+      "siamese_prob": 0.76607
+    },
+    {
+      "protein_a": "APOH",
+      "protein_b": "LCAT",
+      "label": 1,
+      "siamese_prob": 0.70949
+    },
+    {
+      "protein_a": "APOH",
+      "protein_b": "PEX3",
+      "label": 1,
+      "siamese_prob": 0.43555
+    },
+    {
+      "protein_a": "APOH",
+      "protein_b": "SELENOS",
+      "label": 1,
+      "siamese_prob": 0.37507
+    },
+    {
+      "protein_a": "APOH",
+      "protein_b": "TLR4",
+      "label": 1,
+      "siamese_prob": 0.80602
+    },
+    {
+      "protein_a": "ARAF",
+      "protein_b": "BRAF",
+      "label": 1,
+      "siamese_prob": 0.87032
+    },
+    {
+      "protein_a": "ARAF",
+      "protein_b": "RAF1",
+      "label": 1,
+      "siamese_prob": 0.86994
+    },
+    {
+      "protein_a": "ATG16L1",
+      "protein_b": "TUFM",
+      "label": 1,
+      "siamese_prob": 0.04234
+    },
+    {
+      "protein_a": "ATP5F1B",
+      "protein_b": "ATP6V1E1",
+      "label": 1,
+      "siamese_prob": 0.55362
+    },
+    {
+      "protein_a": "ATP5F1B",
+      "protein_b": "ATP6V1G1",
+      "label": 1,
+      "siamese_prob": 0.73422
+    },
+    {
+      "protein_a": "ATP5F1B",
+      "protein_b": "ATP6V1G2",
+      "label": 1,
+      "siamese_prob": 0.68666
+    },
+    {
+      "protein_a": "ATP6V0A1",
+      "protein_b": "ATP6V0A2",
+      "label": 1,
+      "siamese_prob": 0.86313
+    },
+    {
+      "protein_a": "ATP6V0A1",
+      "protein_b": "ATP6V0A4",
+      "label": 1,
+      "siamese_prob": 0.85619
+    },
+    {
+      "protein_a": "ATP6V0A1",
+      "protein_b": "ATP6V1E1",
+      "label": 1,
+      "siamese_prob": 0.56003
+    },
+    {
+      "protein_a": "ATP6V0A1",
+      "protein_b": "ATP6V1E2",
+      "label": 1,
+      "siamese_prob": 0.64627
+    },
+    {
+      "protein_a": "ATP6V0A1",
+      "protein_b": "ATP6V1G1",
+      "label": 1,
+      "siamese_prob": 0.73815
+    },
+    {
+      "protein_a": "ATP6V0A1",
+      "protein_b": "ATP6V1G2",
+      "label": 1,
+      "siamese_prob": 0.68711
+    },
+    {
+      "protein_a": "ATP6V0A2",
+      "protein_b": "ATP6V0A4",
+      "label": 1,
+      "siamese_prob": 0.86793
+    },
+    {
+      "protein_a": "ATP6V0A2",
+      "protein_b": "ATP6V1E1",
+      "label": 1,
+      "siamese_prob": 0.52145
+    },
+    {
+      "protein_a": "ATP6V0A2",
+      "protein_b": "ATP6V1E2",
+      "label": 1,
+      "siamese_prob": 0.64415
+    },
+    {
+      "protein_a": "ATP6V0A2",
+      "protein_b": "ATP6V1G1",
+      "label": 1,
+      "siamese_prob": 0.76431
+    },
+    {
+      "protein_a": "ATP6V0A2",
+      "protein_b": "ATP6V1G2",
+      "label": 1,
+      "siamese_prob": 0.69899
+    },
+    {
+      "protein_a": "ATP6V0A4",
+      "protein_b": "ATP6V1E1",
+      "label": 1,
+      "siamese_prob": 0.51067
+    },
+    {
+      "protein_a": "ATP6V0A4",
+      "protein_b": "ATP6V1E2",
+      "label": 1,
+      "siamese_prob": 0.62574
+    },
+    {
+      "protein_a": "ATP6V0A4",
+      "protein_b": "ATP6V1G1",
+      "label": 1,
+      "siamese_prob": 0.74294
+    },
+    {
+      "protein_a": "ATP6V0A4",
+      "protein_b": "ATP6V1G2",
+      "label": 1,
+      "siamese_prob": 0.67711
+    },
+    {
+      "protein_a": "ATP6V1E1",
+      "protein_b": "ATP6V1E2",
+      "label": 1,
+      "siamese_prob": 0.7512
+    },
+    {
+      "protein_a": "ATP6V1E1",
+      "protein_b": "ATP6V1G1",
+      "label": 1,
+      "siamese_prob": 0.39284
+    },
+    {
+      "protein_a": "ATP6V1E1",
+      "protein_b": "ATP6V1G2",
+      "label": 1,
+      "siamese_prob": 0.51489
+    },
+    {
+      "protein_a": "ATP6V1E2",
+      "protein_b": "ATP6V1G1",
+      "label": 1,
+      "siamese_prob": 0.59058
+    },
+    {
+      "protein_a": "ATP6V1E2",
+      "protein_b": "ATP6V1G2",
+      "label": 1,
+      "siamese_prob": 0.65443
+    },
+    {
+      "protein_a": "ATP6V1G1",
+      "protein_b": "ATP6V1G2",
+      "label": 1,
+      "siamese_prob": 0.79267
+    },
+    {
+      "protein_a": "BAK1",
+      "protein_b": "BCL2",
+      "label": 1,
+      "siamese_prob": 0.8697
+    },
+    {
+      "protein_a": "BAK1",
+      "protein_b": "BCL2L1",
+      "label": 1,
+      "siamese_prob": 0.55093
+    }
+  ]
+}

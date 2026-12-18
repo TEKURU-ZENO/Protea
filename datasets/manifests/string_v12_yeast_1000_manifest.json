@@ -1,0 +1,14 @@
+{
+  "dataset_id": "STRING_v12_Yeast_1000",
+  "species_taxid": 4932,
+  "version": "STRING_v12.0",
+  "license": "CC-BY-4.0",
+  "source_path": "data/string/processed_yeast_string_graph.pt",
+  "file_sha256": "bccb764a079947ba566601f782f2eb896b3ec148b17ca3e9a1223dc70ff72688",
+  "protein_count": 1000,
+  "unique_positive_edge_count": 35448,
+  "sequence_coverage_count": 1000,
+  "embedding_dim": 640,
+  "identifier_normalization": "canonical_uniprot_gene_dedup",
+  "recorded_at_utc": "2026-12-18T17:44:44.406020+00:00"
+}

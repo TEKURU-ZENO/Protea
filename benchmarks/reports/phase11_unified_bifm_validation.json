@@ -1,0 +1,137 @@
+{
+  "manifest": {
+    "benchmark_id": "phase11_unified_bifm_validation",
+    "benchmark_version": "1.0.0",
+    "git_commit_sha": "04fc034",
+    "dataset_versions": {
+      "STRING_v12_Human_2000": "STRING_v12.0"
+    },
+    "dataset_manifest_hashes": {
+      "STRING_v12_Human_2000": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
+    },
+    "protein_identifier_mapping_version": "canonical_isoform_stripped",
+    "split_definition": "sequence_cluster_disjoint",
+    "homology_cluster_version": "aligned_kmer5_seqmatcher_v1",
+    "negative_sampling_policy": "degree_matched_hard",
+    "model_id": "unified_bifm_v1",
+    "model_checkpoint_hash": "3b674a249b18e75d72c99ed3c6dc9cf3d8703e40308d709076891155cf0c648d",
+    "hyperparameters": {
+      "epochs": 20,
+      "latent_dim": 64,
+      "lr": 0.001,
+      "modality_dropout": 0.25
+    },
+    "random_seed": 42,
+    "hardware_and_software_versions": {
+      "device": "cuda"
+    },
+    "metrics": {
+      "split_audit": {
+        "mode": "sequence_cluster_disjoint",
+        "edge_overlap_count": 0,
+        "protein_isoform_overlap_count": 0,
+        "cluster_overlap_count": 0,
+        "dropped_cross_boundary_edges": 24007,
+        "train_node_count": 1311,
+        "val_node_count": 295,
+        "test_node_count": 394,
+        "train_edge_count": 22639,
+        "val_edge_count": 1095,
+        "test_edge_count": 1858,
+        "leakage_free": true
+      },
+      "training_loss_initial": 1.4802,
+      "training_loss_final": 0.5889,
+      "unified_bifm_v1_multimodal": {
+        "auroc": 0.9456,
+        "auprc": 0.9403,
+        "mcc": 0.7307,
+        "f1": 0.854,
+        "precision_at_10pct": 0.9866,
+        "recall_at_10pct": 0.1975,
+        "brier_score": 0.0992,
+        "log_loss": 0.3204,
+        "ece": 0.0654,
+        "calibration_slope": 1.1739,
+        "calibration_intercept": 0.7011,
+        "temperature": 2.7843,
+        "ci_95": {
+          "auroc": {
+            "low": 0.9388,
+            "high": 0.9524
+          },
+          "auprc": {
+            "low": 0.9319,
+            "high": 0.9486
+          }
+        }
+      },
+      "unified_bifm_v1_missing_interactome_dropout": {
+        "auroc": 0.7944,
+        "auprc": 0.8,
+        "mcc": 0.4174,
+        "f1": 0.6122,
+        "precision_at_10pct": 0.9382,
+        "recall_at_10pct": 0.1878,
+        "brier_score": 0.2181,
+        "log_loss": 0.6791,
+        "ece": 0.1617,
+        "calibration_slope": 0.5948,
+        "calibration_intercept": 0.7179,
+        "ci_95": {
+          "auroc": {
+            "low": 0.7798,
+            "high": 0.8085
+          },
+          "auprc": {
+            "low": 0.7849,
+            "high": 0.8148
+          }
+        }
+      },
+      "heldout_cross_modal_retrieval": {
+        "heldout_protein_count": 394,
+        "recall_at_1": 0.7284,
+        "recall_at_5": 0.8706,
+        "recall_at_10": 0.9213,
+        "random_recall_at_10_chance": 0.0254
+      },
+      "specialist_comparison": {
+        "phase2_sequence_only_siamese_esm2": {
+          "auroc": 0.7829,
+          "auprc": 0.777,
+          "mcc": 0.4126,
+          "f1": 0.7189,
+          "precision_at_10pct": 0.8871,
+          "recall_at_10pct": 0.1776,
+          "brier_score": 0.19,
+          "log_loss": 0.5583,
+          "ece": 0.0229,
+          "calibration_slope": 0.9459,
+          "calibration_intercept": 0.0357,
+          "temperature": 1.3724,
+          "ci_95": {
+            "auroc": {
+              "low": 0.7667,
+              "high": 0.7979
+            },
+            "auprc": {
+              "low": 0.7579,
+              "high": 0.7941
+            }
+          }
+        },
+        "specialist_gated_dual_sage_transductive_roc_auc": 0.9867,
+        "exit_gate_decision": "Specialist GatedDualSAGE retains L2 role for indexed static links (transductive ROC-AUC 0.9867)."
+      }
+    },
+    "confidence_intervals": {},
+    "calibration_results": {},
+    "failure_cases": [],
+    "limitations": [
+      "Interactome latent vectors come from full-graph GatedDualSAGE for retrieval targets while sequence-only dropout path relies strictly on sequence inputs."
+    ],
+    "evidence_tier": "independent_empirical_benchmark",
+    "manifest_sha256": "b4607b4ff967a81623fd68dfda3967b0749316d6ba788971fc9fa5ba6ee4c76e"
+  }
+}

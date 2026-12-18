@@ -805,12 +805,91 @@ def run_edale_design_workflow(
     )
 
 
+def run_structure_to_mechanism_workflow(
+    payload: Dict[str, Any], on_progress: Optional[Callable[[float], None]] = None
+) -> ScientificArtifact:
+    """Workflow B: Structure -> Interface Geometry (SAII) -> Mechanism."""
+    from ai.structure_intelligence.engine import saii_engine
+    from ai.protein_interaction.pim_suite import pim_suite
+
+    pa = str(payload.get("protein_a", "")).strip().upper()
+    pb = str(payload.get("protein_b", "")).strip().upper()
+    if not pa or not pb:
+        raise ValueError(
+            "Workflow 'structure_to_mechanism' requires 'protein_a' and 'protein_b'."
+        )
+    if on_progress:
+        on_progress(0.4)
+    saii = saii_engine.evaluate_interface_compatibility(
+        pa,
+        pb,
+        pdb_a=payload.get("pdb_a"),
+        pdb_b=payload.get("pdb_b"),
+        complex_pdb=payload.get("complex_pdb"),
+    )
+    pim2 = pim_suite.pim2_domain_motif_compatibility(pa, pb)
+    res = {"structural_interface": saii, "domain_motif_compatibility": pim2}
+    prov = provenance_tracker.record(
+        pipeline_stage="Workflow_B_structure_to_mechanism",
+        evidence_class=EvidenceClass.INFERRED,
+        inputs_summary={"protein_a": pa, "protein_b": pb},
+        transformations=[
+            "SAII 3D coordinate geometry & Pfam/SLiM mechanism evaluation"
+        ],
+        output_payload={"interface_plausibility": saii["interface_plausibility"]},
+        persist=True,
+    )
+    return ScientificArtifact(
+        workflow_name="structure_to_mechanism",
+        summary=f"SAII evaluated structural interface plausibility {saii['interface_plausibility']} for {pa}-{pb}.",
+        payload=res,
+        provenance=prov,
+    )
+
+
+def run_context_to_dynamic_interactome_workflow(
+    payload: Dict[str, Any], on_progress: Optional[Callable[[float], None]] = None
+) -> ScientificArtifact:
+    """Workflow D: Tissue/Cell Context -> Dynamic Spatiotemporal Interactome G_t."""
+    from ai.spatiotemporal.engine import sbi_engine
+
+    proteins = payload.get("proteins") or ["EGFR", "GRB2", "ERBB3", "AKT1"]
+    tps = payload.get("timepoints_hours") or [0.0, 2.0, 12.0, 24.0]
+    tissue = str(payload.get("tissue", "Lung"))
+    treatment = payload.get("treatment")
+    if on_progress:
+        on_progress(0.5)
+    traj = sbi_engine.build_temporal_interactome_trajectory(
+        proteins, tps, tissue=tissue, treatment=treatment
+    )
+    prov = provenance_tracker.record(
+        pipeline_stage="Workflow_D_context_to_dynamic_interactome",
+        evidence_class=EvidenceClass.INFERRED,
+        inputs_summary={"proteins": proteins, "tissue": tissue, "treatment": treatment},
+        transformations=["CAIE context conditioning + SBI temporal trajectory G_t"],
+        output_payload={"snapshots": len(traj["snapshots"])},
+        persist=True,
+    )
+    return ScientificArtifact(
+        workflow_name="context_to_dynamic_interactome",
+        summary=f"Generated {len(traj['snapshots'])} dynamic interactome snapshots in {tissue}.",
+        payload=traj,
+        provenance=prov,
+    )
+
+
 WORKFLOW_REGISTRY: Dict[str, Dict[str, Any]] = {
     "protein_to_interactome": {
-        "title": "M1: Protein -> Interactome Discovery",
+        "title": "Workflow A / M1: Protein -> Interactome Discovery",
         "engines": ["PIE", "UBKG", "IPE", "BIFM"],
         "runner": run_protein_to_interactome_m1,
         "required_inputs": ["protein_a"],
+    },
+    "structure_to_mechanism": {
+        "title": "Workflow B: Structure -> Interaction Mechanism",
+        "engines": ["SAII", "PIM2"],
+        "runner": run_structure_to_mechanism_workflow,
+        "required_inputs": ["protein_a", "protein_b"],
     },
     "pathway_enrichment": {
         "title": "M2a: Hypergeometric Pathway Enrichment (ORA)",
@@ -831,7 +910,13 @@ WORKFLOW_REGISTRY: Dict[str, Dict[str, Any]] = {
         "required_inputs": [],
     },
     "mutation_to_therapeutic": {
-        "title": "M4: Mutation -> Interaction Rewiring -> Therapeutic Hypothesis",
+        "title": "Workflow C / M4: Mutation -> Interaction Rewiring -> Therapeutic Hypothesis",
+        "engines": ["MTIE"],
+        "runner": run_mutation_to_therapeutic_m4,
+        "required_inputs": ["gene_symbol", "wildtype_aa", "position", "mutant_aa"],
+    },
+    "mutation_to_interaction_rewiring": {
+        "title": "Workflow C: Mutation -> Interaction Rewiring",
         "engines": ["MTIE"],
         "runner": run_mutation_to_therapeutic_m4,
         "required_inputs": ["gene_symbol", "wildtype_aa", "position", "mutant_aa"],
@@ -841,6 +926,24 @@ WORKFLOW_REGISTRY: Dict[str, Dict[str, Any]] = {
         "engines": ["MOEIE"],
         "runner": run_multiomics_to_evolution_m5,
         "required_inputs": ["gene_symbol"],
+    },
+    "context_to_dynamic_interactome": {
+        "title": "Workflow D: Context -> Dynamic Spatiotemporal Interactome",
+        "engines": ["CAIE", "SBI"],
+        "runner": run_context_to_dynamic_interactome_workflow,
+        "required_inputs": [],
+    },
+    "perturbation_to_mechanism": {
+        "title": "Workflow E: Perturbation -> Causal Mechanism",
+        "engines": ["CPIE", "UBKG2"],
+        "runner": run_cpie_causal_workflow,
+        "required_inputs": ["target_protein"],
+    },
+    "hypothesis_to_experiment": {
+        "title": "Workflow F: Hypothesis -> Experiment Selection (Human-Gated)",
+        "engines": ["EDALE"],
+        "runner": run_edale_design_workflow,
+        "required_inputs": [],
     },
     "flagship_discovery": {
         "title": "Master Flagship: Protein -> Structure -> Context -> Causality -> Simulation -> EDALE",

@@ -1,0 +1,14 @@
+{
+  "dataset_id": "STRING_v12_Human_2000",
+  "species_taxid": 9606,
+  "version": "STRING_v12.0",
+  "license": "CC-BY-4.0",
+  "source_path": "data/string/processed_string_graph.pt",
+  "file_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+  "protein_count": 2000,
+  "unique_positive_edge_count": 49599,
+  "sequence_coverage_count": 2000,
+  "embedding_dim": 640,
+  "identifier_normalization": "canonical_uniprot_gene_dedup",
+  "recorded_at_utc": "2026-12-18T17:44:43.969351+00:00"
+}

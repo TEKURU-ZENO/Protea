@@ -93,11 +93,22 @@ class StructureAwareInteractionEngine:
         protein_b: str,
         pdb_a: Optional[str] = None,
         pdb_b: Optional[str] = None,
+        complex_pdb: Optional[str] = None,
     ) -> Dict[str, Any]:
         sym_a = protein_a.strip().upper()
         sym_b = protein_b.strip().upper()
         struct_a = self.analyze_structure_features(sym_a, pdb_a)
         struct_b = self.analyze_structure_features(sym_b, pdb_b)
+
+        # Real 3D coordinate complex geometry when multi-chain PDB coordinates are supplied
+        coordinate_geometry: Dict[str, Any] = {
+            "coordinate_geometry_available": False,
+            "note": "No multi-chain complex PDB supplied; coordinate contacts & clashes not fabricated.",
+        }
+        if complex_pdb and complex_pdb.strip():
+            from ai.structure_intelligence.geometry import compute_interface_geometry
+
+            coordinate_geometry = compute_interface_geometry(complex_pdb)
 
         doms_a = data_foundation.get_domains(sym_a)
         doms_b = data_foundation.get_domains(sym_b)
@@ -128,17 +139,26 @@ class StructureAwareInteractionEngine:
             "protein_b": sym_b,
             "structure_a": struct_a.model_dump(),
             "structure_b": struct_b.model_dump(),
+            "coordinate_geometry": coordinate_geometry,
             # Strictly separate outputs per Section 5 Programme 5 mandate:
             "structural_confidence": structural_conf,
             "interface_plausibility": round(best_plausibility, 4),
             "experimental_evidence": (
-                "Both structures experimentally supplied via PDB"
+                "Experimental complex coordinates parsed & contact geometry verified"
+                if coordinate_geometry.get("coordinate_geometry_available")
+                else "Both monomer structures experimentally supplied via PDB"
                 if (struct_a.is_experimental and struct_b.is_experimental)
                 else "Computational domain/AlphaFold-reference estimate; not experimental complex proof"
             ),
-            "model_id": "saii_domain_interface_v1",
-            "inference_methodology": "curated_domain_pair_compatibility_and_pdb_geometry_heuristic",
-            "evidence_class": EvidenceClass.INFERRED.value,
+            "model_id": "saii_domain_interface_v2",
+            "inference_methodology": (
+                "real_3d_coordinate_contact_geometry"
+                if coordinate_geometry.get("coordinate_geometry_available")
+                else "curated_domain_pair_compatibility_heuristic"
+            ),
+            "evidence_class": EvidenceClass.OBSERVED.value
+            if coordinate_geometry.get("coordinate_geometry_available")
+            else EvidenceClass.INFERRED.value,
             "matched_domain_interfaces": matched_pairs,
         }
 

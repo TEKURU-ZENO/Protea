@@ -47,9 +47,11 @@ class ProteinInteractionPortfolio:
         biochem_sim = round(dot / (na * nb), 4)
 
         gnn_raw, gnn_cal, is_cal, in_string = None, None, False, False
+        siam_raw, siam_cal = None, None
         gnn_error: Optional[str] = None
         try:
             from ai.bifm import bifm_foundation_model
+            from ai.protein_interaction.pim1_models import pim1_siamese_inference
 
             if (
                 bifm_foundation_model.is_live_loaded
@@ -61,6 +63,10 @@ class ProteinInteractionPortfolio:
                 gnn_cal = p.calibrated_score
                 is_cal = p.is_calibrated
                 in_string = p.ground_truth_in_string
+                if bifm_foundation_model.X is not None and pim1_siamese_inference.ensure_loaded():
+                    ea = bifm_foundation_model.X[bifm_foundation_model.node_to_idx[sym_a]].cpu()
+                    eb = bifm_foundation_model.X[bifm_foundation_model.node_to_idx[sym_b]].cpu()
+                    siam_raw, siam_cal = pim1_siamese_inference.predict_pair_from_embeddings(ea, eb)
         except Exception as exc:
             logger.warning("[PIM-1] BIFM link lookup failed for %s-%s: %s", sym_a, sym_b, exc)
             gnn_error = f"{type(exc).__name__}: {exc}"
@@ -71,10 +77,13 @@ class ProteinInteractionPortfolio:
             "protein_b": sym_b,
             "gnn_raw_probability": gnn_raw,
             "gnn_calibrated_probability": gnn_cal,
-            "is_calibrated": is_cal,
+            "siamese_esm2_raw_probability": siam_raw,
+            "siamese_esm2_calibrated_probability": siam_cal,
+            "is_calibrated": is_cal or (siam_cal is not None),
             "observed_in_string": in_string,
             "gnn_error": gnn_error,
             "biochemical_descriptor_cosine": biochem_sim,
+            "biochemical_cosine_note": "Cosine similarity descriptor only; not a calibrated binding probability.",
             "evidence_class": EvidenceClass.CURATED.value if in_string else EvidenceClass.PREDICTED.value,
         }
 

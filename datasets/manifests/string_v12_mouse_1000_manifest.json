@@ -1,0 +1,14 @@
+{
+  "dataset_id": "STRING_v12_Mouse_1000",
+  "species_taxid": 10090,
+  "version": "STRING_v12.0",
+  "license": "CC-BY-4.0",
+  "source_path": "data/string/processed_mouse_string_graph.pt",
+  "file_sha256": "d9f8bede9d2de881393c1ae168044797fdc75084283d27ae1dc5c35820f81e1d",
+  "protein_count": 1000,
+  "unique_positive_edge_count": 21790,
+  "sequence_coverage_count": 1000,
+  "embedding_dim": 640,
+  "identifier_normalization": "canonical_uniprot_gene_dedup",
+  "recorded_at_utc": "2026-12-18T17:44:44.141973+00:00"
+}

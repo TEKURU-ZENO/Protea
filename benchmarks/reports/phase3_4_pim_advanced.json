@@ -1,0 +1,157 @@
+{
+  "manifest": {
+    "benchmark_id": "phase3_4_pim2_to_pim7_and_saii",
+    "benchmark_version": "1.0.0",
+    "git_commit_sha": "04fc034",
+    "dataset_versions": {
+      "STRING_v12_Human_2000": "STRING_v12.0"
+    },
+    "dataset_manifest_hashes": {
+      "STRING_v12_Human_2000": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
+    },
+    "protein_identifier_mapping_version": "canonical_isoform_stripped",
+    "split_definition": "sequence_cluster_disjoint + complex_disjoint",
+    "homology_cluster_version": "aligned_kmer5_seqmatcher_v1",
+    "negative_sampling_policy": "degree_matched_hard + decoy_assemblies",
+    "model_id": "saii_pim2_to_pim7_suite",
+    "model_checkpoint_hash": "843477f0f49cd77abb5341b2a44221262b0f1df978626109bf699cd1a55441f6",
+    "hyperparameters": {
+      "seed": 42
+    },
+    "random_seed": 42,
+    "hardware_and_software_versions": {
+      "backend": "pytorch+sklearn"
+    },
+    "metrics": {
+      "pim2_domain_motif": {
+        "split": "sequence_cluster_disjoint",
+        "logistic_motif_domain": {
+          "auroc": 0.5419,
+          "auprc": 0.543,
+          "mcc": 0.0739,
+          "f1": 0.5498,
+          "precision_at_10pct": 0.6129,
+          "recall_at_10pct": 0.1227,
+          "brier_score": 0.2502,
+          "log_loss": 0.6939,
+          "ece": 0.0188,
+          "calibration_slope": 0.4233,
+          "calibration_intercept": 0.0056
+        },
+        "gbt_motif_domain": {
+          "auroc": 0.5545,
+          "auprc": 0.5479,
+          "mcc": 0.0924,
+          "f1": 0.4646,
+          "precision_at_10pct": 0.5968,
+          "recall_at_10pct": 0.1195,
+          "brier_score": 0.2491,
+          "log_loss": 0.6917,
+          "ece": 0.0275,
+          "calibration_slope": 0.6082,
+          "calibration_intercept": 0.0434
+        }
+      },
+      "saii_pim3_3d_geometry": {
+        "ref_geometry": {
+          "coordinate_geometry_available": true,
+          "chain_a": "A",
+          "chain_b": "B",
+          "interface_residues_a": [2, 3],
+          "interface_residues_b": [1, 2],
+          "residue_contact_count": 4,
+          "hydrogen_bond_count": 2,
+          "salt_bridge_count": 1,
+          "hydrophobic_contact_count": 1,
+          "steric_clash_count": 0,
+          "bsa_estimate_A2": 260.0
+        },
+        "near_native_dockq": {
+          "F_nat": 1.0,
+          "iRMSD": 0.1636,
+          "lRMSD": 6.5799,
+          "DockQ": 0.8712,
+          "ref_clash_count": 0,
+          "pred_clash_count": 0,
+          "bsa_agreement_ratio": 1.0
+        },
+        "misdocked_decoy_dockq": {
+          "F_nat": 0.0,
+          "iRMSD": 9.7982,
+          "lRMSD": 23.8546,
+          "DockQ": 0.0452,
+          "ref_clash_count": 0,
+          "pred_clash_count": 0,
+          "bsa_agreement_ratio": 0.0
+        },
+        "geometry_discriminates_native_vs_decoy": true
+      },
+      "pim4_complex_assembly": {
+        "auroc": 1.0,
+        "auprc": 1.0,
+        "mcc": 1.0,
+        "f1": 1.0,
+        "precision_at_10pct": 1.0,
+        "recall_at_10pct": 0.25,
+        "brier_score": 0.0113,
+        "log_loss": 0.0813,
+        "ece": 0.075,
+        "calibration_slope": 4.2796,
+        "calibration_intercept": -1.9342,
+        "curated_complex_recall": 1.0
+      },
+      "pim5_and_pim7": {
+        "pim5_target_disjoint": {
+          "target_unit": "log10_KD_M",
+          "ridge_baseline": {
+            "mae": 0.5628,
+            "rmse": 0.6145,
+            "pearson_r": 0.4501,
+            "spearman_rho": 0.6,
+            "r2": -0.2108
+          },
+          "pim5_affinity_net": {
+            "mae": 0.4365,
+            "rmse": 0.514,
+            "pearson_r": 0.6268,
+            "spearman_rho": 0.8,
+            "r2": 0.1528
+          },
+          "limitation": "Small curated biophysical cohort (8 train / 4 held-out target complexes); requires full SKEMPI 2.0 ingestion for L2+."
+        },
+        "pim7_complex_disjoint": {
+          "delta_log10_kd_metrics": {
+            "mae": 0.758,
+            "rmse": 0.7926,
+            "pearson_r": 1.0,
+            "spearman_rho": 1.0,
+            "r2": 0.3039
+          },
+          "sign_recovery_accuracy": 1.0
+        }
+      },
+      "pim6_ptm_conditioning": {
+        "protein_disjoint_ptm_motif_probe": {
+          "auroc": 0.485,
+          "auprc": 0.4971,
+          "mcc": 0.0,
+          "f1": 0.0291,
+          "precision_at_10pct": 0.5,
+          "recall_at_10pct": 0.1,
+          "brier_score": 0.4524,
+          "log_loss": 1.8888,
+          "ece": 0.4423,
+          "calibration_slope": -0.0272,
+          "calibration_intercept": -0.0956
+        },
+        "note": "Evaluates sequence-motif PTM site correlation on held-out STRING clusters; full PhosphoSitePlus residue occupancy pending."
+      }
+    },
+    "confidence_intervals": {},
+    "calibration_results": {},
+    "failure_cases": [],
+    "limitations": [],
+    "evidence_tier": "mixed_empirical_and_small_cohort",
+    "manifest_sha256": "167fc4de2695902aec5dd176f08c2b5e07acf3011ff02ec2301f59af8d54781c"
+  }
+}

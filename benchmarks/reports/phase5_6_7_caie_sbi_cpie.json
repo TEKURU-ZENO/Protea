@@ -1,0 +1,119 @@
+{
+  "manifest": {
+    "benchmark_id": "phase5_6_7_caie_sbi_cpie",
+    "benchmark_version": "1.0.0",
+    "git_commit_sha": "04fc034",
+    "dataset_versions": {
+      "STRING_v12_raw": "v12.0",
+      "MAPK_ODE": "HuangFerrell1996_param"
+    },
+    "dataset_manifest_hashes": {
+      "STRING_v12_Human_2000": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
+    },
+    "protein_identifier_mapping_version": "canonical_isoform_stripped",
+    "split_definition": "protein_disjoint + heldout_trajectory + counterfactual_do",
+    "homology_cluster_version": "protein_disjoint_v1",
+    "negative_sampling_policy": "escore_lt_0.25_experimental_threshold",
+    "model_id": "caie_sbi_cpie_suite_v2",
+    "model_checkpoint_hash": "a8acdd6a883653e3345e9b5cfde9d83e1cff01a32ef2d10ae65ff2f944c9bb93",
+    "hyperparameters": {
+      "seed": 42
+    },
+    "random_seed": 42,
+    "hardware_and_software_versions": {
+      "backend": "pytorch"
+    },
+    "metrics": {
+      "phase5_caie_context_interactome": {
+        "train_edges": 400,
+        "val_edges": 256,
+        "test_edges": 369,
+        "test_positive_rate": 0.4986,
+        "coexpression_only_baseline": {
+          "auroc": 0.571,
+          "auprc": 0.5936,
+          "mcc": 0.1121,
+          "f1": 0.0729,
+          "precision_at_10pct": 0.7297,
+          "recall_at_10pct": 0.1467,
+          "brier_score": 0.4189,
+          "log_loss": 1.4993,
+          "ece": 0.4187,
+          "calibration_slope": 0.2019,
+          "calibration_intercept": 0.5898
+        },
+        "context_blind_ablation": {
+          "auroc": 0.6379,
+          "auprc": 0.6274,
+          "mcc": 0.1164,
+          "f1": 0.2037,
+          "precision_at_10pct": 0.7027,
+          "recall_at_10pct": 0.1413,
+          "brier_score": 0.25,
+          "log_loss": 0.6935,
+          "ece": 0.1133,
+          "calibration_slope": 1.4642,
+          "calibration_intercept": 0.6982
+        },
+        "caie_context_mlp_v2": {
+          "auroc": 0.6802,
+          "auprc": 0.6923,
+          "mcc": 0.2554,
+          "f1": 0.5425,
+          "precision_at_10pct": 0.8108,
+          "recall_at_10pct": 0.163,
+          "brier_score": 0.2281,
+          "log_loss": 0.6478,
+          "ece": 0.0487,
+          "calibration_slope": 1.0487,
+          "calibration_intercept": 0.2216,
+          "temperature": 2.2077,
+          "ci_95": {
+            "auroc": {
+              "low": 0.6194,
+              "high": 0.7263
+            },
+            "auprc": {
+              "low": 0.6425,
+              "high": 0.7402
+            }
+          }
+        }
+      },
+      "phase6_sbi_temporal_dynamics": {
+        "heldout_trajectory_persistence_baseline": {
+          "mae": 0.1,
+          "rmse": 0.1323,
+          "pearson_r": -0.1848,
+          "spearman_rho": -0.2966,
+          "r2": -2.8888
+        },
+        "sbi_temporal_neural_state_space": {
+          "mae": 0.0284,
+          "rmse": 0.0416,
+          "pearson_r": 0.8073,
+          "spearman_rho": 0.7746,
+          "r2": 0.6146
+        }
+      },
+      "phase7_cpie_causal_perturbations": {
+        "cases_evaluated": 9,
+        "directional_accuracy": 1.0,
+        "counterfactual_antisymmetry_verified": true,
+        "effect_size_metrics": {
+          "mae": 0.0024,
+          "rmse": 0.0027,
+          "pearson_r": 1.0,
+          "spearman_rho": 1.0,
+          "r2": 1.0
+        }
+      }
+    },
+    "confidence_intervals": {},
+    "calibration_results": {},
+    "failure_cases": [],
+    "limitations": [],
+    "evidence_tier": "empirical_context_and_simulation_benchmarks",
+    "manifest_sha256": "a3e443ec64d2d4d174832001332d463016a8d36427ed49dc9283b7838f10276f"
+  }
+}

@@ -9,6 +9,7 @@ alongside an honest benchmark comparing Unified Multimodal vs Single-Modality ba
 from __future__ import annotations
 
 import hashlib
+import os
 from typing import Any, Dict, List, Optional
 import numpy as np
 import torch
@@ -53,10 +54,20 @@ class CrossModalFusionEncoder(nn.Module):
 class UnifiedBiologicalFoundationV2:
     """Coordinates multimodal fusion across specialist engines with exit-gate honesty."""
 
-    def __init__(self):
+    def __init__(self, trained_ckpt_path: str = "models/checkpoints/unified_bifm_v1.pt"):
         torch.manual_seed(42)
         self.encoder = CrossModalFusionEncoder()
         self.encoder.eval()
+        self.trained_ckpt_path = trained_ckpt_path
+        self.trained_v1_loaded = False
+        self.trained_v1_metrics: Dict[str, Any] = {}
+        if os.path.exists(self.trained_ckpt_path):
+            try:
+                ckpt = torch.load(self.trained_ckpt_path, map_location="cpu", weights_only=True)
+                self.trained_v1_metrics = ckpt.get("metrics_full", {})
+                self.trained_v1_loaded = True
+            except Exception:
+                self.trained_v1_loaded = False
 
     def _encode_context_vec(self, context: Optional[ContextRecord]) -> List[float]:
         ctx = context or ContextRecord()

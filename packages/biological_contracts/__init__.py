@@ -36,6 +36,9 @@ from packages.biological_contracts.contracts import (
     ModelPredictionRecord,
     HypothesisRecord,
     ModelCardGovernance,
+    PTMRecord,
+    SimulationRecord,
+    BenchmarkManifestRecord,
     compute_content_sha256,
     build_provenance_envelope,
 )
@@ -72,6 +75,9 @@ __all__ = [
     "ModelPredictionRecord",
     "HypothesisRecord",
     "ModelCardGovernance",
+    "PTMRecord",
+    "SimulationRecord",
+    "BenchmarkManifestRecord",
     "compute_content_sha256",
     "build_provenance_envelope",
 ]

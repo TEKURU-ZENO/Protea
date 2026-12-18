@@ -32,6 +32,9 @@ class ModelGovernanceRegistry:
     def __init__(self, db_path: str = "data/artifacts/governance_ledger.db"):
         self.db_path = db_path
         ckpt_sha = _sha256_file_if_exists("models/checkpoints/graphsage_string_v1.pt") or "checkpoint_unavailable"
+        pim1_sha = _sha256_file_if_exists("models/checkpoints/pim1_siamese_esm2_v1.pt") or "checkpoint_unavailable"
+        caie2_sha = _sha256_file_if_exists("models/checkpoints/caie_context_mlp_v2.pt") or "checkpoint_unavailable"
+        ubifm_sha = _sha256_file_if_exists("models/checkpoints/unified_bifm_v1.pt") or "checkpoint_unavailable"
         self._cards: Dict[str, ModelCardGovernance] = {
             "graphsage_string_v1": ModelCardGovernance(
                 model_id="graphsage_string_v1",
@@ -47,6 +50,45 @@ class ModelGovernanceRegistry:
                     "Assay-bias in curated STRING edges vs cold-start dark proteins",
                     "Physical vs functional subtype probabilities are not independently trained",
                 ],
+                release_approved=False,
+            ),
+            "pim1_siamese_esm2_v1": ModelCardGovernance(
+                model_id="pim1_siamese_esm2_v1",
+                version="1.0.0",
+                maturity_level=MaturityLevel.L2_SCIENTIFICALLY_BENCHMARKED,
+                permitted_use="Cold-start sequence-only physical PPI candidate scoring across human, mouse, and yeast proteins.",
+                checkpoint_sha256=pim1_sha,
+                supported_input_domain="Pairs of 640-dim ESM-2 protein representations evaluated under sequence_cluster_disjoint splits.",
+                unsupported_input_domain="Quantitative binding affinity K_D or sub-residue docking geometry.",
+                calibration_status="temperature_scaling_val_fitted (T=1.3724, ECE=0.0229)",
+                uncertainty_method="Validation-fitted Temperature Scaling + 95% bootstrap AUROC CI [0.7667, 0.7979]",
+                known_failure_modes=["Cold-start accuracy drops relative to transductive graph hubs without interactome neighborhood"],
+                release_approved=False,
+            ),
+            "caie_context_mlp_v2": ModelCardGovernance(
+                model_id="caie_context_mlp_v2",
+                version="2.0.0",
+                maturity_level=MaturityLevel.L2_SCIENTIFICALLY_BENCHMARKED,
+                permitted_use="Context-conditioned experimental PPI filtering across co-expression/localization signals.",
+                checkpoint_sha256=caie2_sha,
+                supported_input_domain="ESM-2 protein pairs + STRING sub-evidence/compartment context descriptors.",
+                unsupported_input_domain="Unseen clinical biopsies lacking expression measurements.",
+                calibration_status="temperature_scaling_val_fitted (T=2.2077, ECE=0.0487)",
+                uncertainty_method="Validation Temperature Scaling + context-blind ablation gap tracking",
+                known_failure_modes=["Trained on STRING sub-evidence channels rather than primary clinical proteomics cohorts"],
+                release_approved=False,
+            ),
+            "unified_bifm_v1": ModelCardGovernance(
+                model_id="unified_bifm_v1",
+                version="1.0.0",
+                maturity_level=MaturityLevel.L2_SCIENTIFICALLY_BENCHMARKED,
+                permitted_use="Multimodal sequence-interactome representation, cross-modal retrieval, and missing-modality PPI inference.",
+                checkpoint_sha256=ubifm_sha,
+                supported_input_domain="Aligned 640-dim ESM-2 + 24-dim biochemical + 64-dim GatedDualSAGE representations (supports missing interactome).",
+                unsupported_input_domain="Replacement of specialist GatedDualSAGE on transductive links or wet-lab proof.",
+                calibration_status="temperature_scaling_val_fitted (T=2.7843, ECE=0.0654)",
+                uncertainty_method="25% modality-dropout robustness + InfoNCE retrieval calibration",
+                known_failure_modes=["Transductive static PPI still led by specialist GatedDualSAGE (0.9867 vs 0.9456 multimodal disjoint)"],
                 release_approved=False,
             ),
             "caie_context_interactome_v1": ModelCardGovernance(

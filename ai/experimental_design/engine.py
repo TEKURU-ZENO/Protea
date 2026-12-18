@@ -192,5 +192,78 @@ class ExperimentalDesignActiveLearningEngine:
             "passed": best_eig_per_cost > random_baseline_eig_per_cost,
         }
 
+    def retrospective_discovery_replay(
+        self,
+        true_hypothesis_idx: int = 0,
+        max_rounds: int = 4,
+        confidence_threshold: float = 0.85,
+        seed: int = 42,
+    ) -> Dict[str, Any]:
+        """
+        Phase 9: Sequential Bayesian closed-loop retrospective discovery replay with temporal
+        information masking (each round uses only prior observed outcomes), comparing:
+          - EDALE Cost-Adjusted EIG selector
+          - Lowest-Cost selector
+          - Random Uniform selector
+        """
+        import random
+
+        rng = random.Random(seed)
+
+        def _simulate_policy(policy: str) -> Dict[str, Any]:
+            probs = [1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]
+            total_cost = 0.0
+            total_eig = 0.0
+            used_ids = set()
+            steps_to_thresh = None
+
+            for step_idx in range(1, max_rounds + 1):
+                avail = [a for a in self.DEFAULT_ASSAY_CATALOG if a["experiment_id"] not in used_ids]
+                if not avail:
+                    break
+                if policy == "edale_eig":
+                    hyps = [{"hypothesis_id": f"H{i}", "prior_probability": probs[i]} for i in range(3)]
+                    ranked = self.rank_experiments(hyps, candidate_assays=avail, cost_weight_lambda=0.05)
+                    chosen_id = ranked["recommended_experiment"]["experiment_id"]
+                    chosen = next(a for a in avail if a["experiment_id"] == chosen_id)
+                elif policy == "lowest_cost":
+                    chosen = min(avail, key=lambda a: float(a.get("cost_units", 1.0)))
+                else:
+                    chosen = rng.choice(avail)
+
+                used_ids.add(chosen["experiment_id"])
+                total_cost += float(chosen.get("cost_units", 1.0))
+                eig_step = self.compute_eig(probs, chosen["likelihood_positive"])["eig_bits"]
+                total_eig += eig_step
+
+                # Ground-truth deterministic/probabilistic readout under H* (zero future leakage)
+                p_obs_pos = float(chosen["likelihood_positive"][true_hypothesis_idx])
+                observed_positive = p_obs_pos >= 0.50
+                upd = self.ingest_experimental_result(probs, chosen["likelihood_positive"], observed_positive)
+                probs = upd["posterior_probabilities"]
+                if steps_to_thresh is None and probs[true_hypothesis_idx] >= confidence_threshold:
+                    steps_to_thresh = step_idx
+
+            return {
+                "final_true_posterior": round(probs[true_hypothesis_idx], 4),
+                "steps_to_threshold": steps_to_thresh,
+                "total_cost_units": round(total_cost, 2),
+                "cumulative_eig_bits": round(total_eig, 4),
+                "eig_per_cost": round(total_eig / max(0.1, total_cost), 4),
+                "reached_threshold": steps_to_thresh is not None,
+            }
+
+        edale_res = _simulate_policy("edale_eig")
+        cost_res = _simulate_policy("lowest_cost")
+        rand_res = _simulate_policy("random")
+        return {
+            "replay_protocol": "sequential_closed_loop_temporal_masked",
+            "true_hypothesis_idx": true_hypothesis_idx,
+            "edale_cost_adjusted_eig": edale_res,
+            "lowest_cost_baseline": cost_res,
+            "random_baseline": rand_res,
+            "edale_beats_random_posterior": edale_res["final_true_posterior"] >= rand_res["final_true_posterior"],
+        }
+
 
 edale_engine = ExperimentalDesignActiveLearningEngine()

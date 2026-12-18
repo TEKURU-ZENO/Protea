@@ -1,0 +1,91 @@
+{
+  "model_id": "pim1_siamese_esm2_v1",
+  "version": "1.0.0",
+  "training_status": "trained_checkpoint_verified",
+  "checkpoint_path": "models/checkpoints/pim1_siamese_esm2_v1.pt",
+  "checkpoint_sha256": "94004f33bb5fe0acca303439a5216481301b3215b8e33d5ab26942dfede98ed8",
+  "training_dataset": "STRING_v12_Human_2000",
+  "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+  "architecture": "SiamesePairESM2 (640 -> 256 -> 128 shared encoder + Hadamard/Diff/Mean MLP)",
+  "calibration_method": "validation_temperature_scaling (T=1.3724)",
+  "primary_split": "sequence_cluster_disjoint + degree_matched_hard_negatives",
+  "metrics": {
+    "auroc": 0.7829,
+    "auprc": 0.777,
+    "mcc": 0.4126,
+    "f1": 0.7189,
+    "precision_at_10pct": 0.8871,
+    "recall_at_10pct": 0.1776,
+    "brier_score": 0.19,
+    "log_loss": 0.5583,
+    "ece": 0.0229,
+    "calibration_slope": 0.9459,
+    "calibration_intercept": 0.0357,
+    "temperature": 1.3724,
+    "ci_95": {
+      "auroc": {
+        "low": 0.7667,
+        "high": 0.7979
+      },
+      "auprc": {
+        "low": 0.7579,
+        "high": 0.7941
+      }
+    }
+  },
+  "cross_species_zero_shot": {
+    "mouse_10090": {
+      "sample_size": 6000,
+      "siamese_esm2": {
+        "auroc": 0.7731,
+        "auprc": 0.7721,
+        "mcc": 0.4004,
+        "f1": 0.7226,
+        "precision_at_10pct": 0.9217,
+        "recall_at_10pct": 0.1843,
+        "brier_score": 0.1997,
+        "log_loss": 0.5929,
+        "ece": 0.0642,
+        "calibration_slope": 1.1562,
+        "calibration_intercept": -0.0804,
+        "ci_95": {
+          "auroc": {
+            "low": 0.7606,
+            "high": 0.7838
+          },
+          "auprc": {
+            "low": 0.7592,
+            "high": 0.7833
+          }
+        }
+      }
+    },
+    "yeast_4932": {
+      "sample_size": 6000,
+      "siamese_esm2": {
+        "auroc": 0.7596,
+        "auprc": 0.7168,
+        "mcc": 0.4196,
+        "f1": 0.7315,
+        "precision_at_10pct": 0.7717,
+        "recall_at_10pct": 0.1543,
+        "brier_score": 0.1981,
+        "log_loss": 0.5808,
+        "ece": 0.0446,
+        "calibration_slope": 1.1029,
+        "calibration_intercept": 0.0371,
+        "ci_95": {
+          "auroc": {
+            "low": 0.748,
+            "high": 0.7712
+          },
+          "auprc": {
+            "low": 0.7028,
+            "high": 0.7334
+          }
+        }
+      }
+    }
+  },
+  "maturity_level": "L2"
+}
