@@ -167,6 +167,18 @@ def test_biel_m1_single_calibration_inductive_and_replay(monkeypatch):
     assert ind_art["payload"]["prediction"]["details"]["inductive_sequence_used"] is True
     assert ind_art["payload"]["feature_trace"]["pipeline_stage"] == "M1.1_live_esm2_sequence_encoding"
 
+    # P0-01 regression: unindexed protein without explicit protein_b MUST fail loudly, never substitute TP53
+    missing_partner_res = client.post(
+        "/api/v1/execution/m1/protein-to-interactome",
+        json={
+            "protein_a": "NOVEL_SYNTH_KINASE",
+            "sequence": "MAALSGGGGGGAEPGQALFNGDMEPEAGAGAGAAASSAADPAIPEEVWNIKQMIK",
+            "top_k": 3,
+        },
+    )
+    assert missing_partner_res.status_code == 400
+    assert "Explicit 'protein_b' is required" in missing_partner_res.json()["detail"]
+
 
 def test_biel_m2_m3_m4_m5_workflows_including_mapk_fix():
     # P0-04 + M3: mapk_simulation

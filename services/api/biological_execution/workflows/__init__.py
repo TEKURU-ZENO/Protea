@@ -147,7 +147,17 @@ def run_protein_to_interactome_m1(
         neighbors = []
         latent_dim = 64
 
-    target_partner = protein_b or (neighbors[0].protein_symbol if neighbors else "TP53")
+    if protein_b:
+        target_partner = protein_b
+        partner_selection_mode = "explicit_partner"
+    elif neighbors:
+        target_partner = neighbors[0].protein_symbol
+        partner_selection_mode = "top_indexed_latent_neighbor"
+    else:
+        raise ValueError(
+            f"Explicit 'protein_b' is required when focal protein '{protein_a}' has no indexed "
+            "interactome neighbors; PROTEA prohibits silent target substitution."
+        )
 
     if inductive_vec is not None:
         pred_out = bifm_foundation_model.predict_link_inductive(
@@ -194,6 +204,7 @@ def run_protein_to_interactome_m1(
         inputs_summary={
             "protein_a": protein_a,
             "protein_b": target_partner,
+            "partner_selection_mode": partner_selection_mode,
             "top_k": top_k,
             "inductive_sequence_supplied": sequence_override is not None,
         },
@@ -246,6 +257,7 @@ def run_protein_to_interactome_m1(
         ),
         details={
             "raw_logit": pred_out.raw_logit,
+            "partner_selection_mode": partner_selection_mode,
             "ground_truth_in_string": pred_out.ground_truth_in_string,
             "confidence_tier": pred_out.confidence_tier,
             "interaction_type_status": "not_independently_trained",

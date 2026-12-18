@@ -43,7 +43,7 @@ jobs:
 
       - name: Install dependencies (API + Scientific ML Stack + Test Suite)
         run: |
-          uv pip install --system --index-url https://download.pytorch.org/whl/cpu torch
+          uv pip install --system --index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<2.15"
           uv pip install --system -r services/api/pyproject.toml
           uv pip install --system torch-geometric numpy pandas scipy scikit-learn networkx pytest pytest-asyncio httpx
 
