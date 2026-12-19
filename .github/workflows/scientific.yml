@@ -49,7 +49,7 @@ jobs:
 
       - name: Verify Dataset Manifests & Provenance Checksums
         run: |
-          PYTHONPATH=. python -c "import json, hashlib, glob; [assert_sha := hashlib.sha256(open(m['source_path'], 'rb').read()).hexdigest() == m['file_sha256'] for p in glob.glob('datasets/manifests/*.json') for m in [json.load(open(p))] if not print('Verified manifest:', p, hashlib.sha256(open(m['source_path'], 'rb').read()).hexdigest() == m['file_sha256'])]; print('All dataset manifests SHA-verified')"
+          PYTHONPATH=. python -c "import json, hashlib, glob; [(_sha := hashlib.sha256(open(m['source_path'], 'rb').read()).hexdigest(), (_sha == m['file_sha256']) or (_ for _ in ()).throw(AssertionError(p)), print('Verified:', p, _sha[:12])) for p in sorted(glob.glob('datasets/manifests/*_manifest.json')) for m in [json.load(open(p))]]; ext = json.load(open('datasets/provenance/external_sources_manifest.json')); print('External sources recorded:', sorted(ext['sources'].keys()))"
 
       - name: Run Scientific Validation & Leakage Test Suite
         run: |
