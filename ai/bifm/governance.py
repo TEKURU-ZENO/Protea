@@ -1,19 +1,26 @@
 """
-PROTEA Section 12 & 13 — Durable Model Governance & Maturity Registry (L0-L4)
-Enforces explicit L0-L4 maturity tiers, durable SQLite audit trail with reviewer/timestamp/
-checkpoint/dataset/benchmark manifests, synthetic-benchmark promotion blocks, and rollback.
+PROTEA WP-06 — Durable, Tamper-Evident Model Governance & Maturity Registry (L0-L4)
+Enforces:
+  - Synchronized model cards bound to exact checkpoint & benchmark manifest hashes
+  - Reviewer identity validation (rejects anonymous/placeholder/bot strings)
+  - Cryptographic hash-chained SQLite audit trail (`prev_event_hash` -> `event_sha256`) + `verify_audit_chain()`
+  - Separation between Scientific Maturity (L0-L4) and Release Approval (`approve_research_release`)
+  - Synthetic-benchmark promotion blocks and audited rollback.
 """
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import hashlib
 import os
 import sqlite3
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
 
 from packages.biological_contracts import MaturityLevel, ModelCardGovernance
+
+_DISALLOWED_REVIEWERS = {"anonymous", "anon", "unknown", "auto", "system", "bot", "none", "test_auto", "n/a"}
 
 
 def _sha256_file_if_exists(path: str) -> Optional[str]:
@@ -26,8 +33,57 @@ def _sha256_file_if_exists(path: str) -> Optional[str]:
     return h.hexdigest()
 
 
+def _compute_event_hash(
+    event_id: str,
+    model_id: str,
+    action: str,
+    prev_level: str,
+    new_level: str,
+    approved_by: str,
+    reviewer_role: str,
+    rationale: str,
+    evidence_tier: str,
+    checkpoint_sha256: str,
+    dataset_version: str,
+    benchmark_version: str,
+    created_at: str,
+    prev_event_hash: str,
+) -> str:
+    payload = "|".join(
+        [
+            event_id,
+            model_id,
+            action,
+            prev_level,
+            new_level,
+            approved_by,
+            reviewer_role,
+            rationale,
+            evidence_tier,
+            checkpoint_sha256,
+            dataset_version,
+            benchmark_version,
+            created_at,
+            prev_event_hash,
+        ]
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _validate_reviewer(approved_by: str, rationale: str) -> str:
+    name = (approved_by or "").strip()
+    if len(name) < 3 or name.lower() in _DISALLOWED_REVIEWERS:
+        raise ValueError(
+            f"Invalid or unauthenticated reviewer identity '{approved_by}'. "
+            "Authenticated human reviewer identifier and rationale are required."
+        )
+    if not (rationale or "").strip() or len(rationale.strip()) < 6:
+        raise ValueError("Detailed scientific rationale (>= 6 chars) is required.")
+    return name
+
+
 class ModelGovernanceRegistry:
-    """Durable SQLite-backed governance catalog enforcing L0-L4 promotion & rollback."""
+    """Durable SQLite-backed, hash-chained governance catalog enforcing L0-L4 promotion & rollback."""
 
     def __init__(self, db_path: str = "data/artifacts/governance_ledger.db"):
         self.db_path = db_path
@@ -54,48 +110,53 @@ class ModelGovernanceRegistry:
             ),
             "pim1_siamese_esm2_v1": ModelCardGovernance(
                 model_id="pim1_siamese_esm2_v1",
-                version="1.0.0",
+                version="1.1.0",
                 maturity_level=MaturityLevel.L2_SCIENTIFICALLY_BENCHMARKED,
                 permitted_use="Cold-start sequence-only physical PPI candidate scoring across human, mouse, and yeast proteins.",
                 checkpoint_sha256=pim1_sha,
-                supported_input_domain="Pairs of 640-dim ESM-2 protein representations evaluated under sequence_cluster_disjoint splits.",
+                supported_input_domain="Pairs of 640-dim ESM-2 protein representations evaluated under full-pool BLOSUM62 + UniProt Pfam family_disjoint splits.",
                 unsupported_input_domain="Quantitative binding affinity K_D or sub-residue docking geometry.",
-                calibration_status="temperature_scaling_val_fitted (T=1.3724, ECE=0.0229)",
-                uncertainty_method="Validation-fitted Temperature Scaling + 95% bootstrap AUROC CI [0.7667, 0.7979]",
-                known_failure_modes=["Cold-start accuracy drops relative to transductive graph hubs without interactome neighborhood"],
+                calibration_status="temperature_scaling_val_fitted (T=2.4392, family_disjoint AUROC=0.8412 [0.8303, 0.8511], ECE=0.1175)",
+                uncertainty_method="Validation-fitted Temperature Scaling + 95% stratified bootstrap CI",
+                known_failure_modes=[
+                    "Cold-start accuracy trails transductive graph hubs when interactome neighborhood is absent",
+                    "Mouse/yeast zero-shot AUROC drops modestly across distant taxonomic orthologs (0.7389 Mouse, 0.7222 Yeast)",
+                ],
                 release_approved=False,
             ),
             "caie_context_mlp_v2": ModelCardGovernance(
                 model_id="caie_context_mlp_v2",
                 version="2.0.0",
                 maturity_level=MaturityLevel.L2_SCIENTIFICALLY_BENCHMARKED,
-                permitted_use="Context-conditioned experimental PPI filtering across co-expression/localization signals.",
+                permitted_use="Tissue- and compartment-conditioned PPI experimental assay support prioritization.",
                 checkpoint_sha256=caie2_sha,
-                supported_input_domain="ESM-2 protein pairs + STRING sub-evidence/compartment context descriptors.",
-                unsupported_input_domain="Unseen clinical biopsies lacking expression measurements.",
-                calibration_status="temperature_scaling_val_fitted (T=2.2077, ECE=0.0487)",
-                uncertainty_method="Validation Temperature Scaling + context-blind ablation gap tracking",
-                known_failure_modes=["Trained on STRING sub-evidence channels rather than primary clinical proteomics cohorts"],
+                supported_input_domain="ESM-2 pairs + HPA Consensus Tissue RNA (35 train / 16 held-out tissues), HPA Subcellular IF & Single-Cell expression.",
+                unsupported_input_domain="Primary patient clinical biopsies lacking tissue expression profiles.",
+                calibration_status="temperature_scaling_val_fitted (T=2.896, tissue-disjoint AUROC=0.6550 [0.5911, 0.7054], ECE=0.0755)",
+                uncertainty_method="Validation Temperature Scaling + context-blind ablation gap tracking (0.6550 vs 0.5885)",
+                known_failure_modes=["Tissue-disjoint HPA AUROC shows context conditioning helps modestly (0.655 vs 0.516 co-expression baseline)"],
                 release_approved=False,
             ),
             "unified_bifm_v1": ModelCardGovernance(
                 model_id="unified_bifm_v1",
-                version="1.0.0",
+                version="2.0.0",
                 maturity_level=MaturityLevel.L2_SCIENTIFICALLY_BENCHMARKED,
-                permitted_use="Multimodal sequence-interactome representation, cross-modal retrieval, and missing-modality PPI inference.",
+                permitted_use="Leakage-free multimodal sequence/graph/domain/HPA representation, cross-modal retrieval, and inductive cross-species PPI inference.",
                 checkpoint_sha256=ubifm_sha,
-                supported_input_domain="Aligned 640-dim ESM-2 + 24-dim biochemical + 64-dim GatedDualSAGE representations (supports missing interactome).",
-                unsupported_input_domain="Replacement of specialist GatedDualSAGE on transductive links or wet-lab proof.",
-                calibration_status="temperature_scaling_val_fitted (T=2.7843, ECE=0.0654)",
-                uncertainty_method="25% modality-dropout robustness + InfoNCE retrieval calibration",
-                known_failure_modes=["Transductive static PPI still led by specialist GatedDualSAGE (0.9867 vs 0.9456 multimodal disjoint)"],
+                supported_input_domain="ESM-2+biochem (664d) + train-only GraphSAGE (64d, 0 test-edge leakage) + UniProt Pfam/PTM (9d) + HPA Context (64d).",
+                unsupported_input_domain="Replacement of specialist GatedDualSAGE on transductive static links or clinical diagnosis.",
+                calibration_status="temperature_scaling_val_fitted (T=5.4664, leakage-free multimodal AUROC=0.8067 [0.7959, 0.8177], ECE=0.0690)",
+                uncertainty_method="Modality-dropout robustness (AUROC 0.8036 drop-graph; 0.7858 seq-only) + InfoNCE HPA retrieval (R@10=0.170 vs 0.025 chance)",
+                known_failure_modes=[
+                    "On same-species human family_disjoint pairs, dedicated Phase 2 Siamese ESM-2 remains stronger (0.8412 vs 0.8067); UnifiedBIFMv2 excels on Mouse zero-shot transfer (0.7729 vs 0.7389)",
+                ],
                 release_approved=False,
             ),
             "caie_context_interactome_v1": ModelCardGovernance(
                 model_id="caie_context_interactome_v1",
                 version="1.0.0",
                 maturity_level=MaturityLevel.L1_TECHNICALLY_VERIFIED,
-                permitted_use="Rule-based context-conditioned hypothesis prototype (requires tissue-disjoint dataset before L2+).",
+                permitted_use="Rule-based context-conditioned hypothesis overlay (superseded for empirical scoring by caie_context_mlp_v2).",
                 checkpoint_sha256="rule_engine_no_learned_weights",
                 supported_input_domain="Structured ContextRecord queries over curated signaling genes.",
                 unsupported_input_domain="Quantitative patient stratification or tissue-disjoint empirical claims.",
@@ -108,24 +169,29 @@ class ModelGovernanceRegistry:
                 model_id="unified_bifm_fusion_v2",
                 version="2.0.0",
                 maturity_level=MaturityLevel.L0_PROTOTYPE,
-                permitted_use="Untrained cross-modal shared/private fusion architecture prototype; specialist GatedDualSAGE remains active.",
+                permitted_use="Untrained runtime fusion helper prototype; trained weights live in unified_bifm_v1 checkpoint.",
                 checkpoint_sha256="untrained_fixed_seed_42",
                 supported_input_domain="Aligned biochemical (24d) + interactome (64d) + SHA-256 context (8d) tensors.",
                 unsupported_input_domain="Production link prediction or downstream clinical/biological claims.",
                 calibration_status="Requires large-corpus training and task-head calibration prior to L2/L3 promotion",
                 uncertainty_method="Modality-dropout variance & specialist baseline comparison",
-                known_failure_modes=["Architecture prototype only; not trained on large multimodal biological corpus"],
+                known_failure_modes=["Architecture helper only; use unified_bifm_v1 checkpoint for trained multimodal predictions"],
                 release_approved=False,
             ),
         }
         self._init_db()
         self._sync_from_db()
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextlib.contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
         os.makedirs(os.path.dirname(self.db_path) or ".", exist_ok=True)
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
-        return conn
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def _init_db(self) -> None:
         with self._connect() as conn:
@@ -154,10 +220,17 @@ class ModelGovernanceRegistry:
                     checkpoint_sha256 TEXT NOT NULL,
                     dataset_version TEXT NOT NULL,
                     benchmark_version TEXT NOT NULL,
-                    created_at TEXT NOT NULL
+                    created_at TEXT NOT NULL,
+                    prev_event_hash TEXT DEFAULT 'GENESIS',
+                    event_sha256 TEXT DEFAULT ''
                 )
                 """
             )
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(governance_events)").fetchall()}
+            if "prev_event_hash" not in cols:
+                conn.execute("ALTER TABLE governance_events ADD COLUMN prev_event_hash TEXT DEFAULT 'GENESIS'")
+            if "event_sha256" not in cols:
+                conn.execute("ALTER TABLE governance_events ADD COLUMN event_sha256 TEXT DEFAULT ''")
 
     def _sync_from_db(self) -> None:
         with self._connect() as conn:
@@ -176,15 +249,57 @@ class ModelGovernanceRegistry:
         with self._connect() as conn:
             if model_id:
                 rows = conn.execute(
-                    "SELECT * FROM governance_events WHERE model_id = ? ORDER BY created_at DESC LIMIT ?",
+                    "SELECT * FROM governance_events WHERE model_id = ? ORDER BY rowid DESC LIMIT ?",
                     (model_id, limit),
                 ).fetchall()
             else:
                 rows = conn.execute(
-                    "SELECT * FROM governance_events ORDER BY created_at DESC LIMIT ?",
+                    "SELECT * FROM governance_events ORDER BY rowid DESC LIMIT ?",
                     (limit,),
                 ).fetchall()
             return [dict(r) for r in rows]
+
+    def verify_audit_chain(self) -> Dict[str, Any]:
+        """Verifies the SHA-256 cryptographic hash chain across all governance audit events."""
+        with self._connect() as conn:
+            rows = conn.execute("SELECT * FROM governance_events ORDER BY rowid ASC").fetchall()
+        expected_prev = "GENESIS"
+        checked = 0
+        for r in rows:
+            ev = dict(r)
+            if not ev.get("event_sha256"):
+                # Legacy unchained row pre-WP06
+                expected_prev = ev.get("event_sha256") or expected_prev
+                continue
+            if ev.get("prev_event_hash") != expected_prev:
+                return {"chain_intact": False, "tampered_event_id": ev["event_id"], "events_verified": checked}
+            recomputed = _compute_event_hash(
+                ev["event_id"],
+                ev["model_id"],
+                ev["action"],
+                ev["previous_level"],
+                ev["new_level"],
+                ev["approved_by"],
+                ev["reviewer_role"],
+                ev["rationale"],
+                ev["evidence_tier"],
+                ev["checkpoint_sha256"],
+                ev["dataset_version"],
+                ev["benchmark_version"],
+                ev["created_at"],
+                ev["prev_event_hash"],
+            )
+            if recomputed != ev["event_sha256"]:
+                return {"chain_intact": False, "tampered_event_id": ev["event_id"], "events_verified": checked}
+            expected_prev = recomputed
+            checked += 1
+        return {"chain_intact": True, "events_verified": checked, "head_hash": expected_prev}
+
+    def _latest_event_hash(self, conn: sqlite3.Connection) -> str:
+        row = conn.execute("SELECT event_sha256 FROM governance_events ORDER BY rowid DESC LIMIT 1").fetchone()
+        if row and row["event_sha256"]:
+            return str(row["event_sha256"])
+        return "GENESIS"
 
     def promote_maturity(
         self,
@@ -200,13 +315,11 @@ class ModelGovernanceRegistry:
     ) -> Dict[str, Any]:
         if model_id not in self._cards:
             raise KeyError(f"Model '{model_id}' not registered in governance catalog.")
-        if not approved_by.strip() or not rationale.strip():
-            raise ValueError("Authenticated reviewer identity and rationale are required.")
+        reviewer = _validate_reviewer(approved_by, rationale)
 
         card = self._cards[model_id]
         prev_level = card.maturity_level
 
-        # Section 13: Never promote synthetic/prototype-only benchmarks into L2+ or L3+
         if target_level in (
             MaturityLevel.L2_SCIENTIFICALLY_BENCHMARKED,
             MaturityLevel.L3_INDEPENDENTLY_VALIDATED,
@@ -217,7 +330,6 @@ class ModelGovernanceRegistry:
                 "independent empirical dataset benchmarks are required."
             )
 
-        # Calibration & artifact hash gate for L3/L4
         if target_level in (
             MaturityLevel.L3_INDEPENDENTLY_VALIDATED,
             MaturityLevel.L4_PRODUCTION_RELEASED,
@@ -241,6 +353,23 @@ class ModelGovernanceRegistry:
         effective_sha = checkpoint_sha256 or card.checkpoint_sha256 or ""
 
         with self._connect() as conn:
+            prev_hash = self._latest_event_hash(conn)
+            ev_hash = _compute_event_hash(
+                event_id,
+                model_id,
+                "PROMOTE",
+                prev_level.value,
+                card.maturity_level.value,
+                reviewer,
+                reviewer_role.strip(),
+                rationale.strip(),
+                evidence_tier,
+                effective_sha,
+                dataset_version,
+                benchmark_version,
+                now,
+                prev_hash,
+            )
             conn.execute(
                 """
                 INSERT INTO governance_state (model_id, maturity_level, release_approved, updated_at)
@@ -257,8 +386,8 @@ class ModelGovernanceRegistry:
                 INSERT INTO governance_events (
                     event_id, model_id, action, previous_level, new_level, approved_by,
                     reviewer_role, rationale, evidence_tier, checkpoint_sha256,
-                    dataset_version, benchmark_version, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    dataset_version, benchmark_version, created_at, prev_event_hash, event_sha256
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     event_id,
@@ -266,7 +395,7 @@ class ModelGovernanceRegistry:
                     "PROMOTE",
                     prev_level.value,
                     card.maturity_level.value,
-                    approved_by.strip(),
+                    reviewer,
                     reviewer_role.strip(),
                     rationale.strip(),
                     evidence_tier,
@@ -274,6 +403,8 @@ class ModelGovernanceRegistry:
                     dataset_version,
                     benchmark_version,
                     now,
+                    prev_hash,
+                    ev_hash,
                 ),
             )
         return {
@@ -282,15 +413,15 @@ class ModelGovernanceRegistry:
             "previous_maturity": prev_level.value,
             "new_maturity": card.maturity_level.value,
             "release_approved": card.release_approved,
-            "approved_by": approved_by.strip(),
+            "approved_by": reviewer,
+            "event_sha256": ev_hash,
             "created_at": now,
         }
 
     def rollback_maturity(self, model_id: str, approved_by: str, rationale: str) -> Dict[str, Any]:
         if model_id not in self._cards:
             raise KeyError(f"Model '{model_id}' not registered in governance catalog.")
-        if not approved_by.strip() or not rationale.strip():
-            raise ValueError("Reviewer identity and rationale required for rollback.")
+        reviewer = _validate_reviewer(approved_by, rationale)
 
         events = self.list_audit_events(model_id=model_id, limit=1)
         if not events:
@@ -309,6 +440,23 @@ class ModelGovernanceRegistry:
         event_id = f"gov-{uuid.uuid4().hex[:12]}"
 
         with self._connect() as conn:
+            prev_hash = self._latest_event_hash(conn)
+            ev_hash = _compute_event_hash(
+                event_id,
+                model_id,
+                "ROLLBACK",
+                prev_level.value,
+                card.maturity_level.value,
+                reviewer,
+                "release_engineer",
+                rationale.strip(),
+                latest["evidence_tier"],
+                latest["checkpoint_sha256"],
+                latest["dataset_version"],
+                latest["benchmark_version"],
+                now,
+                prev_hash,
+            )
             conn.execute(
                 """
                 INSERT INTO governance_state (model_id, maturity_level, release_approved, updated_at)
@@ -325,8 +473,8 @@ class ModelGovernanceRegistry:
                 INSERT INTO governance_events (
                     event_id, model_id, action, previous_level, new_level, approved_by,
                     reviewer_role, rationale, evidence_tier, checkpoint_sha256,
-                    dataset_version, benchmark_version, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    dataset_version, benchmark_version, created_at, prev_event_hash, event_sha256
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     event_id,
@@ -334,7 +482,7 @@ class ModelGovernanceRegistry:
                     "ROLLBACK",
                     prev_level.value,
                     card.maturity_level.value,
-                    approved_by.strip(),
+                    reviewer,
                     "release_engineer",
                     rationale.strip(),
                     latest["evidence_tier"],
@@ -342,6 +490,8 @@ class ModelGovernanceRegistry:
                     latest["dataset_version"],
                     latest["benchmark_version"],
                     now,
+                    prev_hash,
+                    ev_hash,
                 ),
             )
         return {
@@ -349,7 +499,8 @@ class ModelGovernanceRegistry:
             "model_id": model_id,
             "rolled_back_from": prev_level.value,
             "restored_maturity": card.maturity_level.value,
-            "approved_by": approved_by.strip(),
+            "approved_by": reviewer,
+            "event_sha256": ev_hash,
             "created_at": now,
         }
 

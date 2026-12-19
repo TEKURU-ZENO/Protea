@@ -1,0 +1,17 @@
+protocol_id: wp06_biel_replay_governance_and_release_v1
+version: 1.0.0
+objective: >
+  Validate end-to-end execution of all six BIEL workflows (A-F) on real external biological inputs,
+  verify cryptographic tamper-evident governance audit chains and authenticated reviewer gates,
+  and synchronize all release documentation and reproduction commands.
+workflows_verified:
+  - protein_to_interactome (HRAS sequence from STRING v12 / UniProt)
+  - structure_to_mechanism (RCSB PDB 4G0N HRAS-RAF1 crystal structure)
+  - mutation_to_interaction_rewiring (BRAF V600E with downstream MAP2K1 check)
+  - context_to_dynamic_interactome (EGFR/GRB2/ERBB3/AKT1 Lung + Osimertinib)
+  - perturbation_to_mechanism (EGFR inhibition causal cascade)
+  - hypothesis_to_experiment (Human-gated EDALE Bayesian assay ranking)
+governance_invariants:
+  - Anonymous or bot reviewer identities must be rejected.
+  - SQLite governance ledger must pass full SHA-256 hash-chain verification (`verify_audit_chain`).
+  - L2 scientific maturity remains separate from L3/L4 release approval (`release_approved=False` until external replication).

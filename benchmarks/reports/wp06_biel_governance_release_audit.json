@@ -1,0 +1,131 @@
+{
+  "manifest": {
+    "benchmark_id": "wp06_biel_replay_and_governance_audit",
+    "benchmark_version": "1.0.0",
+    "git_commit_sha": "44b8ba2",
+    "dataset_versions": {
+      "RCSB_4G0N": "crystal",
+      "STRING_v12_Human": "STRING_v12.0"
+    },
+    "dataset_manifest_hashes": {
+      "STRING_v12_Human_2000": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
+    },
+    "protein_identifier_mapping_version": "canonical_isoform_stripped",
+    "split_definition": "end_to_end_real_input_replay",
+    "homology_cluster_version": "n/a",
+    "negative_sampling_policy": "n/a",
+    "model_id": "biel_orchestrator_and_governance_v2",
+    "model_checkpoint_hash": "cryptographic_audit_chain_verified",
+    "hyperparameters": {},
+    "random_seed": 42,
+    "hardware_and_software_versions": {
+      "biel": "1.0.0"
+    },
+    "metrics": {
+      "workflows_a_to_f_replayed": {
+        "protein_to_interactome": {
+          "artifact_id": "art-2ecd461280ca1017",
+          "content_sha256": "eb148e89bafc530cad14055cf861d0c972f92d22d1161f82a022c82a8ae45697",
+          "evidence_class": "predicted",
+          "summary": "M1 Protein-to-Interactome completed for HRAS <-> BRAF (raw=0.9698, calibrated=0.952)."
+        },
+        "structure_to_mechanism": {
+          "artifact_id": "art-74c0a5b06345a2c5",
+          "content_sha256": "6c2d7cd8aaff9dec2be9879d945f352705ce26a7a596590e6f4f71a42ffe374e",
+          "evidence_class": "inferred",
+          "summary": "SAII evaluated structural interface plausibility 0.15 for HRAS-RAF1."
+        },
+        "mutation_to_interaction_rewiring": {
+          "artifact_id": "art-bd68d988a40e5dc3",
+          "content_sha256": "8db130ca3f90713a0163ad4796576a3c19629ec115524c325f9bf6967109c371",
+          "evidence_class": "predicted",
+          "summary": "M4 Variant-to-Therapeutic hypothesis generated for BRAF V600E (class=None, computational hypothesis only)."
+        },
+        "context_to_dynamic_interactome": {
+          "artifact_id": "art-8cbdd08a9082509a",
+          "content_sha256": "4eeab01ba0443e74a3fcd83ea8e109b6ba2d28851c8d659a60d02597c356a4cf",
+          "evidence_class": "inferred",
+          "summary": "Generated 4 dynamic interactome snapshots in Lung."
+        },
+        "perturbation_to_mechanism": {
+          "artifact_id": "art-59c8d4e9c1f37500",
+          "content_sha256": "2811d348b9cb5619c6067762184ddb90a35770c3f7746f204f15f541e04a4ae5",
+          "evidence_class": "inferred",
+          "summary": "CPIE do-intervention completed for EGFR (11 downstream targets)."
+        },
+        "hypothesis_to_experiment": {
+          "artifact_id": "art-b084d2f513176b99",
+          "content_sha256": "8fca22eab91c0ab862f9c9c13ca75c2737b599a0b442b6b53000eae0100535bc",
+          "evidence_class": "inferred",
+          "summary": "EDALE selected EXP-PHOSPHO-WB for maximum information gain."
+        }
+      },
+      "rcsb_4g0n_hras_raf1_geometry": {
+        "residue_contact_count": 40,
+        "hydrogen_bond_count": 8,
+        "bsa_estimate_A2": 1950.0
+      },
+      "job_idempotency_verified": true,
+      "human_approval_gate_verified": true,
+      "anonymous_reviewer_blocked": true,
+      "governance_hash_chain_verified": {
+        "chain_intact": true,
+        "events_verified": 2,
+        "head_hash": "a6e2412fc26fce05b66ba8c5def5c7b523befad243d46dfe2cc828b2adbd359a"
+      }
+    },
+    "confidence_intervals": {},
+    "calibration_results": {},
+    "failure_cases": [],
+    "limitations": [],
+    "evidence_tier": "integration_and_governance_verification",
+    "manifest_sha256": "232187819b8f324c0d8d87eb882fbfe3dd859b6077178e3751ba950229277524",
+    "code_commit": "44b8ba2",
+    "replay_command": "python training/external_validation/run_wp06_biel_replay.py"
+  },
+  "sample_predictions_count": 6,
+  "full_predictions_artifact": {
+    "path": "benchmarks/reports/predictions/wp06_biel_governance_release_audit_predictions.jsonl.gz",
+    "sha256": "79ade08dfd8c0bc9dc940af2d4f811493c5aee0ad979bb21bd0e3a0229ffaaba",
+    "record_count": 6,
+    "format": "jsonl.gz"
+  },
+  "per_example_predictions_preview": [
+    {
+      "workflow_name": "protein_to_interactome",
+      "artifact_id": "art-2ecd461280ca1017",
+      "content_sha256": "eb148e89bafc530cad14055cf861d0c972f92d22d1161f82a022c82a8ae45697",
+      "summary": "M1 Protein-to-Interactome completed for HRAS <-> BRAF (raw=0.9698, calibrated=0.952)."
+    },
+    {
+      "workflow_name": "structure_to_mechanism",
+      "artifact_id": "art-74c0a5b06345a2c5",
+      "content_sha256": "6c2d7cd8aaff9dec2be9879d945f352705ce26a7a596590e6f4f71a42ffe374e",
+      "summary": "SAII evaluated structural interface plausibility 0.15 for HRAS-RAF1."
+    },
+    {
+      "workflow_name": "mutation_to_interaction_rewiring",
+      "artifact_id": "art-bd68d988a40e5dc3",
+      "content_sha256": "8db130ca3f90713a0163ad4796576a3c19629ec115524c325f9bf6967109c371",
+      "summary": "M4 Variant-to-Therapeutic hypothesis generated for BRAF V600E (class=None, computational hypothesis only)."
+    },
+    {
+      "workflow_name": "context_to_dynamic_interactome",
+      "artifact_id": "art-8cbdd08a9082509a",
+      "content_sha256": "4eeab01ba0443e74a3fcd83ea8e109b6ba2d28851c8d659a60d02597c356a4cf",
+      "summary": "Generated 4 dynamic interactome snapshots in Lung."
+    },
+    {
+      "workflow_name": "perturbation_to_mechanism",
+      "artifact_id": "art-59c8d4e9c1f37500",
+      "content_sha256": "2811d348b9cb5619c6067762184ddb90a35770c3f7746f204f15f541e04a4ae5",
+      "summary": "CPIE do-intervention completed for EGFR (11 downstream targets)."
+    },
+    {
+      "workflow_name": "hypothesis_to_experiment",
+      "artifact_id": "art-b084d2f513176b99",
+      "content_sha256": "8fca22eab91c0ab862f9c9c13ca75c2737b599a0b442b6b53000eae0100535bc",
+      "summary": "EDALE selected EXP-PHOSPHO-WB for maximum information gain."
+    }
+  ]
+}

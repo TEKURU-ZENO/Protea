@@ -26,6 +26,7 @@ from benchmarks.core.leakage_auditor import audit_split_integrity
 from benchmarks.core.metrics import expected_calibration_error
 from benchmarks.core.negative_sampling import sample_partition_negatives
 from benchmarks.core.split_policy import aligned_sequence_identity, split_interactome_disjoint
+from packages.biological_contracts import MaturityLevel
 from services.api.biological_execution import execution_orchestrator
 
 
@@ -184,3 +185,39 @@ def test_phase10_workflows_a_to_f_and_phase11_unified_bifm(tmp_path):
     gov = ModelGovernanceRegistry(db_path=str(tmp_path / "gov_p11.db"))
     card_ids = {c["model_id"] for c in gov.list_cards()}
     assert {"graphsage_string_v1", "pim1_siamese_esm2_v1", "caie_context_mlp_v2", "unified_bifm_v1"} <= card_ids
+
+    # WP-06 governance hardening & real 4G0N PDB crystal replay
+    import gzip
+    import pytest
+
+    with pytest.raises(ValueError):
+        gov.promote_maturity(
+            "unified_bifm_v1",
+            MaturityLevel.L3_INDEPENDENTLY_VALIDATED,
+            approved_by="anonymous",
+            rationale="Unauthenticated reviewer attempt",
+            evidence_tier="leakage_free_external_multimodal_benchmark",
+            dataset_version="STRING_v12",
+            benchmark_version="wp05_v2",
+        )
+    gov.promote_maturity(
+        "unified_bifm_v1",
+        MaturityLevel.L3_INDEPENDENTLY_VALIDATED,
+        approved_by="Dr.A.Researcher",
+        rationale="Verified WP-05 leakage-free audit",
+        evidence_tier="leakage_free_external_multimodal_benchmark",
+        dataset_version="STRING_v12",
+        benchmark_version="wp05_v2",
+    )
+    gov.rollback_maturity("unified_bifm_v1", approved_by="ReleaseEng.B", rationale="Verify tamper chain")
+    assert gov.verify_audit_chain()["chain_intact"] is True
+
+    with gzip.open("datasets/raw/pdb/4G0N.pdb.gz", "rt", encoding="latin1") as pf:
+        art_real_pdb = execution_orchestrator.run_sync(
+            "structure_to_mechanism",
+            {"protein_a": "HRAS", "protein_b": "RAF1", "complex_pdb": pf.read()},
+        )
+    assert art_real_pdb.payload["structural_interface"]["coordinate_geometry"]["residue_contact_count"] > 0
+
+    wp06_rep = "benchmarks/reports/wp06_biel_governance_release_audit.json"
+    assert os.path.exists(wp06_rep)
