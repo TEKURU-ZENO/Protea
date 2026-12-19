@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
-from benchmarks.core.split_policy import aligned_sequence_identity
+from benchmarks.core.split_policy import aligned_sequence_identity, compute_blosum62_homolog_edges
 from benchmarks.split_policy import normalize_protein_identity
 
 
@@ -57,7 +57,7 @@ def audit_split_integrity(
     family_map: Optional[Dict[str, List[str]]] = None,
     identity_threshold: float = 0.30,
     min_coverage: float = 0.50,
-    max_remote_checks: int = 1200,
+    max_remote_checks: Optional[int] = None,
 ) -> Dict[str, Any]:
     mode = split_result["mode"]
     tr_n, va_n, te_n = split_result["train_nodes"], split_result["val_nodes"], split_result["test_nodes"]
@@ -97,21 +97,49 @@ def audit_split_integrity(
             family_overlap = len(tr_fams & va_fams) + len(tr_fams & te_fams) + len(va_fams & te_fams)
 
         if sequences is not None and mode in ("sequence_cluster_disjoint", "family_disjoint"):
-            cross_pairs = _shared_seed_cross_pairs(
-                list(tr_n) + list(va_n),
-                list(te_n),
-                proteins,
-                sequences,
-            )[:max_remote_checks]
-            scanned_cross_pairs = len(cross_pairs)
-            for u, v in cross_pairs:
-                su = sequences.get(normalize_protein_identity(proteins[u]), "")
-                sv = sequences.get(normalize_protein_identity(proteins[v]), "")
-                ident, cov = aligned_sequence_identity(su, sv, min_len_ratio=min_coverage)
-                if cov >= min_coverage and ident > max_cross_ident:
-                    max_cross_ident = ident
-                if ident >= identity_threshold and cov >= min_coverage:
-                    remote_homolog_leaks += 1
+            if len(proteins) >= 200 and max_remote_checks is None:
+                homolog_edges, h_summary = compute_blosum62_homolog_edges(
+                    proteins,
+                    sequences,
+                    identity_threshold=identity_threshold,
+                    min_coverage=min_coverage,
+                    max_exact_checks=None,
+                )
+                split_of: Dict[int, str] = {}
+                for i in tr_n:
+                    split_of[i] = "train"
+                for i in va_n:
+                    split_of[i] = "val"
+                for i in te_n:
+                    split_of[i] = "test"
+                scanned_cross_pairs = int(h_summary.get("length_compatible_aligned_pairs", 0))
+                for u, v, ident, cov in homolog_edges:
+                    su_sp = split_of.get(u)
+                    sv_sp = split_of.get(v)
+                    if su_sp and sv_sp and su_sp != sv_sp:
+                        if cov >= min_coverage and ident > max_cross_ident:
+                            max_cross_ident = ident
+                        if ident >= identity_threshold and cov >= min_coverage:
+                            remote_homolog_leaks += 1
+            else:
+                cross_pairs: List[Tuple[int, int]] = []
+                part_left = list(tr_n) + list(va_n)
+                part_right = list(te_n)
+                for u in part_left:
+                    for v in part_right:
+                        if u != v:
+                            cross_pairs.append((u, v))
+                if max_remote_checks is not None:
+                    cross_pairs = cross_pairs[:max_remote_checks]
+                scanned_cross_pairs = len(cross_pairs)
+                for u, v in cross_pairs:
+                    su = sequences.get(normalize_protein_identity(proteins[u]), "")
+                    sv = sequences.get(normalize_protein_identity(proteins[v]), "")
+                    ident, cov = aligned_sequence_identity(su, sv, min_len_ratio=min_coverage)
+                    if cov >= min_coverage and ident > max_cross_ident:
+                        max_cross_ident = ident
+                    if ident >= identity_threshold and cov >= min_coverage:
+                        remote_homolog_leaks += 1
 
     passed = (
         edge_overlap == 0

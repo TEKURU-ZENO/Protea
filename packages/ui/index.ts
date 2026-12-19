@@ -23,9 +23,11 @@ export function StatusBadge({
 
 export function PanelCard({
   title,
+  subtitle,
   children,
 }: {
   title: string;
+  subtitle?: string;
   children: React.ReactNode;
 }) {
   return React.createElement(
@@ -39,10 +41,20 @@ export function PanelCard({
         "h3",
         {
           key: "title",
-          className: "text-sm font-semibold text-slate-200 mb-2 font-mono",
+          className: "text-sm font-semibold text-slate-200 mb-1 font-mono",
         },
         title,
       ),
+      subtitle
+        ? React.createElement(
+            "p",
+            {
+              key: "subtitle",
+              className: "text-[11px] font-mono text-slate-400 mb-3",
+            },
+            subtitle,
+          )
+        : null,
       React.createElement("div", { key: "content" }, children),
     ],
   );

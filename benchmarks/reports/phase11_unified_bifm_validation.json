@@ -2,7 +2,7 @@
   "manifest": {
     "benchmark_id": "wp05_leakage_free_unified_bifm_v2_validation",
     "benchmark_version": "2.0.0",
-    "git_commit_sha": "12f34cf",
+    "git_commit_sha": "de928fe",
     "dataset_versions": {
       "STRING_v12_Human_2000": "STRING_v12.0",
       "UniProtKB_9606": "current",
@@ -16,7 +16,7 @@
     "homology_cluster_version": "biopython_blosum62_460k_plus_uniprot_pfam_v2",
     "negative_sampling_policy": "degree_matched_hard",
     "model_id": "unified_bifm_v1",
-    "model_checkpoint_hash": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665",
+    "model_checkpoint_hash": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
     "hyperparameters": {
       "epochs": 22,
       "latent_dim": 64,
@@ -35,144 +35,144 @@
         "cluster_overlap_count": 0,
         "pfam_interpro_family_overlap_count": 0,
         "cross_split_homolog_leaks": 0,
-        "cross_split_pairs_scanned": 1200,
-        "max_observed_cross_split_blosum62_identity": 0.2778,
-        "dropped_cross_boundary_edges": 24334,
-        "train_node_count": 1300,
-        "val_node_count": 300,
-        "test_node_count": 400,
-        "train_edge_count": 20603,
-        "val_edge_count": 2083,
-        "test_edge_count": 2579,
+        "cross_split_pairs_scanned": 898425,
+        "max_observed_cross_split_blosum62_identity": 0.0,
+        "dropped_cross_boundary_edges": 20945,
+        "train_node_count": 1377,
+        "val_node_count": 267,
+        "test_node_count": 356,
+        "train_edge_count": 25369,
+        "val_edge_count": 1038,
+        "test_edge_count": 2247,
         "leakage_free": true,
         "non_train_node_edge_degree_in_msg_passing": 0,
-        "leakage_invariance_max_abs_diff": 9.5367431640625e-7,
+        "leakage_invariance_max_abs_diff": 7.152557373046875e-7,
         "zero_test_graph_leakage_verified": true
       },
-      "training_loss_initial": 3.2952,
-      "training_loss_final": 1.4327,
+      "training_loss_initial": 4.8755,
+      "training_loss_final": 0.6785,
       "unified_bifm_v1_multimodal": {
-        "auroc": 0.8067,
-        "auprc": 0.8265,
-        "mcc": 0.4765,
-        "f1": 0.6877,
-        "precision_at_10pct": 0.969,
-        "recall_at_10pct": 0.1939,
-        "brier_score": 0.1854,
-        "log_loss": 0.5547,
-        "ece": 0.069,
-        "calibration_slope": 1.4679,
-        "calibration_intercept": 0.498,
-        "temperature": 5.4664,
+        "auroc": 0.7857,
+        "auprc": 0.8052,
+        "mcc": 0.4527,
+        "f1": 0.6527,
+        "precision_at_10pct": 0.9399,
+        "recall_at_10pct": 0.1878,
+        "brier_score": 0.1991,
+        "log_loss": 0.588,
+        "ece": 0.1148,
+        "calibration_slope": 1.0473,
+        "calibration_intercept": 0.6628,
+        "temperature": 4.8693,
         "ci_95": {
           "auroc": {
-            "low": 0.7959,
-            "high": 0.8177
+            "low": 0.7732,
+            "high": 0.7989
           },
           "auprc": {
-            "low": 0.8149,
-            "high": 0.8382
+            "low": 0.7929,
+            "high": 0.8178
           }
         }
       },
       "unified_bifm_v1_missing_interactome_dropout": {
-        "auroc": 0.8036,
-        "auprc": 0.8218,
-        "mcc": 0.4821,
-        "f1": 0.7041,
-        "precision_at_10pct": 0.9516,
-        "recall_at_10pct": 0.1904,
-        "brier_score": 0.1843,
-        "log_loss": 0.5526,
-        "ece": 0.0577,
-        "calibration_slope": 1.3887,
-        "calibration_intercept": 0.3951,
+        "auroc": 0.7819,
+        "auprc": 0.8033,
+        "mcc": 0.4431,
+        "f1": 0.6407,
+        "precision_at_10pct": 0.9443,
+        "recall_at_10pct": 0.1887,
+        "brier_score": 0.2011,
+        "log_loss": 0.5929,
+        "ece": 0.1178,
+        "calibration_slope": 1.0353,
+        "calibration_intercept": 0.6712,
         "ci_95": {
           "auroc": {
-            "low": 0.7924,
-            "high": 0.8157
+            "low": 0.7691,
+            "high": 0.7947
           },
           "auprc": {
-            "low": 0.8091,
-            "high": 0.8337
+            "low": 0.7906,
+            "high": 0.8151
           }
         }
       },
       "unified_bifm_v2_sequence_only_dropout": {
-        "auroc": 0.7858,
-        "auprc": 0.7977,
-        "mcc": 0.4426,
-        "f1": 0.6793,
-        "precision_at_10pct": 0.9167,
-        "recall_at_10pct": 0.1834,
-        "brier_score": 0.192,
-        "log_loss": 0.5692,
-        "ece": 0.0574,
-        "calibration_slope": 1.2869,
-        "calibration_intercept": 0.3544,
+        "auroc": 0.7243,
+        "auprc": 0.7487,
+        "mcc": 0.3663,
+        "f1": 0.5775,
+        "precision_at_10pct": 0.9065,
+        "recall_at_10pct": 0.1811,
+        "brier_score": 0.2262,
+        "log_loss": 0.6525,
+        "ece": 0.1306,
+        "calibration_slope": 0.8464,
+        "calibration_intercept": 0.5723,
         "ci_95": {
           "auroc": {
-            "low": 0.7747,
-            "high": 0.7982
+            "low": 0.7096,
+            "high": 0.7382
           },
           "auprc": {
-            "low": 0.7846,
-            "high": 0.8113
+            "low": 0.7321,
+            "high": 0.7624
           }
         }
       },
       "baselines_on_identical_family_disjoint_split": {
         "train_only_inductive_gated_dual_sage": {
-          "auroc": 0.7034,
-          "auprc": 0.6901,
-          "mcc": 0.1649,
-          "f1": 0.1796,
-          "precision_at_10pct": 0.7733,
-          "recall_at_10pct": 0.1547,
-          "brier_score": 0.2425,
-          "log_loss": 0.6776,
-          "ece": 0.1185,
-          "calibration_slope": 3.2864,
-          "calibration_intercept": 1.2561
+          "auroc": 0.6084,
+          "auprc": 0.6137,
+          "mcc": 0.1069,
+          "f1": 0.0946,
+          "precision_at_10pct": 0.6949,
+          "recall_at_10pct": 0.1389,
+          "brier_score": 0.2486,
+          "log_loss": 0.6903,
+          "ece": 0.0225,
+          "calibration_slope": 4.7287,
+          "calibration_intercept": 0.4183
         },
         "hpa_context_only_mlp": {
-          "auroc": 0.707,
-          "auprc": 0.7161,
-          "mcc": 0.2852,
-          "f1": 0.6182,
-          "precision_at_10pct": 0.8372,
-          "recall_at_10pct": 0.1675,
-          "brier_score": 0.221,
-          "log_loss": 0.63,
-          "ece": 0.0657,
-          "calibration_slope": 0.6903,
-          "calibration_intercept": 0.1426
+          "auroc": 0.7776,
+          "auprc": 0.7789,
+          "mcc": 0.3992,
+          "f1": 0.7108,
+          "precision_at_10pct": 0.9087,
+          "recall_at_10pct": 0.1816,
+          "brier_score": 0.1938,
+          "log_loss": 0.569,
+          "ece": 0.0384,
+          "calibration_slope": 1.1476,
+          "calibration_intercept": -0.1607
         },
         "simple_concatenation_mlp": {
-          "auroc": 0.7937,
-          "auprc": 0.8152,
-          "mcc": 0.4334,
-          "f1": 0.7004,
-          "precision_at_10pct": 0.9864,
-          "recall_at_10pct": 0.1974,
-          "brier_score": 0.1853,
-          "log_loss": 0.5471,
-          "ece": 0.0395,
-          "calibration_slope": 0.8991,
-          "calibration_intercept": 0.155
+          "auroc": 0.901,
+          "auprc": 0.9103,
+          "mcc": 0.6263,
+          "f1": 0.8071,
+          "precision_at_10pct": 0.9978,
+          "recall_at_10pct": 0.1994,
+          "brier_score": 0.1293,
+          "log_loss": 0.4041,
+          "ece": 0.0389,
+          "calibration_slope": 1.3132,
+          "calibration_intercept": 0.1527
         },
         "late_fusion_ensemble": {
-          "auroc": 0.8121,
-          "auprc": 0.8274,
-          "mcc": 0.4665,
-          "f1": 0.6753,
-          "precision_at_10pct": 0.9729,
-          "recall_at_10pct": 0.1946,
-          "brier_score": 0.1931,
-          "log_loss": 0.5729,
-          "ece": 0.1004,
-          "calibration_slope": 2.0873,
-          "calibration_intercept": 0.5997
+          "auroc": 0.7802,
+          "auprc": 0.7856,
+          "mcc": 0.3846,
+          "f1": 0.5906,
+          "precision_at_10pct": 0.9332,
+          "recall_at_10pct": 0.1865,
+          "brier_score": 0.2068,
+          "log_loss": 0.6009,
+          "ece": 0.1068,
+          "calibration_slope": 1.6513,
+          "calibration_intercept": 0.6781
         },
         "phase2_sequence_only_siamese_esm2": {
           "auroc": 0.8412,
@@ -200,68 +200,68 @@
         }
       },
       "heldout_cross_modal_retrieval": {
-        "heldout_protein_count": 400,
+        "heldout_protein_count": 356,
         "seq_to_hpa_context": {
-          "recall_at_1": 0.0375,
-          "recall_at_5": 0.1025,
-          "recall_at_10": 0.17
+          "recall_at_1": 0.0197,
+          "recall_at_5": 0.0702,
+          "recall_at_10": 0.1264
         },
         "seq_to_uniprot_domain_ptm": {
-          "recall_at_1": 0.0,
-          "recall_at_5": 0.005,
-          "recall_at_10": 0.025
+          "recall_at_1": 0.0253,
+          "recall_at_5": 0.0927,
+          "recall_at_10": 0.132
         },
-        "recall_at_10": 0.17,
-        "random_recall_at_10_chance": 0.025
+        "recall_at_10": 0.1264,
+        "random_recall_at_10_chance": 0.0281
       },
       "cross_species_zero_shot": {
         "mouse_10090": {
           "sample_size": 6000,
           "mode": "inductive_sequence_only_zero_shot",
-          "auroc": 0.7729,
-          "auprc": 0.7996,
-          "mcc": 0.4392,
-          "f1": 0.6451,
-          "precision_at_10pct": 0.95,
-          "recall_at_10pct": 0.19,
-          "brier_score": 0.2005,
-          "log_loss": 0.5895,
-          "ece": 0.0842,
-          "calibration_slope": 1.4173,
-          "calibration_intercept": 0.5858,
+          "auroc": 0.7844,
+          "auprc": 0.8129,
+          "mcc": 0.4589,
+          "f1": 0.6634,
+          "precision_at_10pct": 0.9683,
+          "recall_at_10pct": 0.1937,
+          "brier_score": 0.1928,
+          "log_loss": 0.5719,
+          "ece": 0.0853,
+          "calibration_slope": 1.2064,
+          "calibration_intercept": 0.5387,
           "ci_95": {
             "auroc": {
-              "low": 0.7625,
-              "high": 0.7838
+              "low": 0.7732,
+              "high": 0.7959
             },
             "auprc": {
-              "low": 0.79,
-              "high": 0.8104
+              "low": 0.8001,
+              "high": 0.823
             }
           }
         },
         "yeast_4932": {
           "sample_size": 6000,
           "mode": "inductive_sequence_only_zero_shot",
-          "auroc": 0.714,
-          "auprc": 0.6728,
-          "mcc": 0.2893,
-          "f1": 0.5571,
-          "precision_at_10pct": 0.7433,
-          "recall_at_10pct": 0.1487,
-          "brier_score": 0.2259,
-          "log_loss": 0.6438,
-          "ece": 0.0943,
-          "calibration_slope": 0.9978,
-          "calibration_intercept": 0.419,
+          "auroc": 0.7154,
+          "auprc": 0.7028,
+          "mcc": 0.2797,
+          "f1": 0.4998,
+          "precision_at_10pct": 0.81,
+          "recall_at_10pct": 0.162,
+          "brier_score": 0.2415,
+          "log_loss": 0.683,
+          "ece": 0.149,
+          "calibration_slope": 0.8268,
+          "calibration_intercept": 0.6164,
           "ci_95": {
             "auroc": {
-              "low": 0.7022,
-              "high": 0.7249
+              "low": 0.7052,
+              "high": 0.7276
             },
             "auprc": {
-              "low": 0.6583,
-              "high": 0.6875
+              "low": 0.69,
+              "high": 0.7176
             }
           }
         }
@@ -278,473 +278,473 @@
       "Interactome branch uses strictly train-only GraphSAGE; held-out test nodes have zero edges in message passing, testing true inductive multimodal generalization."
     ],
     "evidence_tier": "leakage_free_external_multimodal_benchmark",
-    "manifest_sha256": "700f1669c28326b4f14f50dbe747d8ac9f95f0f5a61d4284ba71f22f559ec241",
-    "code_commit": "12f34cf",
+    "manifest_sha256": "fb1c7eefd45f7b17e06b431083a1fb5eb99fdf75ca73cb5e140b43e4daecfc19",
+    "code_commit": "de928fe",
     "checkpoint_sha256s": {
       "unified_bifm_v1": {
         "path": "models/checkpoints/unified_bifm_v1.pt",
-        "sha256": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665"
+        "sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3"
       }
     },
     "replay_command": "python training/bifm/train_unified_bifm.py"
   },
-  "sample_predictions_count": 5158,
+  "sample_predictions_count": 4494,
   "full_predictions_artifact": {
     "path": "benchmarks/reports/predictions/phase11_unified_bifm_validation_predictions.jsonl.gz",
-    "sha256": "4d80aae0f917e4b9cc05b1e520011a0dbcb2508c1783290338a4e72dbebe453f",
-    "record_count": 5158,
+    "sha256": "e6a1fd44d693596e1c091e70ea923985e9fbc4875bb61398670846634ac0daa6",
+    "record_count": 4494,
     "format": "jsonl.gz"
   },
   "per_example_predictions_preview": [
     {
-      "protein_a": "AAAS",
-      "protein_b": "NUP107",
+      "protein_a": "AATF",
+      "protein_b": "BYSL",
       "label": 1,
-      "prob_multimodal_no_leak": 0.69806,
-      "prob_missing_interactome": 0.71819,
-      "prob_sequence_only": 0.62894,
-      "prob_train_only_sage": 0.35877
-    },
-    {
-      "protein_a": "AAAS",
-      "protein_b": "NUP214",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.37275,
-      "prob_missing_interactome": 0.4313,
-      "prob_sequence_only": 0.47742,
-      "prob_train_only_sage": 0.38897
-    },
-    {
-      "protein_a": "AAAS",
-      "protein_b": "NUP35",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.58255,
-      "prob_missing_interactome": 0.69584,
-      "prob_sequence_only": 0.73367,
-      "prob_train_only_sage": 0.38106
-    },
-    {
-      "protein_a": "AAAS",
-      "protein_b": "NUP85",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.65068,
-      "prob_missing_interactome": 0.69161,
-      "prob_sequence_only": 0.54993,
-      "prob_train_only_sage": 0.37014
-    },
-    {
-      "protein_a": "AAAS",
-      "protein_b": "TPR",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.45181,
-      "prob_missing_interactome": 0.40217,
-      "prob_sequence_only": 0.3351,
-      "prob_train_only_sage": 0.38043
+      "prob_multimodal_no_leak": 0.72997,
+      "prob_missing_interactome": 0.68618,
+      "prob_sequence_only": 0.5827,
+      "prob_train_only_sage": 0.48129
     },
     {
       "protein_a": "AATF",
       "protein_b": "C1ORF131",
       "label": 1,
-      "prob_multimodal_no_leak": 0.49213,
-      "prob_missing_interactome": 0.4859,
-      "prob_sequence_only": 0.43669,
-      "prob_train_only_sage": 0.40682
+      "prob_multimodal_no_leak": 0.72537,
+      "prob_missing_interactome": 0.6672,
+      "prob_sequence_only": 0.46738,
+      "prob_train_only_sage": 0.48223
     },
     {
       "protein_a": "AATF",
-      "protein_b": "IMP3",
+      "protein_b": "FCF1",
       "label": 1,
-      "prob_multimodal_no_leak": 0.56255,
-      "prob_missing_interactome": 0.45271,
-      "prob_sequence_only": 0.58474,
-      "prob_train_only_sage": 0.37817
+      "prob_multimodal_no_leak": 0.28783,
+      "prob_missing_interactome": 0.19394,
+      "prob_sequence_only": 0.50516,
+      "prob_train_only_sage": 0.47545
+    },
+    {
+      "protein_a": "AATF",
+      "protein_b": "IMP4",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.18274,
+      "prob_missing_interactome": 0.16594,
+      "prob_sequence_only": 0.21125,
+      "prob_train_only_sage": 0.47246
+    },
+    {
+      "protein_a": "AATF",
+      "protein_b": "MPHOSPH10",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.71857,
+      "prob_missing_interactome": 0.64127,
+      "prob_sequence_only": 0.3823,
+      "prob_train_only_sage": 0.48035
     },
     {
       "protein_a": "AATF",
       "protein_b": "NGDN",
       "label": 1,
-      "prob_multimodal_no_leak": 0.79064,
-      "prob_missing_interactome": 0.77364,
-      "prob_sequence_only": 0.69781,
-      "prob_train_only_sage": 0.4005
-    },
-    {
-      "protein_a": "AATF",
-      "protein_b": "NOC4L",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.79876,
-      "prob_missing_interactome": 0.78457,
-      "prob_sequence_only": 0.75243,
-      "prob_train_only_sage": 0.38493
+      "prob_multimodal_no_leak": 0.75994,
+      "prob_missing_interactome": 0.6541,
+      "prob_sequence_only": 0.816,
+      "prob_train_only_sage": 0.47171
     },
     {
       "protein_a": "AATF",
       "protein_b": "NOL6",
       "label": 1,
-      "prob_multimodal_no_leak": 0.66244,
-      "prob_missing_interactome": 0.54484,
-      "prob_sequence_only": 0.56379,
-      "prob_train_only_sage": 0.36885
+      "prob_multimodal_no_leak": 0.35509,
+      "prob_missing_interactome": 0.31721,
+      "prob_sequence_only": 0.47229,
+      "prob_train_only_sage": 0.47198
+    },
+    {
+      "protein_a": "AATF",
+      "protein_b": "NOL7",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.34629,
+      "prob_missing_interactome": 0.35951,
+      "prob_sequence_only": 0.66398,
+      "prob_train_only_sage": 0.4854
+    },
+    {
+      "protein_a": "AATF",
+      "protein_b": "NOP56",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.18421,
+      "prob_missing_interactome": 0.15643,
+      "prob_sequence_only": 0.23717,
+      "prob_train_only_sage": 0.47415
+    },
+    {
+      "protein_a": "AATF",
+      "protein_b": "NOP58",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.17243,
+      "prob_missing_interactome": 0.16998,
+      "prob_sequence_only": 0.27987,
+      "prob_train_only_sage": 0.47306
+    },
+    {
+      "protein_a": "AATF",
+      "protein_b": "RPS14",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.17454,
+      "prob_missing_interactome": 0.18966,
+      "prob_sequence_only": 0.22709,
+      "prob_train_only_sage": 0.47709
+    },
+    {
+      "protein_a": "AATF",
+      "protein_b": "RPS15A",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.12723,
+      "prob_missing_interactome": 0.14399,
+      "prob_sequence_only": 0.30661,
+      "prob_train_only_sage": 0.48226
     },
     {
       "protein_a": "AATF",
       "protein_b": "RPS17",
       "label": 1,
-      "prob_multimodal_no_leak": 0.43972,
-      "prob_missing_interactome": 0.56606,
-      "prob_sequence_only": 0.6697,
-      "prob_train_only_sage": 0.38908
-    },
-    {
-      "protein_a": "AATF",
-      "protein_b": "RPS18",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.55065,
-      "prob_missing_interactome": 0.69513,
-      "prob_sequence_only": 0.73722,
-      "prob_train_only_sage": 0.36784
-    },
-    {
-      "protein_a": "AATF",
-      "protein_b": "RPS24",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.74796,
-      "prob_missing_interactome": 0.77002,
-      "prob_sequence_only": 0.79638,
-      "prob_train_only_sage": 0.40092
+      "prob_multimodal_no_leak": 0.26122,
+      "prob_missing_interactome": 0.22064,
+      "prob_sequence_only": 0.5035,
+      "prob_train_only_sage": 0.48329
     },
     {
       "protein_a": "AATF",
       "protein_b": "RPS3A",
       "label": 1,
-      "prob_multimodal_no_leak": 0.1945,
-      "prob_missing_interactome": 0.19777,
-      "prob_sequence_only": 0.22076,
-      "prob_train_only_sage": 0.39581
+      "prob_multimodal_no_leak": 0.14457,
+      "prob_missing_interactome": 0.14822,
+      "prob_sequence_only": 0.23641,
+      "prob_train_only_sage": 0.48345
     },
     {
       "protein_a": "AATF",
-      "protein_b": "RPS5",
+      "protein_b": "RPS6",
       "label": 1,
-      "prob_multimodal_no_leak": 0.31493,
-      "prob_missing_interactome": 0.51973,
-      "prob_sequence_only": 0.68131,
-      "prob_train_only_sage": 0.38255
+      "prob_multimodal_no_leak": 0.15865,
+      "prob_missing_interactome": 0.15511,
+      "prob_sequence_only": 0.29992,
+      "prob_train_only_sage": 0.48401
     },
     {
       "protein_a": "AATF",
-      "protein_b": "RPS9",
+      "protein_b": "RPS8",
       "label": 1,
-      "prob_multimodal_no_leak": 0.70108,
-      "prob_missing_interactome": 0.65087,
-      "prob_sequence_only": 0.68392,
-      "prob_train_only_sage": 0.38174
+      "prob_multimodal_no_leak": 0.18188,
+      "prob_missing_interactome": 0.17923,
+      "prob_sequence_only": 0.30512,
+      "prob_train_only_sage": 0.48882
+    },
+    {
+      "protein_a": "AATF",
+      "protein_b": "UTP14A",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.46654,
+      "prob_missing_interactome": 0.31188,
+      "prob_sequence_only": 0.72675,
+      "prob_train_only_sage": 0.47277
     },
     {
       "protein_a": "AATF",
       "protein_b": "UTP3",
       "label": 1,
-      "prob_multimodal_no_leak": 0.73665,
-      "prob_missing_interactome": 0.76382,
-      "prob_sequence_only": 0.71179,
-      "prob_train_only_sage": 0.3923
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "CCDC124",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.5605,
-      "prob_missing_interactome": 0.41569,
-      "prob_sequence_only": 0.53256,
-      "prob_train_only_sage": 0.48754
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "EIF1AX",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.76465,
-      "prob_missing_interactome": 0.76213,
-      "prob_sequence_only": 0.73664,
-      "prob_train_only_sage": 0.55276
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "EIF3F",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.41299,
-      "prob_missing_interactome": 0.27461,
-      "prob_sequence_only": 0.33444,
-      "prob_train_only_sage": 0.4289
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "EIF3H",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.40977,
-      "prob_missing_interactome": 0.25542,
-      "prob_sequence_only": 0.28739,
-      "prob_train_only_sage": 0.44356
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPL11",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.70278,
-      "prob_missing_interactome": 0.69882,
-      "prob_sequence_only": 0.63626,
-      "prob_train_only_sage": 0.47089
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPL13",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.69632,
-      "prob_missing_interactome": 0.77374,
-      "prob_sequence_only": 0.74584,
-      "prob_train_only_sage": 0.46969
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPL27",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.75191,
-      "prob_missing_interactome": 0.77064,
-      "prob_sequence_only": 0.73841,
-      "prob_train_only_sage": 0.49489
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPL29",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.60483,
-      "prob_missing_interactome": 0.67163,
-      "prob_sequence_only": 0.65242,
-      "prob_train_only_sage": 0.46983
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPL3",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.7353,
-      "prob_missing_interactome": 0.75623,
-      "prob_sequence_only": 0.7401,
-      "prob_train_only_sage": 0.45259
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPL35",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.77386,
-      "prob_missing_interactome": 0.79082,
-      "prob_sequence_only": 0.77852,
-      "prob_train_only_sage": 0.47576
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPL39",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.69895,
-      "prob_missing_interactome": 0.75199,
-      "prob_sequence_only": 0.69201,
-      "prob_train_only_sage": 0.44463
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPL5",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.68139,
-      "prob_missing_interactome": 0.73252,
-      "prob_sequence_only": 0.70144,
-      "prob_train_only_sage": 0.46244
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPS17",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.5429,
-      "prob_missing_interactome": 0.72872,
-      "prob_sequence_only": 0.6384,
-      "prob_train_only_sage": 0.47288
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPS18",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.74571,
-      "prob_missing_interactome": 0.74719,
-      "prob_sequence_only": 0.71978,
-      "prob_train_only_sage": 0.4619
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPS24",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.8105,
-      "prob_missing_interactome": 0.81349,
-      "prob_sequence_only": 0.80809,
-      "prob_train_only_sage": 0.45415
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPS3A",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.53761,
-      "prob_missing_interactome": 0.55269,
-      "prob_sequence_only": 0.54174,
-      "prob_train_only_sage": 0.48418
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPS5",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.70226,
-      "prob_missing_interactome": 0.75264,
-      "prob_sequence_only": 0.75949,
-      "prob_train_only_sage": 0.46963
-    },
-    {
-      "protein_a": "ABCE1",
-      "protein_b": "RPS9",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.64502,
-      "prob_missing_interactome": 0.70625,
-      "prob_sequence_only": 0.57631,
-      "prob_train_only_sage": 0.47366
-    },
-    {
-      "protein_a": "ABCF1",
-      "protein_b": "RPL11",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.68755,
-      "prob_missing_interactome": 0.73747,
-      "prob_sequence_only": 0.73679,
-      "prob_train_only_sage": 0.4344
-    },
-    {
-      "protein_a": "ABCF1",
-      "protein_b": "RPL39",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.68892,
-      "prob_missing_interactome": 0.74532,
-      "prob_sequence_only": 0.72888,
-      "prob_train_only_sage": 0.40272
-    },
-    {
-      "protein_a": "ADRB2",
-      "protein_b": "CACNA1C",
-      "label": 1,
-      "prob_multimodal_no_leak": 0.57631,
-      "prob_missing_interactome": 0.59462,
-      "prob_sequence_only": 0.60478,
-      "prob_train_only_sage": 0.37136
+      "prob_multimodal_no_leak": 0.62681,
+      "prob_missing_interactome": 0.45369,
+      "prob_sequence_only": 0.67041,
+      "prob_train_only_sage": 0.47491
     },
     {
       "protein_a": "ADRB2",
       "protein_b": "CAV3",
       "label": 1,
-      "prob_multimodal_no_leak": 0.40067,
-      "prob_missing_interactome": 0.48911,
-      "prob_sequence_only": 0.65182,
-      "prob_train_only_sage": 0.36228
+      "prob_multimodal_no_leak": 0.65434,
+      "prob_missing_interactome": 0.5497,
+      "prob_sequence_only": 0.50573,
+      "prob_train_only_sage": 0.47017
     },
     {
       "protein_a": "ADRB2",
       "protein_b": "CXCR4",
       "label": 1,
-      "prob_multimodal_no_leak": 0.721,
-      "prob_missing_interactome": 0.72296,
-      "prob_sequence_only": 0.75592,
-      "prob_train_only_sage": 0.40291
+      "prob_multimodal_no_leak": 0.64703,
+      "prob_missing_interactome": 0.6814,
+      "prob_sequence_only": 0.56863,
+      "prob_train_only_sage": 0.46877
     },
     {
-      "protein_a": "ADRM1",
-      "protein_b": "PSMA1",
+      "protein_a": "ANXA2",
+      "protein_b": "CAV1",
       "label": 1,
-      "prob_multimodal_no_leak": 0.29549,
-      "prob_missing_interactome": 0.27443,
-      "prob_sequence_only": 0.26668,
-      "prob_train_only_sage": 0.37161
+      "prob_multimodal_no_leak": 0.68981,
+      "prob_missing_interactome": 0.6147,
+      "prob_sequence_only": 0.66971,
+      "prob_train_only_sage": 0.4768
     },
     {
-      "protein_a": "ADRM1",
-      "protein_b": "PSMA2",
+      "protein_a": "ANXA2",
+      "protein_b": "CAV3",
       "label": 1,
-      "prob_multimodal_no_leak": 0.28007,
-      "prob_missing_interactome": 0.29309,
-      "prob_sequence_only": 0.2355,
-      "prob_train_only_sage": 0.37082
+      "prob_multimodal_no_leak": 0.64547,
+      "prob_missing_interactome": 0.57684,
+      "prob_sequence_only": 0.68535,
+      "prob_train_only_sage": 0.47583
     },
     {
-      "protein_a": "ADRM1",
-      "protein_b": "PSMA3",
+      "protein_a": "APOA1",
+      "protein_b": "APOA4",
       "label": 1,
-      "prob_multimodal_no_leak": 0.25455,
-      "prob_missing_interactome": 0.25547,
-      "prob_sequence_only": 0.24736,
-      "prob_train_only_sage": 0.36599
+      "prob_multimodal_no_leak": 0.8223,
+      "prob_missing_interactome": 0.81183,
+      "prob_sequence_only": 0.77264,
+      "prob_train_only_sage": 0.46875
     },
     {
-      "protein_a": "ADRM1",
-      "protein_b": "PSMA4",
+      "protein_a": "APOA1",
+      "protein_b": "APOA5",
       "label": 1,
-      "prob_multimodal_no_leak": 0.25433,
-      "prob_missing_interactome": 0.26347,
-      "prob_sequence_only": 0.26037,
-      "prob_train_only_sage": 0.37419
+      "prob_multimodal_no_leak": 0.76591,
+      "prob_missing_interactome": 0.80472,
+      "prob_sequence_only": 0.73505,
+      "prob_train_only_sage": 0.46402
     },
     {
-      "protein_a": "ADRM1",
-      "protein_b": "PSMA5",
+      "protein_a": "APOA1",
+      "protein_b": "APOE",
       "label": 1,
-      "prob_multimodal_no_leak": 0.2085,
-      "prob_missing_interactome": 0.23731,
-      "prob_sequence_only": 0.25777,
-      "prob_train_only_sage": 0.36761
+      "prob_multimodal_no_leak": 0.81441,
+      "prob_missing_interactome": 0.771,
+      "prob_sequence_only": 0.66272,
+      "prob_train_only_sage": 0.47159
     },
     {
-      "protein_a": "ADRM1",
-      "protein_b": "PSMA6",
+      "protein_a": "APOA1",
+      "protein_b": "APOL1",
       "label": 1,
-      "prob_multimodal_no_leak": 0.23161,
-      "prob_missing_interactome": 0.23755,
-      "prob_sequence_only": 0.23301,
-      "prob_train_only_sage": 0.37194
+      "prob_multimodal_no_leak": 0.71172,
+      "prob_missing_interactome": 0.75233,
+      "prob_sequence_only": 0.7098,
+      "prob_train_only_sage": 0.4693
     },
     {
-      "protein_a": "ADRM1",
-      "protein_b": "PSMA7",
+      "protein_a": "APOA1",
+      "protein_b": "APOM",
       "label": 1,
-      "prob_multimodal_no_leak": 0.2632,
-      "prob_missing_interactome": 0.26363,
-      "prob_sequence_only": 0.25001,
-      "prob_train_only_sage": 0.37204
+      "prob_multimodal_no_leak": 0.39623,
+      "prob_missing_interactome": 0.33725,
+      "prob_sequence_only": 0.21396,
+      "prob_train_only_sage": 0.46815
     },
     {
-      "protein_a": "ADRM1",
-      "protein_b": "PSMB1",
+      "protein_a": "APOA1",
+      "protein_b": "CLU",
       "label": 1,
-      "prob_multimodal_no_leak": 0.23053,
-      "prob_missing_interactome": 0.28108,
-      "prob_sequence_only": 0.29322,
-      "prob_train_only_sage": 0.38077
+      "prob_multimodal_no_leak": 0.75518,
+      "prob_missing_interactome": 0.71239,
+      "prob_sequence_only": 0.28171,
+      "prob_train_only_sage": 0.46452
     },
     {
-      "protein_a": "ADRM1",
-      "protein_b": "PSMB2",
+      "protein_a": "APOA1",
+      "protein_b": "SELENOS",
       "label": 1,
-      "prob_multimodal_no_leak": 0.22892,
-      "prob_missing_interactome": 0.27825,
-      "prob_sequence_only": 0.33608,
-      "prob_train_only_sage": 0.3914
+      "prob_multimodal_no_leak": 0.1479,
+      "prob_missing_interactome": 0.1654,
+      "prob_sequence_only": 0.17509,
+      "prob_train_only_sage": 0.46973
     },
     {
-      "protein_a": "ADRM1",
-      "protein_b": "PSMB3",
+      "protein_a": "APOA4",
+      "protein_b": "APOA5",
       "label": 1,
-      "prob_multimodal_no_leak": 0.23869,
-      "prob_missing_interactome": 0.26254,
-      "prob_sequence_only": 0.25542,
-      "prob_train_only_sage": 0.38614
+      "prob_multimodal_no_leak": 0.75496,
+      "prob_missing_interactome": 0.80963,
+      "prob_sequence_only": 0.70648,
+      "prob_train_only_sage": 0.46711
+    },
+    {
+      "protein_a": "APOA4",
+      "protein_b": "APOE",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.76569,
+      "prob_missing_interactome": 0.70147,
+      "prob_sequence_only": 0.58108,
+      "prob_train_only_sage": 0.47442
+    },
+    {
+      "protein_a": "APOA4",
+      "protein_b": "APOL1",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.79356,
+      "prob_missing_interactome": 0.782,
+      "prob_sequence_only": 0.72594,
+      "prob_train_only_sage": 0.46916
+    },
+    {
+      "protein_a": "APOA4",
+      "protein_b": "APOM",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.40089,
+      "prob_missing_interactome": 0.38093,
+      "prob_sequence_only": 0.26339,
+      "prob_train_only_sage": 0.46869
+    },
+    {
+      "protein_a": "APOA4",
+      "protein_b": "CLU",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.65087,
+      "prob_missing_interactome": 0.66316,
+      "prob_sequence_only": 0.45637,
+      "prob_train_only_sage": 0.46639
+    },
+    {
+      "protein_a": "APOA4",
+      "protein_b": "SELENOS",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.18422,
+      "prob_missing_interactome": 0.19575,
+      "prob_sequence_only": 0.17779,
+      "prob_train_only_sage": 0.47002
+    },
+    {
+      "protein_a": "APOA5",
+      "protein_b": "APOE",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.69328,
+      "prob_missing_interactome": 0.69654,
+      "prob_sequence_only": 0.6749,
+      "prob_train_only_sage": 0.47901
+    },
+    {
+      "protein_a": "APOA5",
+      "protein_b": "APOL1",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.65716,
+      "prob_missing_interactome": 0.76915,
+      "prob_sequence_only": 0.77316,
+      "prob_train_only_sage": 0.47504
+    },
+    {
+      "protein_a": "APOA5",
+      "protein_b": "APOM",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.60121,
+      "prob_missing_interactome": 0.54595,
+      "prob_sequence_only": 0.18467,
+      "prob_train_only_sage": 0.47372
+    },
+    {
+      "protein_a": "APOA5",
+      "protein_b": "CLU",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.71834,
+      "prob_missing_interactome": 0.73484,
+      "prob_sequence_only": 0.4432,
+      "prob_train_only_sage": 0.47153
+    },
+    {
+      "protein_a": "APOA5",
+      "protein_b": "SELENOS",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.21963,
+      "prob_missing_interactome": 0.26759,
+      "prob_sequence_only": 0.25341,
+      "prob_train_only_sage": 0.47554
+    },
+    {
+      "protein_a": "APOE",
+      "protein_b": "APOL1",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.8259,
+      "prob_missing_interactome": 0.81331,
+      "prob_sequence_only": 0.74947,
+      "prob_train_only_sage": 0.47651
+    },
+    {
+      "protein_a": "APOE",
+      "protein_b": "APOM",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.51806,
+      "prob_missing_interactome": 0.44042,
+      "prob_sequence_only": 0.25757,
+      "prob_train_only_sage": 0.48063
+    },
+    {
+      "protein_a": "APOE",
+      "protein_b": "CLU",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.6551,
+      "prob_missing_interactome": 0.65168,
+      "prob_sequence_only": 0.35768,
+      "prob_train_only_sage": 0.47613
+    },
+    {
+      "protein_a": "APOE",
+      "protein_b": "SELENOS",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.29224,
+      "prob_missing_interactome": 0.32367,
+      "prob_sequence_only": 0.43334,
+      "prob_train_only_sage": 0.47721
+    },
+    {
+      "protein_a": "APOL1",
+      "protein_b": "APOM",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.31033,
+      "prob_missing_interactome": 0.37895,
+      "prob_sequence_only": 0.19689,
+      "prob_train_only_sage": 0.47294
+    },
+    {
+      "protein_a": "APOL1",
+      "protein_b": "CLU",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.73577,
+      "prob_missing_interactome": 0.75536,
+      "prob_sequence_only": 0.45349,
+      "prob_train_only_sage": 0.47074
+    },
+    {
+      "protein_a": "APOL1",
+      "protein_b": "SELENOS",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.42957,
+      "prob_missing_interactome": 0.549,
+      "prob_sequence_only": 0.45075,
+      "prob_train_only_sage": 0.4763
+    },
+    {
+      "protein_a": "APOM",
+      "protein_b": "CLU",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.67756,
+      "prob_missing_interactome": 0.69821,
+      "prob_sequence_only": 0.73798,
+      "prob_train_only_sage": 0.47437
+    },
+    {
+      "protein_a": "APOM",
+      "protein_b": "SELENOS",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.37833,
+      "prob_missing_interactome": 0.39311,
+      "prob_sequence_only": 0.20379,
+      "prob_train_only_sage": 0.47335
+    },
+    {
+      "protein_a": "AR",
+      "protein_b": "CAV1",
+      "label": 1,
+      "prob_multimodal_no_leak": 0.19254,
+      "prob_missing_interactome": 0.19451,
+      "prob_sequence_only": 0.20727,
+      "prob_train_only_sage": 0.46773
     }
   ]
 }

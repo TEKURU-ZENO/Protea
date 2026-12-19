@@ -11,8 +11,10 @@ import json
 import os
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
+
+from services.api.core.security import extract_principal
 
 from packages.biological_contracts import ContextRecord, MaturityLevel
 from pipelines.data_foundation.registry import data_foundation
@@ -301,14 +303,60 @@ def list_governance_models():
 
 
 @router.post("/governance/promote")
-def promote_governance_model(req: MaturityPromoteRequest):
+def promote_governance_model(req: MaturityPromoteRequest, request: Request = None):
+    req_roles = (
+        frozenset({"release_engineer", "admin"})
+        if req.target_level == MaturityLevel.L4_PRODUCTION_RELEASED
+        else frozenset({"scientific_reviewer", "release_engineer", "admin"})
+    )
+    principal = extract_principal(request, required_roles=req_roles)
+    eff_approver = req.approved_by
+    eff_role = req.reviewer_role
+    if principal is not None:
+        if req.approved_by.strip() and req.approved_by.strip() != principal.user_id:
+            raise HTTPException(
+                status_code=403,
+                detail="Impersonation blocked: approved_by must match authenticated Bearer principal.",
+            )
+        if (
+            req.reviewer_role.strip()
+            and req.reviewer_role.strip() != principal.role
+            and principal.role != "admin"
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="Role escalation blocked: reviewer_role must match authenticated Bearer role.",
+            )
+        eff_approver = principal.user_id
+        eff_role = principal.role
+
+    # Two-person separation check on L4 production release
+    if req.target_level == MaturityLevel.L4_PRODUCTION_RELEASED:
+        prior_l3 = [
+            ev
+            for ev in governance_registry.list_audit_events(
+                model_id=req.model_id, limit=25
+            )
+            if ev.get("action") == "PROMOTE"
+            and ev.get("new_level") == MaturityLevel.L3_INDEPENDENTLY_VALIDATED.value
+        ]
+        if (
+            prior_l3
+            and prior_l3[0]["approved_by"].strip().lower()
+            == eff_approver.strip().lower()
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="Two-person rule violation: L4 release_engineer must be distinct from the L3 scientific_reviewer.",
+            )
+
     try:
         return governance_registry.promote_maturity(
             req.model_id,
             req.target_level,
-            req.approved_by,
+            eff_approver,
             req.rationale,
-            reviewer_role=req.reviewer_role,
+            reviewer_role=eff_role,
             evidence_tier=req.evidence_tier,
             dataset_version=req.dataset_version,
             benchmark_version=req.benchmark_version,
@@ -321,10 +369,21 @@ def promote_governance_model(req: MaturityPromoteRequest):
 
 
 @router.post("/governance/rollback")
-def rollback_governance_model(req: MaturityRollbackRequest):
+def rollback_governance_model(req: MaturityRollbackRequest, request: Request = None):
+    principal = extract_principal(
+        request, required_roles=frozenset({"release_engineer", "admin"})
+    )
+    eff_approver = req.approved_by
+    if principal is not None:
+        if req.approved_by.strip() and req.approved_by.strip() != principal.user_id:
+            raise HTTPException(
+                status_code=403,
+                detail="Impersonation blocked: approved_by must match authenticated Bearer principal.",
+            )
+        eff_approver = principal.user_id
     try:
         return governance_registry.rollback_maturity(
-            req.model_id, req.approved_by, req.rationale
+            req.model_id, eff_approver, req.rationale
         )
     except KeyError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -337,6 +396,11 @@ def get_governance_audit_events(model_id: Optional[str] = None, limit: int = 50)
     return {
         "events": governance_registry.list_audit_events(model_id=model_id, limit=limit)
     }
+
+
+@router.get("/governance/audit/export")
+def export_governance_audit_ledger():
+    return governance_registry.export_immutable_audit_ledger()
 
 
 @router.post("/fusion/encode")

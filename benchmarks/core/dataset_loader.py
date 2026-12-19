@@ -229,7 +229,7 @@ class BenchmarkDatasetLoader:
         return annotations
 
     def load_uniprot_family_map(
-        self, path: str = "datasets/raw/uniprot_human_2000.tsv.gz", pfam_only: bool = True
+        self, path: str = "datasets/raw/uniprot_human_2000.tsv.gz", pfam_only: bool = False
     ) -> Dict[str, List[str]]:
         ann = self.load_uniprot_annotations(path)
         key = "pfam_ids" if pfam_only else "families"

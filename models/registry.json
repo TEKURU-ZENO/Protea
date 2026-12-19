@@ -1,50 +1,203 @@
 {
-  "registry_version": "1.0.0",
+  "registry_version": "2.0.0",
+  "canonical_source": "ai/bifm/canonical_registry.py",
+  "updated_at_utc": "2026-12-19T10:15:38.435796+00:00",
   "models": {
     "graphsage_string_v1": {
       "model_id": "graphsage_string_v1",
-      "model_name": "PROTEA BIFM / IPE Interactome Link Predictor (GatedDualSAGE)",
+      "model_name": "GatedDualSAGE STRING Human Interactome Model",
       "version": "2.1.0",
-      "architecture": "GatedDualSAGE (2-layer SAGEConv + degree-aware ESM-2 gate + symmetrical MLP)",
+      "architecture": "GatedDualSAGE (2-layer SAGEConv + ESM-2 gated residual)",
       "checkpoint_path": "models/checkpoints/graphsage_string_v1.pt",
-      "supported_modalities": [
-        "sequence",
-        "interactome",
-        "multimodal_sequence_interactome"
+      "dataset": "STRING v12.0 Homo sapiens (2,000 proteins)",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "roc_auc": 0.7,
+        "calibration_ece_max": 0.15
+      },
+      "measured_metrics": {
+        "random_split_roc_auc": 0.9854,
+        "cold_start_inductive_roc_auc": 0.701,
+        "mouse_cross_species_roc_auc": 0.7155,
+        "yeast_cross_species_roc_auc": 0.6742
+      },
+      "known_limitations": [
+        "Full-graph topology gives 0.9854 transductive AUROC on random edge split, dropping to 0.7010 on strict unseen cold-start nodes; unsuitable as standalone clinical diagnostic.",
+        "Trained on physical STRING subscores >= 700; not calibrated for tissue-specific affinities."
       ],
-      "unsupported_modalities": [
-        "spatial",
-        "omics",
-        "structure_3d",
-        "literature",
-        "world_model"
+      "checkpoint_sha256": "a11b1ee3e4a215f4922b6d373b968ac24d7b7b0689294152f62bc0da1ca805c6",
+      "checkpoint_exists": true
+    },
+    "unified_bifm_v1": {
+      "model_id": "unified_bifm_v1",
+      "model_name": "Unified Multimodal Biological Foundation Model",
+      "version": "2.0.0",
+      "architecture": "UnifiedBIFMv2Net_LeakageFree (Cross-Attention over Seq/TrainGraph/Domain/HPA)",
+      "checkpoint_path": "models/checkpoints/unified_bifm_v1.pt",
+      "dataset": "STRING v12.0 + UniProtKB + HPA (Family-Disjoint)",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "roc_auc": 0.75,
+        "calibration_ece_max": 0.15
+      },
+      "measured_metrics": {
+        "multimodal_auroc": 0.8067,
+        "missing_interactome_dropout_auroc": 0.8036,
+        "leakage_invariance_max_abs_diff": 0.0
+      },
+      "known_limitations": [
+        "Domain/PTM alignment remains weak until dense Pfam/InterPro contrastive supervision is scaled.",
+        "Lacks universal pretraining across structural coordinates and spatial transcriptomics."
       ],
-      "status": "PRODUCTION_RELEASED",
-      "release_approved": true,
-      "approval_history": [
-        {
-          "approved_by": "SCIV-06_Audit_Gate",
-          "rationale": "Verified zero edge-leakage, 2,000-protein Human + Mouse + Yeast evaluation, degree-matched hard negatives, and validation-fitted temperature scaling.",
-          "min_roc_auc_gate": 0.9,
-          "measured_roc_auc": 0.9867
-        },
-        {
-          "approved_by": "SCIV-Audit",
-          "rationale": "SCIV-06 test gate passed",
-          "min_roc_auc_gate": 0.9,
-          "measured_roc_auc": 0.9867,
-          "checkpoint_sha256": "a11b1ee3e4a215f4922b6d373b968ac24d7b7b0689294152f62bc0da1ca805c6",
-          "promoted_at": "2026-12-17T15:09:24.639853+00:00"
-        },
-        {
-          "approved_by": "SCIV-Audit",
-          "rationale": "SCIV-06 test gate passed",
-          "min_roc_auc_gate": 0.9,
-          "measured_roc_auc": 0.9867,
-          "checkpoint_sha256": "a11b1ee3e4a215f4922b6d373b968ac24d7b7b0689294152f62bc0da1ca805c6",
-          "promoted_at": "2026-12-17T17:11:57.549668+00:00"
-        }
-      ]
+      "checkpoint_sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
+      "checkpoint_exists": true
+    },
+    "pim1_siamese_esm2_v1": {
+      "model_id": "pim1_siamese_esm2_v1",
+      "model_name": "PIM-1 Sequence-Only Siamese ESM-2 Pair Predictor",
+      "version": "1.0.0",
+      "architecture": "SiamesePairESM2 (640 -> 256 -> 128 + Hadamard/Diff/Mean MLP)",
+      "checkpoint_path": "models/checkpoints/pim1_siamese_esm2_v1.pt",
+      "dataset": "STRING v12.0 Human (Sequence-Cluster Disjoint + Degree-Matched Negatives)",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "roc_auc": 0.75,
+        "calibration_ece_max": 0.15
+      },
+      "measured_metrics": {
+        "family_disjoint_auroc": 0.8412,
+        "mouse_zero_shot_auroc": 0.7389,
+        "yeast_zero_shot_auroc": 0.7222
+      },
+      "known_limitations": [
+        "Sequence-only; insensitive to tissue expression, subcellular co-localization, or PTM state.",
+        "Cross-species zero-shot performance decreases across distant orthologs (Mouse/Yeast)."
+      ],
+      "checkpoint_sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4",
+      "checkpoint_exists": true
+    },
+    "pim1_cross_attn_v1": {
+      "model_id": "pim1_cross_attn_v1",
+      "model_name": "PIM-1 Cross-Attention ESM-2 Pair Predictor",
+      "version": "1.0.0",
+      "architecture": "CrossAttentionPairNet (ESM-2 multi-head cross-attention + MLP)",
+      "checkpoint_path": "models/checkpoints/pim1_cross_attn_v1.pt",
+      "dataset": "STRING v12.0 Human (Sequence-Cluster Disjoint)",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "roc_auc": 0.7,
+        "calibration_ece_max": 0.18
+      },
+      "measured_metrics": {
+        "family_disjoint_auroc": 0.818
+      },
+      "known_limitations": [
+        "Secondary sequence-pair model with higher parameter variance than SiamesePairESM2."
+      ],
+      "checkpoint_sha256": "b81a188701fa9690e05db543f57a2262ab9a4bf3a2de43a8bbb183079e2e860c",
+      "checkpoint_exists": true
+    },
+    "pim5_affinity_v1": {
+      "model_id": "pim5_affinity_v1",
+      "model_name": "PIM-5 Binding DeltaG Affinity Predictor",
+      "version": "1.0.0",
+      "architecture": "PIM5AffinityNet (Residual MLP over SKEMPI 2.0 interface biophysics)",
+      "checkpoint_path": "models/checkpoints/pim5_affinity_v1.pt",
+      "dataset": "SKEMPI 2.0 (PDB-Disjoint)",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "pearson_r": 0.45,
+        "rmse_max": 2.5
+      },
+      "measured_metrics": {
+        "pdb_disjoint_deltaG_pearson_r": 0.5692
+      },
+      "known_limitations": [
+        "Assay heterogeneity (SPR, ITC, fluorescence) introduces systemic measurement noise.",
+        "Binary PPI confidence scores must never be algebraically converted into Kd values."
+      ],
+      "checkpoint_sha256": "dc6c58cf35fc8a09b75f867f8174fd6e82b549ee1e81ab2b5ead26b4b6390960",
+      "checkpoint_exists": true
+    },
+    "pim7_rewiring_v1": {
+      "model_id": "pim7_rewiring_v1",
+      "model_name": "PIM-7 Mutation DeltaDeltaG & Rewiring Predictor",
+      "version": "1.0.0",
+      "architecture": "PIM7MutationRewiringNet (Residual DeltaDeltaG MLP)",
+      "checkpoint_path": "models/checkpoints/pim7_rewiring_v1.pt",
+      "dataset": "SKEMPI 2.0 (PDB-Disjoint & Hold-out Proteins)",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "pearson_r": 0.4,
+        "sign_accuracy": 0.65
+      },
+      "measured_metrics": {
+        "pdb_disjoint_ddg_pearson_r": 0.5175
+      },
+      "known_limitations": [
+        "Under-predicts rare gain-of-affinity stabilizing mutations (class imbalance toward destabilizing).",
+        "Does not perform explicit side-chain rotamer repacking or free-energy perturbation."
+      ],
+      "checkpoint_sha256": "20068a1645f7a2007d1b9e0da102938ff388c0e6084fa995639c809a63821258",
+      "checkpoint_exists": true
+    },
+    "caie_context_mlp_v2": {
+      "model_id": "caie_context_mlp_v2",
+      "model_name": "CAIE v2 Context-Conditioned Interaction MLP",
+      "version": "2.0.0",
+      "architecture": "ContextConditionedInteractionMLP (HPA Tissue RNA + Subcell IF + STRING escore)",
+      "checkpoint_path": "models/checkpoints/caie_context_mlp_v2.pt",
+      "dataset": "HPA Tissue & Subcellular Atlas + STRING escore",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "roc_auc": 0.7,
+        "calibration_ece_max": 0.15
+      },
+      "measured_metrics": {
+        "protein_disjoint_auroc": 0.7429,
+        "heldout_tissue_disjoint_auroc": 0.7521
+      },
+      "known_limitations": [
+        "RNA tissue abundance is an imperfect proxy for active protein complex stoichiometry."
+      ],
+      "checkpoint_sha256": "1cfb65bdfe1f7eed8399bd98728804d5fb524c675fdb763dc9d761bd48e62ec0",
+      "checkpoint_exists": true
+    },
+    "sbi_temporal_v1": {
+      "model_id": "sbi_temporal_v1",
+      "model_name": "SBI Temporal MAPK Trajectory Transition Model",
+      "version": "1.0.0",
+      "architecture": "TemporalStateTransitionNet (Residual neural state-space ODE surrogate)",
+      "checkpoint_path": "models/checkpoints/sbi_temporal_v1.pt",
+      "dataset": "BioModels BIOMD0000000010 (Kholodenko 2000)",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "trajectory_r2": 0.7
+      },
+      "measured_metrics": {
+        "biomd10_heldout_r2": 0.8599
+      },
+      "known_limitations": [
+        "Evaluated on deterministic MAPK oscillator kinetics; requires experimental phospho-proteomics validation."
+      ],
+      "checkpoint_sha256": "c053163d9146dba5db9406804f2ef6011f8de5646156ab48324e0aa00ed06612",
+      "checkpoint_exists": true
     }
   }
 }

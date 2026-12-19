@@ -198,7 +198,7 @@ def test_bifm_model_card_transparency(bifm_model):
     assert "ESM-2" in card.input_features
     assert "2,000 proteins" in card.training_graph
     assert card.latent_dim == 64
-    assert card.status in ("PRODUCTION_RELEASED", "PRODUCTION_CHECKPOINT_LOADED")
+    assert card.status in ("PROVISIONAL_L2", "PRODUCTION_RELEASED", "PRODUCTION_CHECKPOINT_LOADED")
     assert "baseline_comparison" in card.to_dict()
     assert "stratified_topology" in card.to_dict()
     assert "cold_start_inductive" in card.to_dict()

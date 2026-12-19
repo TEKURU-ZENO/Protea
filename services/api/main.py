@@ -1,9 +1,11 @@
+import os
 import time
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 
 # Import core configurations and database managers
 from services.api.core.config import settings
@@ -125,12 +127,44 @@ app.add_middleware(
 )
 
 
-# Request logger/metrics middleware
+_RATE_BUCKETS: dict = defaultdict(deque)
+
+
+# Request size guard, sliding-window rate limiter & metrics middleware
 @app.middleware("http")
 async def monitor_requests(request: Request, call_next):
     start_time = time.time()
     endpoint = request.url.path
     method = request.method
+
+    max_bytes = int(os.getenv("PROTEA_MAX_BODY_BYTES", str(2 * 1024 * 1024)))
+    cl_hdr = request.headers.get("content-length")
+    if cl_hdr:
+        try:
+            if int(cl_hdr) > max_bytes:
+                return JSONResponse(
+                    status_code=413,
+                    content={
+                        "detail": f"Request body exceeds limit of {max_bytes} bytes."
+                    },
+                )
+        except ValueError:
+            pass
+
+    rpm_limit = int(os.getenv("PROTEA_RATE_LIMIT_PER_MIN", "0"))
+    if rpm_limit > 0 and endpoint.startswith("/api/v1/"):
+        client_ip = request.client.host if request.client else "unknown"
+        now = time.monotonic()
+        dq = _RATE_BUCKETS[client_ip]
+        while dq and (now - dq[0]) > 60.0:
+            dq.popleft()
+        if len(dq) >= rpm_limit:
+            return JSONResponse(
+                status_code=429,
+                headers={"Retry-After": "60"},
+                content={"detail": f"Rate limit exceeded ({rpm_limit} requests/min)."},
+            )
+        dq.append(now)
 
     try:
         response = await call_next(request)

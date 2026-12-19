@@ -60,14 +60,20 @@ class UnifiedBIFMv2Net(nn.Module):
         self,
         seq_dim: int = 664,
         net_dim: int = 64,
-        dom_dim: int = 9,
+        dom_dim: int = 80,
         ctx_dim: int = 64,
         latent_dim: int = 64,
     ):
         super().__init__()
         self.seq_enc = nn.Sequential(nn.Linear(seq_dim, 256), nn.LayerNorm(256), nn.GELU(), nn.Linear(256, latent_dim))
         self.net_enc = nn.Sequential(nn.Linear(net_dim, 128), nn.LayerNorm(128), nn.GELU(), nn.Linear(128, latent_dim))
-        self.dom_enc = nn.Sequential(nn.Linear(dom_dim, 64), nn.LayerNorm(64), nn.GELU(), nn.Linear(64, latent_dim))
+        self.dom_enc = nn.Sequential(
+            nn.Linear(dom_dim, 192),
+            nn.LayerNorm(192),
+            nn.GELU(),
+            nn.Dropout(0.1),
+            nn.Linear(192, latent_dim),
+        )
         self.ctx_enc = nn.Sequential(nn.Linear(ctx_dim, 128), nn.LayerNorm(128), nn.GELU(), nn.Linear(128, latent_dim))
 
         # Private residual spaces + Cross-Attention fusion over 4 modality tokens
@@ -168,8 +174,26 @@ def _retrieval_recall_at_k(z_query: torch.Tensor, z_key: torch.Tensor, k_values=
     return out
 
 
+def _hash_domain_tokens(tokens: list[str], dim: int = 48) -> list[float]:
+    vec = np.zeros(dim, dtype=np.float32)
+    for tok in tokens:
+        if not tok:
+            continue
+        h = hashlib.sha256(tok.upper().encode("utf-8")).digest()
+        b1 = int.from_bytes(h[:2], "big") % dim
+        b2 = int.from_bytes(h[2:4], "big") % dim
+        s1 = 1.0 if (h[4] % 2 == 0) else -1.0
+        s2 = 1.0 if (h[5] % 2 == 0) else -1.0
+        vec[b1] += s1
+        vec[b2] += 0.75 * s2
+    norm = float(np.linalg.norm(vec))
+    if norm > 1e-6:
+        vec /= norm
+    return vec.tolist()
+
+
 def _build_external_modality_tensors(bundle, uniprot_ann: dict):
-    """Builds UniProt Domain/PTM (9d) and HPA Tissue/Subcellular/Single-Cell Context (64d)."""
+    """Builds dense UniProt Domain/InterPro/SLiM/PTM (80d) and HPA Tissue/Subcellular/Single-Cell Context (64d)."""
     organelles = ["nucleoplasm", "cytosol", "plasma membrane", "mitochondria", "golgi apparatus", "endoplasmic reticulum", "secreted", "vesicles"]
     hpa_sub = defaultdict(set)
     with gzip.open("datasets/raw/hpa_subcellular_string2000.tsv.gz", "rt", encoding="utf-8") as f:
@@ -198,24 +222,59 @@ def _build_external_modality_tensors(bundle, uniprot_ann: dict):
             except ValueError:
                 pass
 
+    slim_keys = [
+        "LIG_SH3_PxxP",
+        "LIG_14_3_3_Mode1",
+        "MOD_PKB_AGC",
+        "MOD_MAPK_SP_TP",
+        "LIG_RGD_INTEGRIN",
+        "DEG_APCC_KEN",
+    ]
+    fam_keywords = [
+        "kinase", "phosphatase", "gtpase", "ras", "zinc", "finger", "chaperone", "ribosom",
+        "proteasome", "ubiquitin", "helicase", "transcription", "receptor", "channel",
+        "synthase", "dehydrogenase", "cyclin", "histone",
+    ]
+
     dom_rows, ctx_rows = [], []
     for p in bundle.proteins:
         u = uniprot_ann.get(p, {})
-        seq_len = len(bundle.sequences.get(p, "")) / 1000.0
+        seq_str = bundle.sequences.get(p, "")
+        seq_len = len(seq_str) / 1000.0
         pfams = u.get("pfam_ids", [])
-        dom_rows.append(
-            [
-                float(len(pfams)) / 5.0,
-                float(len(u.get("interpro_ids", []))) / 8.0,
-                float(u.get("phosphosite_count", 0)) / 10.0,
-                float(u.get("ubiquitination_count", 0)) / 5.0,
-                float(u.get("acetylation_count", 0)) / 5.0,
-                1.0 if any(x in ("PF00069", "PF07714") for x in pfams) else 0.0,
-                1.0 if any(x in ("PF00017", "PF00018", "PF07653") for x in pfams) else 0.0,
-                1.0 if p in uniprot_ann else 0.0,
-                seq_len,
-            ]
-        )
+        iprs = u.get("interpro_ids", [])
+        reacts = u.get("reactome_ids", [])
+        pdbs = u.get("pdb_ids", [])
+
+        # 48-d compositional Pfam + InterPro + Reactome multi-hot signed projection
+        dom_tokens = [f"PF:{x}" for x in pfams] + [f"IPR:{x}" for x in iprs] + [f"RE:{x}" for x in reacts[:6]]
+        hash_vec = _hash_domain_tokens(dom_tokens, dim=48)
+
+        # 6-d sequence-scanned SLiM motifs
+        slim_scan = {m["motif_id"]: float(m["count"]) for m in pie_v2.annotator.scan_sequence(seq_str)["matched_slims"]}
+        slim_vec = [min(5.0, slim_scan.get(k, 0.0)) / 5.0 for k in slim_keys]
+
+        # 8-d site-level PTM & domain structural density
+        ph = float(u.get("phosphosite_count", 0))
+        ub = float(u.get("ubiquitination_count", 0))
+        ac = float(u.get("acetylation_count", 0))
+        ptm_density = (ph + ub + ac) / max(1.0, len(seq_str) / 100.0)
+        stat_vec = [
+            float(len(pfams)) / 5.0,
+            float(len(iprs)) / 8.0,
+            ph / 10.0,
+            ub / 5.0,
+            ac / 5.0,
+            min(3.0, ptm_density) / 3.0,
+            float(len(pdbs)) / 10.0,
+            seq_len,
+        ]
+
+        # 18-d curated functional family / subcellular domain keywords
+        fam_blob = (u.get("protein_families_text", "") + " " + u.get("domain_ft", "") + " " + u.get("subcellular_location_cc", "")).lower()
+        kw_vec = [1.0 if kw in fam_blob else 0.0 for kw in fam_keywords]
+
+        dom_rows.append(hash_vec + slim_vec + stat_vec + kw_vec)  # 48 + 6 + 8 + 18 = 80 dims
 
         # 50 tissue RNA log1p(nTPM)/8 + 8 organelle flags + 6 single-cell summary quantiles/stats = 64 dims
         td = tiss_map.get(p, {})
@@ -451,11 +510,15 @@ def main() -> None:
             opt.zero_grad()
 
             enc_tr = model.encode(seq_dev[tr_node_t], net_dev[tr_node_t], dom_dev[tr_node_t], ctx_dev[tr_node_t])
-            l_align = _infonce_loss(enc_tr["z_seq"], enc_tr["z_ctx"]) + _infonce_loss(enc_tr["z_seq"], enc_tr["z_net"])
+            l_align = (
+                _infonce_loss(enc_tr["z_seq"], enc_tr["z_ctx"], tau=0.07)
+                + _infonce_loss(enc_tr["z_seq"], enc_tr["z_net"], tau=0.10)
+                + 1.5 * _infonce_loss(enc_tr["z_seq"], enc_tr["z_dom"], tau=0.07)
+            )
             l_recon = (
                 F.mse_loss(model.recon_net(enc_tr["z_seq"]), net_dev[tr_node_t])
                 + F.mse_loss(model.recon_ctx(enc_tr["z_seq"]), ctx_dev[tr_node_t])
-                + 0.5 * F.mse_loss(model.recon_dom(enc_tr["z_seq"]), dom_dev[tr_node_t])
+                + F.mse_loss(model.recon_dom(enc_tr["z_seq"]), dom_dev[tr_node_t])
                 + 0.05 * F.mse_loss(model.recon_seq(enc_tr["z_ctx"]), seq_dev[tr_node_t])
             )
             step_idx = start // 512
@@ -521,7 +584,7 @@ def main() -> None:
         cu = torch.tensor([u for u, _ in cs_pairs], dtype=torch.long, device=device)
         cv = torch.tensor([v for _, v in cs_pairs], dtype=torch.long, device=device)
         zero_net = torch.zeros((len(sp_b.proteins), 64), device=device)
-        zero_dom = torch.zeros((len(sp_b.proteins), 9), device=device)
+        zero_dom = torch.zeros((len(sp_b.proteins), dom_mat.shape[1]), device=device)
         zero_ctx = torch.zeros((len(sp_b.proteins), 64), device=device)
         with torch.no_grad():
             cs_logits = model.predict_pair_logits(
@@ -542,8 +605,11 @@ def main() -> None:
     ckpt_path = "models/checkpoints/unified_bifm_v1.pt"
     torch.save(
         {
-            "architecture": "UnifiedBIFMv2Net_LeakageFree",
+            "architecture": "UnifiedBIFMv3Net_LeakageFree",
             "model_state_dict": model.cpu().state_dict(),
+            "seq_dim": int(seq_full.shape[1]),
+            "dom_dim": int(dom_mat.shape[1]),
+            "ctx_dim": int(ctx_mat.shape[1]),
             "temperature": temp,
             "final_train_loss": loss_history[-1],
             "metrics_full": compute_classification_metrics(te_y, prob_full),
@@ -613,20 +679,32 @@ def main() -> None:
     os.makedirs("models/model_cards", exist_ok=True)
     card = {
         "model_id": "unified_bifm_v1",
-        "architecture_name": "UnifiedBIFMv2Net_LeakageFree",
-        "version": "2.0.0",
+        "architecture_name": "UnifiedBIFMv3Net_LeakageFree",
+        "version": "3.0.0",
         "training_status": "trained_leakage_free_multimodal_verified",
         "checkpoint_path": ckpt_path,
         "checkpoint_sha256": ckpt_sha,
         "training_dataset": bundle.dataset_id,
         "dataset_manifest_sha256": bundle.manifest_sha256,
-        "modalities": ["sequence_esm2_664d", "train_only_inductive_sage_64d", "uniprot_domain_ptm_9d", "hpa_tissue_subcell_singlecell_64d"],
-        "objectives": ["Symmetric InfoNCE (Seq<->HPA_Context, Seq<->TrainGraph)", "Masked-modality reconstruction", "Modality-dropout PPI BCE"],
+        "modalities": [
+            "sequence_esm2_664d",
+            "train_only_inductive_sage_64d",
+            f"uniprot_domain_interpro_slim_ptm_{int(dom_mat.shape[1])}d",
+            "hpa_tissue_subcell_singlecell_64d",
+        ],
+        "objectives": [
+            "Symmetric InfoNCE (Seq<->HPA_Context, Seq<->Domain/PTM, Seq<->TrainGraph)",
+            "Masked-modality reconstruction",
+            "Modality-dropout PPI BCE",
+        ],
         "metrics": metrics,
         "maturity_level": "L2",
     }
     with open("models/model_cards/unified_bifm_v1.json", "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(card, indent=2) + "\n")
+    from ai.bifm.canonical_registry import sync_canonical_registry_files
+
+    sync_canonical_registry_files()
 
     per_ex = [
         {

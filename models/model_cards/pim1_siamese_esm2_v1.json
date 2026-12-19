@@ -4,9 +4,9 @@
   "training_status": "trained_checkpoint_verified",
   "checkpoint_path": "models/checkpoints/pim1_siamese_esm2_v1.pt",
   "checkpoint_sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4",
-  "training_dataset": "STRING_v12_Human_2000",
+  "training_dataset": "STRING v12.0 Human (Sequence-Cluster Disjoint + Degree-Matched Negatives)",
   "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
-  "architecture": "SiamesePairESM2 (640 -> 256 -> 128 shared encoder + Hadamard/Diff/Mean MLP)",
+  "architecture": "SiamesePairESM2 (640 -> 256 -> 128 + Hadamard/Diff/Mean MLP)",
   "calibration_method": "validation_temperature_scaling (T=2.4392)",
   "primary_split": "sequence_cluster_disjoint + degree_matched_hard_negatives",
   "metrics": {
@@ -87,5 +87,13 @@
       }
     }
   },
-  "maturity_level": "L2"
+  "maturity_level": "L2",
+  "model_name": "PIM-1 Sequence-Only Siamese ESM-2 Pair Predictor",
+  "status": "PROVISIONAL_L2",
+  "release_approved": false,
+  "known_limitations": [
+    "Sequence-only; insensitive to tissue expression, subcellular co-localization, or PTM state.",
+    "Cross-species zero-shot performance decreases across distant orthologs (Mouse/Yeast)."
+  ],
+  "canonical_registry_version": "2.0.0"
 }

@@ -1,0 +1,23 @@
+{
+  "model_id": "graphsage_string_v1",
+  "model_name": "GatedDualSAGE STRING Human Interactome Model",
+  "version": "2.1.0",
+  "architecture": "GatedDualSAGE (2-layer SAGEConv + ESM-2 gated residual)",
+  "checkpoint_path": "models/checkpoints/graphsage_string_v1.pt",
+  "checkpoint_sha256": "a11b1ee3e4a215f4922b6d373b968ac24d7b7b0689294152f62bc0da1ca805c6",
+  "training_dataset": "STRING v12.0 Homo sapiens (2,000 proteins)",
+  "maturity_level": "L2",
+  "status": "PROVISIONAL_L2",
+  "release_approved": false,
+  "known_limitations": [
+    "Full-graph topology gives 0.9854 transductive AUROC on random edge split, dropping to 0.7010 on strict unseen cold-start nodes; unsuitable as standalone clinical diagnostic.",
+    "Trained on physical STRING subscores >= 700; not calibrated for tissue-specific affinities."
+  ],
+  "canonical_registry_version": "2.0.0",
+  "metrics": {
+    "random_split_roc_auc": 0.9854,
+    "cold_start_inductive_roc_auc": 0.701,
+    "mouse_cross_species_roc_auc": 0.7155,
+    "yeast_cross_species_roc_auc": 0.6742
+  }
+}

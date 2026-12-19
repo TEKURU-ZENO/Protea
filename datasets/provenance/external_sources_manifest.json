@@ -1,6 +1,6 @@
 {
   "schema_version": "protea.external_sources_manifest.v1",
-  "generated_at_utc": "2026-12-18T18:31:23.496908+00:00",
+  "generated_at_utc": "2026-12-19T09:56:29.125117+00:00",
   "sources": {
     "uniprot_human": {
       "dataset_id": "UniProtKB_Reviewed_Human_STRING2000",
@@ -233,7 +233,186 @@
       "license": "CC0 1.0 Public Domain",
       "local_path": "datasets/raw/biomodels_BIOMD0000000049.xml",
       "file_sha256": "746aaefe22c346f7853387e7768b1ea1dca2077c00e5aece7f7f3a9b5551e92e",
-      "retrieved_at_utc": "2026-12-18T19:14:28.884221+00:00"
+      "retrieved_at_utc": "2026-12-19T09:56:29.125117+00:00"
+    },
+    "rcsb_pdb_unbound_monomers": {
+      "dataset_id": "RCSB_PDB_Experimental_Unbound_Monomers",
+      "license": "CC0 1.0 / RCSB PDB Open Access",
+      "structures": [
+        {
+          "bound_complex": "1BRS",
+          "unbound_pdb_id": "1A2P",
+          "chain": "A",
+          "role": "partner_a",
+          "source_url": "https://files.rcsb.org/download/1A2P.pdb",
+          "local_path": "datasets/raw/pdb_unbound/1A2P.pdb.gz",
+          "raw_pdb_sha256": "f666c1dc491d6994a859f647953c7c8bc9546fdaa4a9be6dfb520955ffbbf903",
+          "compressed_file_sha256": "bbfa346e1a8f29235204c110aa3bdca191c807276190d19bce1b200ba28f9c3d",
+          "atom_line_count": 2624
+        },
+        {
+          "bound_complex": "1BRS",
+          "unbound_pdb_id": "1A19",
+          "chain": "A",
+          "role": "partner_b",
+          "source_url": "https://files.rcsb.org/download/1A19.pdb",
+          "local_path": "datasets/raw/pdb_unbound/1A19.pdb.gz",
+          "raw_pdb_sha256": "0cd033f1646ae3da136276ebaa0eee6de825f647910308d5a39c22c683162d4e",
+          "compressed_file_sha256": "7607b8f067b728a952e25c0a768c21c2dd1f653ae82a21d7522e85105ee9d340",
+          "atom_line_count": 1438
+        },
+        {
+          "bound_complex": "1PPF",
+          "unbound_pdb_id": "1HNE",
+          "chain": "E",
+          "role": "partner_a",
+          "source_url": "https://files.rcsb.org/download/1HNE.pdb",
+          "local_path": "datasets/raw/pdb_unbound/1HNE.pdb.gz",
+          "raw_pdb_sha256": "6d3013e6bdd253e78740ee3e3937f44b5e44e126d3aa35ef174ef5b28ccb59d9",
+          "compressed_file_sha256": "bcc7cb51d79404cc57d21e872f84bfc80d65f1bc56ba9f128ae17cafe6920def",
+          "atom_line_count": 1653
+        },
+        {
+          "bound_complex": "1PPF",
+          "unbound_pdb_id": "2OVO",
+          "chain": "A",
+          "role": "partner_b",
+          "source_url": "https://files.rcsb.org/download/2OVO.pdb",
+          "local_path": "datasets/raw/pdb_unbound/2OVO.pdb.gz",
+          "raw_pdb_sha256": "46087feb1102b332a1529d120419d68fad7e4bc811670f976e0018fa979787a9",
+          "compressed_file_sha256": "91001b94c03eae10cae184dec0eb23da239234c87a4372bc617c6423523baf5a",
+          "atom_line_count": 418
+        },
+        {
+          "bound_complex": "1VFB",
+          "unbound_pdb_id": "1VFA",
+          "chain": "A",
+          "role": "partner_a",
+          "source_url": "https://files.rcsb.org/download/1VFA.pdb",
+          "local_path": "datasets/raw/pdb_unbound/1VFA.pdb.gz",
+          "raw_pdb_sha256": "80cac71d8169dbc1366f412498be4771d11b0ccbbb465d1772e7c022e62a3fff",
+          "compressed_file_sha256": "d3ced87486618ce67a3500399cabdf26ab2c1ac153bc4a111559f2491e75e1db",
+          "atom_line_count": 1741
+        },
+        {
+          "bound_complex": "1VFB",
+          "unbound_pdb_id": "132L",
+          "chain": "A",
+          "role": "partner_b",
+          "source_url": "https://files.rcsb.org/download/132L.pdb",
+          "local_path": "datasets/raw/pdb_unbound/132L.pdb.gz",
+          "raw_pdb_sha256": "4665409b12f9fffe79bafcf50be5a345edf861115af636cba92db8d9224f461e",
+          "compressed_file_sha256": "9ca0f437088b535f01820df9bce9e1741b21021a4801fa71c5254ef3123d483f",
+          "atom_line_count": 956
+        },
+        {
+          "bound_complex": "2PCC",
+          "unbound_pdb_id": "1YCC",
+          "chain": "A",
+          "role": "partner_a",
+          "source_url": "https://files.rcsb.org/download/1YCC.pdb",
+          "local_path": "datasets/raw/pdb_unbound/1YCC.pdb.gz",
+          "raw_pdb_sha256": "47ab257c4b14ecbd76efb84ee3f6201c5b5599f002288d143c3ebc9979b00bc6",
+          "compressed_file_sha256": "e20a1d8e87176ee68445fd737b0b00a38ea8e51bc1a45f9b7b0aafaa91093634",
+          "atom_line_count": 838
+        },
+        {
+          "bound_complex": "2PCC",
+          "unbound_pdb_id": "2CYP",
+          "chain": "A",
+          "role": "partner_b",
+          "source_url": "https://files.rcsb.org/download/2CYP.pdb",
+          "local_path": "datasets/raw/pdb_unbound/2CYP.pdb.gz",
+          "raw_pdb_sha256": "51f79502b12a5ff3e8fcb8c822551583510ee9560ff5c5dc9898c0edcd7c3212",
+          "compressed_file_sha256": "278f2cd2e2eeb383d7e2708fd6c1d2fe13ebe056e3440b45d692a3ee5ac0009e",
+          "atom_line_count": 2303
+        },
+        {
+          "bound_complex": "1FFW",
+          "unbound_pdb_id": "3CHY",
+          "chain": "A",
+          "role": "partner_a",
+          "source_url": "https://files.rcsb.org/download/3CHY.pdb",
+          "local_path": "datasets/raw/pdb_unbound/3CHY.pdb.gz",
+          "raw_pdb_sha256": "5c6c259b201eda2754cad596661b6147ab8de0c9202b48879e97b52c7bc40577",
+          "compressed_file_sha256": "6d656889f7b02b4f843cb01c56e18eac1856941fa7afc4340a2d1fbae991e981",
+          "atom_line_count": 1003
+        },
+        {
+          "bound_complex": "1FFW",
+          "unbound_pdb_id": "1F4V",
+          "chain": "B",
+          "role": "partner_b",
+          "source_url": "https://files.rcsb.org/download/1F4V.pdb",
+          "local_path": "datasets/raw/pdb_unbound/1F4V.pdb.gz",
+          "raw_pdb_sha256": "2703486dc0a0dfcb1c9356fad2b8faa35b80c041bd00d31de0265a881c43ada3",
+          "compressed_file_sha256": "1f10e642e49b8fb51938f9e5b911b8b42da13494a5890b8188852e33f3e2071b",
+          "atom_line_count": 3246
+        },
+        {
+          "bound_complex": "2SNI",
+          "unbound_pdb_id": "1SUP",
+          "chain": "A",
+          "role": "partner_a",
+          "source_url": "https://files.rcsb.org/download/1SUP.pdb",
+          "local_path": "datasets/raw/pdb_unbound/1SUP.pdb.gz",
+          "raw_pdb_sha256": "3a98eab111bba57fe69cbd29ad1b42a3403d3c8205bbd3e70b0664322a26efa6",
+          "compressed_file_sha256": "dca425632853ea307876867f70884eb2449f5b9b7ac4cebef7007f788eb6a3b6",
+          "atom_line_count": 2018
+        },
+        {
+          "bound_complex": "2SNI",
+          "unbound_pdb_id": "2CI2",
+          "chain": "I",
+          "role": "partner_b",
+          "source_url": "https://files.rcsb.org/download/2CI2.pdb",
+          "local_path": "datasets/raw/pdb_unbound/2CI2.pdb.gz",
+          "raw_pdb_sha256": "8a42f06a0a59074eddf9ac6274962057fc965a1256dce268d96b9d903ba4ae4d",
+          "compressed_file_sha256": "f0d9d5d5c62479d1ecbcd6ef4f7d942ba96a46a6fc14a0bb9fb0881c1d9b8477",
+          "atom_line_count": 521
+        }
+      ],
+      "retrieved_at_utc": "2026-12-19T09:56:29.125117+00:00"
+    },
+    "harmonizome_kea_kinases": {
+      "dataset_id": "Harmonizome_KEA_Experimental_Kinase_Substrates",
+      "source_url": "https://maayanlab.cloud/static/hdfs/harmonizome/data/kea/gene_attribute_edges.txt.gz",
+      "license": "Apache-2.0 / Academic (Ma'ayan Lab / Lachmann & Ma'ayan 2009)",
+      "local_path": "datasets/raw/harmonizome_kea_substrates.tsv.gz",
+      "compressed_file_sha256": "fb298612a5ce730861c37dc440111df846c8e3084ba34bb82012869dcfe1da4f",
+      "record_count": 12162,
+      "header_sample": "source\tsource_desc\tsource_id\ttarget\ttarget_desc\ttarget_id\tweight",
+      "retrieved_at_utc": "2026-12-19T09:56:29.125117+00:00"
+    },
+    "harmonizome_achilles_essentiality": {
+      "dataset_id": "Harmonizome_Achilles_Cell_Line_Gene_Essentiality",
+      "source_url": "https://maayanlab.cloud/static/hdfs/harmonizome/data/achilles/gene_attribute_edges.txt.gz",
+      "license": "CC-BY-4.0 / Broad Project Achilles via Harmonizome",
+      "local_path": "datasets/raw/harmonizome_achilles_essentiality.tsv.gz",
+      "compressed_file_sha256": "41b2791c2e05d48d5c8c2dac7b2d4467d3ddb9f99988d8549b20e32ad042e6ec",
+      "record_count": 104047,
+      "header_sample": "source\tsource_desc\tsource_id\ttarget\ttarget_desc\ttarget_id\tweight",
+      "retrieved_at_utc": "2026-12-19T09:56:29.125117+00:00"
+    },
+    "harmonizome_lincs_cmap_chemical": {
+      "dataset_id": "Harmonizome_LINCS_L1000_CMAP_Small_Molecule_Signatures",
+      "source_url": "https://maayanlab.cloud/static/hdfs/harmonizome/data/lincscmapchemical/gene_attribute_edges.txt.gz",
+      "license": "CC0 / NIH LINCS L1000 CMAP via Harmonizome",
+      "local_path": "datasets/raw/harmonizome_lincs_cmap_chemical.tsv.gz",
+      "compressed_file_sha256": "bf49c4e113b41107adc00196c3dbf83131b99b741213cb819164afd04d970ba1",
+      "record_count": 4189678,
+      "header_sample": "source\tsource_desc\tsource_id\ttarget\ttarget_desc\ttarget_id\tweight",
+      "retrieved_at_utc": "2026-12-19T09:56:29.125117+00:00"
+    },
+    "bioplex_293t_physical": {
+      "dataset_id": "BioPlex_3.0_293T_APMS_Human_Physical_Interactome",
+      "source_url": "https://bioplex.hms.harvard.edu/data/BioPlex_293T_Network_10K_Dec_2019.tsv",
+      "license": "Academic / CC-BY (Huttlin et al., Cell 2021)",
+      "local_path": "datasets/raw/bioplex_293t_physical_ppi.tsv.gz",
+      "compressed_file_sha256": "68dee96caaa802b643bad5fcb0240679f908022cacabbd1cfed6a7ec896be4ae",
+      "record_count": 118162,
+      "header_sample": "\"GeneA\"\t\"GeneB\"\t\"UniprotA\"\t\"UniprotB\"\t\"SymbolA\"\t\"SymbolB\"\t\"pW\"\t\"pNI\"\t\"pInt\"",
+      "retrieved_at_utc": "2026-12-19T09:56:29.125117+00:00"
     }
   }
 }

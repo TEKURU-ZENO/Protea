@@ -1,0 +1,20 @@
+{
+  "model_id": "caie_context_mlp_v2",
+  "model_name": "CAIE v2 Context-Conditioned Interaction MLP",
+  "version": "2.0.0",
+  "architecture": "ContextConditionedInteractionMLP (HPA Tissue RNA + Subcell IF + STRING escore)",
+  "checkpoint_path": "models/checkpoints/caie_context_mlp_v2.pt",
+  "checkpoint_sha256": "1cfb65bdfe1f7eed8399bd98728804d5fb524c675fdb763dc9d761bd48e62ec0",
+  "training_dataset": "HPA Tissue & Subcellular Atlas + STRING escore",
+  "maturity_level": "L2",
+  "status": "PROVISIONAL_L2",
+  "release_approved": false,
+  "known_limitations": [
+    "RNA tissue abundance is an imperfect proxy for active protein complex stoichiometry."
+  ],
+  "canonical_registry_version": "2.0.0",
+  "metrics": {
+    "protein_disjoint_auroc": 0.7429,
+    "heldout_tissue_disjoint_auroc": 0.7521
+  }
+}

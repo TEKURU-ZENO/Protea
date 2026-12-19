@@ -73,6 +73,8 @@ export const executionApi = {
     apiClient.post("/api/v1/execution/jobs", { workflow_name, payload }),
   listJobs: (limit = 15) =>
     apiClient.get(`/api/v1/execution/jobs?limit=${limit}`),
+  listDeadLetterJobs: (limit = 25) =>
+    apiClient.get(`/api/v1/execution/jobs/dead-letter?limit=${limit}`),
   getJob: (jobId: string) =>
     apiClient.get(`/api/v1/execution/jobs/${encodeURIComponent(jobId)}`),
   cancelJob: (jobId: string) =>
@@ -83,6 +85,60 @@ export const executionApi = {
     apiClient.get(
       `/api/v1/execution/artifacts/${encodeURIComponent(artifactId)}`,
     ),
+};
+
+export const proteinApi = {
+  embed: (sequence: string, uniprot_id: string, model: string) =>
+    apiClient.post("/api/v1/protein/embed", { sequence, uniprot_id, model }),
+  search: (query: string) =>
+    apiClient.post("/api/v1/protein/search", { query }),
+};
+
+export const graphApi = {
+  queryCypher: (cypher: string) =>
+    apiClient.post("/api/v1/graph/query", { cypher }),
+  findPaths: (source: string, target: string) =>
+    apiClient.post("/api/v1/graph/paths", { source, target }),
+  searchNodes: (query: string) =>
+    apiClient.post("/api/v1/graph/search", { query }),
+};
+
+export const predictionApi = {
+  predictLink: (source: string, target: string, model_name: string) =>
+    apiClient.post("/api/v1/predictions/link", { source, target, model_name }),
+  benchmark: () => apiClient.get("/api/v1/predictions/benchmark"),
+};
+
+export const pathwayApi = {
+  enrichment: (genes: string[]) =>
+    apiClient.post("/api/v1/pathways/enrichment", { genes }),
+  discover: (seed_genes: string[]) =>
+    apiClient.post("/api/v1/pathways/discover", { seed_genes }),
+  causalAnalysis: (genes: string[]) =>
+    apiClient.post("/api/v1/pathways/causal-analysis", { genes }),
+};
+
+export const reasoningApi = {
+  queryMechanism: (query: string) =>
+    apiClient.post("/api/v1/reasoning/query", { query }),
+  simulateCounterfactual: (target_gene: string, intervention: string) =>
+    apiClient.post("/api/v1/reasoning/counterfactual/simulate", {
+      target_gene,
+      intervention,
+    }),
+};
+
+export const twinSimApi = {
+  listTwins: () => apiClient.get("/api/v1/twins/"),
+  getState: (twinId: string) =>
+    apiClient.get(`/api/v1/twins/${encodeURIComponent(twinId)}/state`),
+  listSimModels: () => apiClient.get("/api/v1/simulation/models"),
+  runOde: (model_id: string, duration_hours = 24) =>
+    apiClient.post("/api/v1/simulation/run/deterministic", {
+      model_id,
+      duration_hours,
+    }),
+  runSimBenchmarks: () => apiClient.get("/api/v1/simulation/benchmarks"),
 };
 
 export const researchApi = {
@@ -256,6 +312,8 @@ export const platformApi = {
     apiClient.get("/api/v1/platform/governance/audit", {
       params: model_id ? { model_id } : undefined,
     }),
+  exportGovernanceAudit: () =>
+    apiClient.get("/api/v1/platform/governance/audit/export"),
   promoteGovernanceModel: (payload: {
     model_id: string;
     target_level: "L0" | "L1" | "L2" | "L3" | "L4";

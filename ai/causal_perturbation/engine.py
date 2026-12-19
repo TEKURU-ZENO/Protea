@@ -114,6 +114,7 @@ class CausalPerturbationEngine:
                 ),
             },
             "evidence_class": EvidenceClass.INFERRED.value,
+            "cpie_track": "CPIE-A_static_scm_do_calculus",
             "model_id": "cpie_scm_surgery_v1",
             "inference_methodology": "pearl_do_calculus_graph_surgery_with_damped_attenuation",
         }

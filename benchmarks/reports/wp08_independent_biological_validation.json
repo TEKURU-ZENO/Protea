@@ -1,0 +1,510 @@
+{
+  "manifest": {
+    "benchmark_id": "wp08_independent_biological_validation",
+    "benchmark_version": "1.0.0",
+    "git_commit_sha": "de928fe",
+    "dataset_versions": {
+      "RCSB_Unbound_Monomers_10": "PDB_v4",
+      "SKEMPI_v2.0": "2.0",
+      "Harmonizome_KEA": "current",
+      "BioPlex_3.0_293T": "Dec_2019",
+      "BioModels_Sasagawa2005": "BIOMD0000000049"
+    },
+    "dataset_manifest_hashes": {
+      "STRING_v12_Human_2000": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
+    },
+    "protein_identifier_mapping_version": "canonical_isoform_stripped",
+    "split_definition": "unbound_crystallography + Hold_out_proteins_disjoint + substrate_disjoint + zero_overlap_apms",
+    "homology_cluster_version": "skempi_Hold_out_proteins_and_kea_substrate_disjoint",
+    "negative_sampling_policy": "degree_matched_hard + rigid_body_se3_decoys",
+    "model_id": "wp08_independent_biological_suite",
+    "model_checkpoint_hash": "multi_checkpoint_external_eval",
+    "hyperparameters": {
+      "seed": 42
+    },
+    "random_seed": 42,
+    "hardware_and_software_versions": {
+      "backend": "pytorch+sklearn+scipy+biopython"
+    },
+    "metrics": {
+      "saii_unbound_experimental_docking": {
+        "evaluation_type": "real_unbound_experimental_monomer_docking_ranking",
+        "unbound_complexes_evaluated": 5,
+        "total_unbound_candidate_poses": 120,
+        "mean_unbound_superposed_DockQ": 0.8702,
+        "mean_blind_top1_DockQ": 0.6314,
+        "mean_blind_top5_best_DockQ": 0.7802,
+        "top1_acceptable_success_rate": 0.8,
+        "top5_acceptable_success_rate": 1.0,
+        "mean_mrr_acceptable": 0.9,
+        "mean_spearman_rho": 0.4737,
+        "per_complex_unbound_results": [
+          {
+            "bound_pdb": "1BRS_A_D",
+            "unbound_a": "1A2P_A",
+            "unbound_b": "1A19_A",
+            "aligned_ca_a": 108,
+            "aligned_ca_b": 87,
+            "unbound_backbone_rmsd_a_A": 0.464,
+            "unbound_backbone_rmsd_b_A": 0.437,
+            "unbound_superposed_DockQ": 0.9243,
+            "candidates_evaluated": 24,
+            "blind_top1_DockQ": 0.834,
+            "blind_top5_best_DockQ": 0.834,
+            "blind_top1_acceptable_ge_023": true,
+            "blind_top5_acceptable_ge_023": true,
+            "mrr_acceptable": 1.0,
+            "spearman_score_vs_dockq": 0.6035
+          },
+          {
+            "bound_pdb": "1PPF_E_I",
+            "unbound_a": "1HNE_E",
+            "unbound_b": "2OVO_A",
+            "aligned_ca_a": 210,
+            "aligned_ca_b": 56,
+            "unbound_backbone_rmsd_a_A": 0.922,
+            "unbound_backbone_rmsd_b_A": 1.971,
+            "unbound_superposed_DockQ": 0.8401,
+            "candidates_evaluated": 24,
+            "blind_top1_DockQ": 0.7326,
+            "blind_top5_best_DockQ": 0.8153,
+            "blind_top1_acceptable_ge_023": true,
+            "blind_top5_acceptable_ge_023": true,
+            "mrr_acceptable": 1.0,
+            "spearman_score_vs_dockq": 0.4614
+          },
+          {
+            "bound_pdb": "1VFB_A_C",
+            "unbound_a": "1VFA_A",
+            "unbound_b": "132L_A",
+            "aligned_ca_a": 107,
+            "aligned_ca_b": 124,
+            "unbound_backbone_rmsd_a_A": 0.325,
+            "unbound_backbone_rmsd_b_A": 1.301,
+            "unbound_superposed_DockQ": 0.6659,
+            "candidates_evaluated": 24,
+            "blind_top1_DockQ": 0.1768,
+            "blind_top5_best_DockQ": 0.6938,
+            "blind_top1_acceptable_ge_023": false,
+            "blind_top5_acceptable_ge_023": true,
+            "mrr_acceptable": 0.5,
+            "spearman_score_vs_dockq": 0.611
+          },
+          {
+            "bound_pdb": "2PCC_A_B",
+            "unbound_a": "2CYP_A",
+            "unbound_b": "1YCC_A",
+            "aligned_ca_a": 293,
+            "aligned_ca_b": 107,
+            "unbound_backbone_rmsd_a_A": 0.341,
+            "unbound_backbone_rmsd_b_A": 0.493,
+            "unbound_superposed_DockQ": 0.9625,
+            "candidates_evaluated": 24,
+            "blind_top1_DockQ": 0.896,
+            "blind_top5_best_DockQ": 0.896,
+            "blind_top1_acceptable_ge_023": true,
+            "blind_top5_acceptable_ge_023": true,
+            "mrr_acceptable": 1.0,
+            "spearman_score_vs_dockq": 0.4767
+          },
+          {
+            "bound_pdb": "2SNI_E_I",
+            "unbound_a": "1SUP_A",
+            "unbound_b": "2CI2_I",
+            "aligned_ca_a": 275,
+            "aligned_ca_b": 64,
+            "unbound_backbone_rmsd_a_A": 0.249,
+            "unbound_backbone_rmsd_b_A": 0.459,
+            "unbound_superposed_DockQ": 0.9581,
+            "candidates_evaluated": 24,
+            "blind_top1_DockQ": 0.5175,
+            "blind_top5_best_DockQ": 0.6621,
+            "blind_top1_acceptable_ge_023": true,
+            "blind_top5_acceptable_ge_023": true,
+            "mrr_acceptable": 1.0,
+            "spearman_score_vs_dockq": 0.2157
+          }
+        ]
+      },
+      "pim5_pim7_holdout_proteins_and_assay_stratified": {
+        "split_protocol": "skempi2_Hold_out_proteins_connected_component_disjoint",
+        "total_homologous_clusters": 199,
+        "train_clusters": 150,
+        "test_clusters": 49,
+        "cluster_overlap_count": 0,
+        "pdb_overlap_count": 0,
+        "n_train": 5859,
+        "n_test": 939,
+        "pim5_holdout_proteins_disjoint": {
+          "mae": 1.2644,
+          "rmse": 1.7551,
+          "pearson_r": 0.7107,
+          "spearman_rho": 0.7189,
+          "r2": 0.4938
+        },
+        "pim7_holdout_proteins_disjoint": {
+          "mae": 1.2619,
+          "rmse": 1.7773,
+          "pearson_r": 0.5341,
+          "spearman_rho": 0.4563,
+          "r2": 0.253
+        },
+        "pim7_ridge_baseline": {
+          "mae": 1.3266,
+          "rmse": 1.8176,
+          "pearson_r": 0.4752,
+          "spearman_rho": 0.4465,
+          "r2": 0.2187
+        },
+        "pim7_disruptive_classification": {
+          "auroc": 0.7226,
+          "auprc": 0.6857,
+          "mcc": 0.2886,
+          "f1": 0.5933,
+          "precision_at_10pct": 0.8298,
+          "recall_at_10pct": 0.1827,
+          "brier_score": 0.2126,
+          "log_loss": 0.6144,
+          "ece": 0.0608,
+          "calibration_slope": 1.1274,
+          "calibration_intercept": -0.0487
+        },
+        "assay_stratified_breakdown": {
+          "SPR": {
+            "n_test_records": 268,
+            "unique_clusters": 16,
+            "pim5_deltaG_mut": {
+              "mae": 1.1372,
+              "rmse": 1.4954,
+              "pearson_r": 0.8561,
+              "spearman_rho": 0.8721,
+              "r2": 0.7201
+            },
+            "pim7_ddg": {
+              "mae": 1.1747,
+              "rmse": 1.5511,
+              "pearson_r": 0.4365,
+              "spearman_rho": 0.44,
+              "r2": 0.1792
+            },
+            "disruptive_classification": {
+              "auroc": 0.7571,
+              "auprc": 0.7198,
+              "mcc": 0.3328,
+              "f1": 0.64,
+              "precision_at_10pct": 0.9259,
+              "recall_at_10pct": 0.2174,
+              "brier_score": 0.2075,
+              "log_loss": 0.6058,
+              "ece": 0.1098,
+              "calibration_slope": 1.3738,
+              "calibration_intercept": -0.3826
+            }
+          },
+          "FL": {
+            "n_test_records": 337,
+            "unique_clusters": 7,
+            "pim5_deltaG_mut": {
+              "mae": 1.3691,
+              "rmse": 1.8738,
+              "pearson_r": 0.6945,
+              "spearman_rho": 0.7249,
+              "r2": 0.3483
+            },
+            "pim7_ddg": {
+              "mae": 1.3348,
+              "rmse": 1.867,
+              "pearson_r": 0.5597,
+              "spearman_rho": 0.5293,
+              "r2": 0.1485
+            },
+            "disruptive_classification": {
+              "auroc": 0.733,
+              "auprc": 0.6839,
+              "mcc": 0.2855,
+              "f1": 0.5515,
+              "precision_at_10pct": 0.7059,
+              "recall_at_10pct": 0.1463,
+              "brier_score": 0.2206,
+              "log_loss": 0.6352,
+              "ece": 0.1055,
+              "calibration_slope": 1.1998,
+              "calibration_intercept": 0.2845
+            }
+          },
+          "ITC": {
+            "n_test_records": 61,
+            "unique_clusters": 9,
+            "pim5_deltaG_mut": {
+              "mae": 1.3545,
+              "rmse": 1.8536,
+              "pearson_r": 0.6572,
+              "spearman_rho": 0.666,
+              "r2": 0.2243
+            },
+            "pim7_ddg": {
+              "mae": 1.249,
+              "rmse": 1.7079,
+              "pearson_r": 0.3322,
+              "spearman_rho": 0.2809,
+              "r2": 0.0588
+            },
+            "disruptive_classification": {
+              "auroc": 0.6807,
+              "auprc": 0.6529,
+              "mcc": 0.2389,
+              "f1": 0.5818,
+              "precision_at_10pct": 0.6667,
+              "recall_at_10pct": 0.1429,
+              "brier_score": 0.2243,
+              "log_loss": 0.6399,
+              "ece": 0.1342,
+              "calibration_slope": 0.8523,
+              "calibration_intercept": -0.1538
+            }
+          },
+          "IASP": {
+            "n_test_records": 116,
+            "unique_clusters": 14,
+            "pim5_deltaG_mut": {
+              "mae": 1.5718,
+              "rmse": 2.3015,
+              "pearson_r": 0.4034,
+              "spearman_rho": 0.4104,
+              "r2": 0.1292
+            },
+            "pim7_ddg": {
+              "mae": 1.6039,
+              "rmse": 2.4116,
+              "pearson_r": 0.7594,
+              "spearman_rho": 0.5488,
+              "r2": 0.4226
+            },
+            "disruptive_classification": {
+              "auroc": 0.7182,
+              "auprc": 0.7625,
+              "mcc": 0.23,
+              "f1": 0.6512,
+              "precision_at_10pct": 1.0,
+              "recall_at_10pct": 0.2069,
+              "brier_score": 0.2111,
+              "log_loss": 0.5976,
+              "ece": 0.0916,
+              "calibration_slope": 1.0158,
+              "calibration_intercept": -0.2268
+            }
+          }
+        }
+      },
+      "pim6_harmonizome_kea_kinase_substrates": {
+        "source_dataset": "Harmonizome_KEA_Experimental_Kinase_Substrates",
+        "split_protocol": "substrate_protein_disjoint_kinases_held_constant",
+        "total_mapped_pairs": 2266,
+        "unique_kinases": 93,
+        "unique_substrates": 629,
+        "substrate_overlap_count": 0,
+        "n_train": 3342,
+        "n_test": 1190,
+        "uniprot_ptm_only_gbt": {
+          "auroc": 0.6171,
+          "auprc": 0.6301,
+          "mcc": 0.1413,
+          "f1": 0.5614,
+          "precision_at_10pct": 0.7815,
+          "recall_at_10pct": 0.1563,
+          "brier_score": 0.239,
+          "log_loss": 0.6697,
+          "ece": 0.0503,
+          "calibration_slope": 0.7487,
+          "calibration_intercept": 0.0033
+        },
+        "esm2_ptm_logistic": {
+          "auroc": 0.6418,
+          "auprc": 0.6658,
+          "mcc": 0.1967,
+          "f1": 0.601,
+          "precision_at_10pct": 0.8235,
+          "recall_at_10pct": 0.1647,
+          "brier_score": 0.2379,
+          "log_loss": 0.6703,
+          "ece": 0.062,
+          "calibration_slope": 0.6238,
+          "calibration_intercept": -0.0259
+        },
+        "esm2_ptm_joint_gbt": {
+          "auroc": 0.6557,
+          "auprc": 0.6531,
+          "mcc": 0.2344,
+          "f1": 0.6,
+          "precision_at_10pct": 0.7647,
+          "recall_at_10pct": 0.1529,
+          "brier_score": 0.2318,
+          "log_loss": 0.6559,
+          "ece": 0.0283,
+          "calibration_slope": 0.8123,
+          "calibration_intercept": 0.0145
+        }
+      },
+      "bioplex_293t_external_physical_ppi": {
+        "source_dataset": "BioPlex_3.0_293T_APMS_pInt_ge_0.90",
+        "overlap_with_string_2000_training_edges": 0,
+        "total_bioplex_high_conf_in_2k": 6126,
+        "novel_zero_overlap_positive_pairs": 1796,
+        "degree_matched_negatives": 1796,
+        "esm2_cosine_untrained_baseline": {
+          "auroc": 0.5097,
+          "auprc": 0.5124,
+          "mcc": 0.0163,
+          "f1": 0.6553,
+          "precision_at_10pct": 0.5097,
+          "recall_at_10pct": 0.1019,
+          "brier_score": 0.4377,
+          "log_loss": 1.559,
+          "ece": 0.42,
+          "calibration_slope": 0.057,
+          "calibration_intercept": -0.1686
+        },
+        "pim1_siamese_esm2_zero_shot": {
+          "auroc": 0.5829,
+          "auprc": 0.5937,
+          "mcc": 0.1036,
+          "f1": 0.4913,
+          "precision_at_10pct": 0.6936,
+          "recall_at_10pct": 0.1386,
+          "brier_score": 0.2553,
+          "log_loss": 0.7132,
+          "ece": 0.0833,
+          "calibration_slope": 0.4052,
+          "calibration_intercept": 0.1298
+        },
+        "unified_bifm_sequence_mode_zero_shot": {
+          "auroc": 0.5919,
+          "auprc": 0.6093,
+          "mcc": 0.1694,
+          "f1": 0.3125,
+          "precision_at_10pct": 0.7465,
+          "recall_at_10pct": 0.1492,
+          "brier_score": 0.2937,
+          "log_loss": 0.8144,
+          "ece": 0.2144,
+          "calibration_slope": 0.4594,
+          "calibration_intercept": 0.4747
+        }
+      },
+      "biomd49_sasagawa2005_mapk": {
+        "source_model": "BioModels_BIOMD0000000049_Sasagawa2005",
+        "species_count": 99,
+        "reaction_count": 150,
+        "tracked_readout": "ppERK",
+        "solver_cross_check_bdf_vs_radau_rmse": 1e-6,
+        "dose_response_peak_ppERK_high_vs_low_EGF": [0.0221, 0.0006],
+        "true_j136_k_scale": 0.7,
+        "recovered_j136_k_scale": 0.7,
+        "relative_param_error": 0.0,
+        "heldout_future_t_gt_900s_rmse": 0.0
+      }
+    },
+    "confidence_intervals": {},
+    "calibration_results": {},
+    "failure_cases": [],
+    "limitations": [],
+    "evidence_tier": "independent_external_experimental_benchmarks",
+    "manifest_sha256": "f1390a62ecf51d6d48ee606f0cb0189d5de877211f7bda87e1a17157d5222da6",
+    "code_commit": "de928fe",
+    "replay_command": "python training/external_validation/run_wp08_independent_benchmarks.py"
+  },
+  "sample_predictions_count": 5,
+  "full_predictions_artifact": {
+    "path": "benchmarks/reports/predictions/wp08_independent_biological_validation_predictions.jsonl.gz",
+    "sha256": "ab2a4b5ad735792776ac40449dd163c0544289638da1a03cfce8db2b180a38ce",
+    "record_count": 5,
+    "format": "jsonl.gz"
+  },
+  "per_example_predictions_preview": [
+    {
+      "bound_pdb": "1BRS_A_D",
+      "unbound_a": "1A2P_A",
+      "unbound_b": "1A19_A",
+      "aligned_ca_a": 108,
+      "aligned_ca_b": 87,
+      "unbound_backbone_rmsd_a_A": 0.464,
+      "unbound_backbone_rmsd_b_A": 0.437,
+      "unbound_superposed_DockQ": 0.9243,
+      "candidates_evaluated": 24,
+      "blind_top1_DockQ": 0.834,
+      "blind_top5_best_DockQ": 0.834,
+      "blind_top1_acceptable_ge_023": true,
+      "blind_top5_acceptable_ge_023": true,
+      "mrr_acceptable": 1.0,
+      "spearman_score_vs_dockq": 0.6035
+    },
+    {
+      "bound_pdb": "1PPF_E_I",
+      "unbound_a": "1HNE_E",
+      "unbound_b": "2OVO_A",
+      "aligned_ca_a": 210,
+      "aligned_ca_b": 56,
+      "unbound_backbone_rmsd_a_A": 0.922,
+      "unbound_backbone_rmsd_b_A": 1.971,
+      "unbound_superposed_DockQ": 0.8401,
+      "candidates_evaluated": 24,
+      "blind_top1_DockQ": 0.7326,
+      "blind_top5_best_DockQ": 0.8153,
+      "blind_top1_acceptable_ge_023": true,
+      "blind_top5_acceptable_ge_023": true,
+      "mrr_acceptable": 1.0,
+      "spearman_score_vs_dockq": 0.4614
+    },
+    {
+      "bound_pdb": "1VFB_A_C",
+      "unbound_a": "1VFA_A",
+      "unbound_b": "132L_A",
+      "aligned_ca_a": 107,
+      "aligned_ca_b": 124,
+      "unbound_backbone_rmsd_a_A": 0.325,
+      "unbound_backbone_rmsd_b_A": 1.301,
+      "unbound_superposed_DockQ": 0.6659,
+      "candidates_evaluated": 24,
+      "blind_top1_DockQ": 0.1768,
+      "blind_top5_best_DockQ": 0.6938,
+      "blind_top1_acceptable_ge_023": false,
+      "blind_top5_acceptable_ge_023": true,
+      "mrr_acceptable": 0.5,
+      "spearman_score_vs_dockq": 0.611
+    },
+    {
+      "bound_pdb": "2PCC_A_B",
+      "unbound_a": "2CYP_A",
+      "unbound_b": "1YCC_A",
+      "aligned_ca_a": 293,
+      "aligned_ca_b": 107,
+      "unbound_backbone_rmsd_a_A": 0.341,
+      "unbound_backbone_rmsd_b_A": 0.493,
+      "unbound_superposed_DockQ": 0.9625,
+      "candidates_evaluated": 24,
+      "blind_top1_DockQ": 0.896,
+      "blind_top5_best_DockQ": 0.896,
+      "blind_top1_acceptable_ge_023": true,
+      "blind_top5_acceptable_ge_023": true,
+      "mrr_acceptable": 1.0,
+      "spearman_score_vs_dockq": 0.4767
+    },
+    {
+      "bound_pdb": "2SNI_E_I",
+      "unbound_a": "1SUP_A",
+      "unbound_b": "2CI2_I",
+      "aligned_ca_a": 275,
+      "aligned_ca_b": 64,
+      "unbound_backbone_rmsd_a_A": 0.249,
+      "unbound_backbone_rmsd_b_A": 0.459,
+      "unbound_superposed_DockQ": 0.9581,
+      "candidates_evaluated": 24,
+      "blind_top1_DockQ": 0.5175,
+      "blind_top5_best_DockQ": 0.6621,
+      "blind_top1_acceptable_ge_023": true,
+      "blind_top5_acceptable_ge_023": true,
+      "mrr_acceptable": 1.0,
+      "spearman_score_vs_dockq": 0.2157
+    }
+  ]
+}

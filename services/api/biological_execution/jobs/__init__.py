@@ -120,6 +120,82 @@ class JobManager:
             error=row[8],
         )
 
+    def _ensure_reliability_schema(self, conn) -> None:
+        cols = {
+            row[1] for row in conn.execute("PRAGMA table_info(biel_jobs);").fetchall()
+        }
+        for col_def in [
+            ("attempts", "INTEGER NOT NULL DEFAULT 0"),
+            ("max_retries", "INTEGER NOT NULL DEFAULT 2"),
+            ("lease_expires_at", "TEXT"),
+            ("dead_letter_reason", "TEXT"),
+        ]:
+            if col_def[0] not in cols:
+                conn.execute(
+                    f"ALTER TABLE biel_jobs ADD COLUMN {col_def[0]} {col_def[1]};"
+                )
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS biel_dead_letter_jobs (
+                dlq_id TEXT PRIMARY KEY,
+                job_id TEXT NOT NULL,
+                workflow_name TEXT NOT NULL,
+                attempts INTEGER NOT NULL,
+                error TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                failed_at TEXT NOT NULL
+            );
+            """)
+
+    def _record_dead_letter(
+        self, job: ScientificJob, attempts: int, error_msg: str
+    ) -> None:
+        import uuid
+
+        dlq_id = f"dlq-{uuid.uuid4().hex[:12]}"
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_reliability_schema(conn)
+                conn.execute(
+                    """
+                    UPDATE biel_jobs SET attempts = ?, dead_letter_reason = ? WHERE job_id = ?;
+                    """,
+                    (int(attempts), error_msg, job.job_id),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO biel_dead_letter_jobs (dlq_id, job_id, workflow_name, attempts, error, payload_json, failed_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?);
+                    """,
+                    (
+                        dlq_id,
+                        job.job_id,
+                        job.workflow_name,
+                        int(attempts),
+                        error_msg,
+                        json.dumps(job.payload),
+                        utc_now_iso(),
+                    ),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+    def _update_lease(
+        self, job_id: str, attempts: int, lease_iso: Optional[str]
+    ) -> None:
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_reliability_schema(conn)
+                conn.execute(
+                    "UPDATE biel_jobs SET attempts = ?, lease_expires_at = ? WHERE job_id = ?;",
+                    (int(attempts), lease_iso, job_id),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
     def submit(
         self,
         workflow_name: str,
@@ -127,6 +203,7 @@ class JobManager:
         runner: Callable[[Dict[str, Any], Callable[[float], None]], ScientificArtifact],
         idempotency_key: Optional[str] = None,
         timeout_seconds: float = 120.0,
+        max_retries: int = 2,
     ) -> ScientificJob:
         if idempotency_key:
             with self._lock:
@@ -152,6 +229,7 @@ class JobManager:
         self._cancel_events[job.job_id] = cancel_ev
         self._save_job(job, idempotency_key=idempotency_key)
 
+        import datetime as _dt
         import time as _time
 
         started_wall = _time.monotonic()
@@ -174,25 +252,97 @@ class JobManager:
             job.progress = 0.1
             job.updated_at = utc_now_iso()
             self._save_job(job)
-            try:
-                artifact = runner(payload, _update_progress)
-                artifact.job_id = job.job_id
-                saved_art = artifact_store.save(artifact)
-                if not cancel_ev.is_set():
-                    job.status = JobStatus.COMPLETED
-                    job.progress = 1.0
-                    job.artifact_id = saved_art.artifact_id
-                    job.updated_at = utc_now_iso()
-                    self._save_job(job)
-            except Exception as exc:
-                if not cancel_ev.is_set():
-                    job.status = JobStatus.FAILED
-                    job.error = str(exc)
-                    job.updated_at = utc_now_iso()
-                    self._save_job(job)
+
+            last_exc: Optional[Exception] = None
+            attempts = 0
+            while attempts <= max(0, int(max_retries)):
+                attempts += 1
+                lease_exp = (
+                    _dt.datetime.now(_dt.timezone.utc)
+                    + _dt.timedelta(seconds=float(timeout_seconds))
+                ).isoformat()
+                self._update_lease(job.job_id, attempts, lease_exp)
+                try:
+                    artifact = runner(payload, _update_progress)
+                    artifact.job_id = job.job_id
+                    saved_art = artifact_store.save(artifact)
+                    if not cancel_ev.is_set():
+                        job.status = JobStatus.COMPLETED
+                        job.progress = 1.0
+                        job.artifact_id = saved_art.artifact_id
+                        job.updated_at = utc_now_iso()
+                        self._save_job(job)
+                        self._update_lease(job.job_id, attempts, None)
+                    return
+                except Exception as exc:
+                    last_exc = exc
+                    if cancel_ev.is_set() or isinstance(exc, TimeoutError):
+                        break
+                    if attempts <= int(max_retries):
+                        _time.sleep(min(0.25, 0.05 * attempts))
+
+            if not cancel_ev.is_set():
+                err_msg = str(last_exc or "Unknown execution failure")
+                job.status = JobStatus.FAILED
+                job.error = err_msg
+                job.updated_at = utc_now_iso()
+                self._save_job(job)
+                self._record_dead_letter(job, attempts, err_msg)
 
         self._futures[job.job_id] = self._executor.submit(_execute)
         return job
+
+    def list_dead_letter_jobs(self, limit: int = 50) -> List[Dict[str, Any]]:
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_reliability_schema(conn)
+                cur = conn.execute(
+                    "SELECT dlq_id, job_id, workflow_name, attempts, error, payload_json, failed_at FROM biel_dead_letter_jobs ORDER BY failed_at DESC LIMIT ?;",
+                    (int(limit),),
+                )
+                return [
+                    {
+                        "dlq_id": r[0],
+                        "job_id": r[1],
+                        "workflow_name": r[2],
+                        "attempts": int(r[3]),
+                        "error": r[4],
+                        "payload": json.loads(r[5]),
+                        "failed_at": r[6],
+                    }
+                    for r in cur.fetchall()
+                ]
+            finally:
+                conn.close()
+
+    def reclaim_expired_leases(self) -> List[str]:
+        now_iso = utc_now_iso()
+        reclaimed: List[str] = []
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_reliability_schema(conn)
+                cur = conn.execute(
+                    "SELECT job_id FROM biel_jobs WHERE status = ? AND lease_expires_at IS NOT NULL AND lease_expires_at < ?;",
+                    (JobStatus.RUNNING.value, now_iso),
+                )
+                reclaimed = [r[0] for r in cur.fetchall()]
+                if reclaimed:
+                    conn.execute(
+                        "UPDATE biel_jobs SET status = ?, error = ?, lease_expires_at = NULL, updated_at = ? WHERE status = ? AND lease_expires_at IS NOT NULL AND lease_expires_at < ?;",
+                        (
+                            JobStatus.FAILED.value,
+                            "Worker visibility lease expired",
+                            now_iso,
+                            JobStatus.RUNNING.value,
+                            now_iso,
+                        ),
+                    )
+                    conn.commit()
+            finally:
+                conn.close()
+        return reclaimed
 
     def get_job(self, job_id: str) -> Optional[ScientificJob]:
         with self._lock:

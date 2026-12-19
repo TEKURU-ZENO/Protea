@@ -1,0 +1,19 @@
+{
+  "model_id": "sbi_temporal_v1",
+  "model_name": "SBI Temporal MAPK Trajectory Transition Model",
+  "version": "1.0.0",
+  "architecture": "TemporalStateTransitionNet (Residual neural state-space ODE surrogate)",
+  "checkpoint_path": "models/checkpoints/sbi_temporal_v1.pt",
+  "checkpoint_sha256": "c053163d9146dba5db9406804f2ef6011f8de5646156ab48324e0aa00ed06612",
+  "training_dataset": "BioModels BIOMD0000000010 (Kholodenko 2000)",
+  "maturity_level": "L2",
+  "status": "PROVISIONAL_L2",
+  "release_approved": false,
+  "known_limitations": [
+    "Evaluated on deterministic MAPK oscillator kinetics; requires experimental phospho-proteomics validation."
+  ],
+  "canonical_registry_version": "2.0.0",
+  "metrics": {
+    "biomd10_heldout_r2": 0.8599
+  }
+}

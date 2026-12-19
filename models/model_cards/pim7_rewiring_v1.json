@@ -1,0 +1,20 @@
+{
+  "model_id": "pim7_rewiring_v1",
+  "model_name": "PIM-7 Mutation DeltaDeltaG & Rewiring Predictor",
+  "version": "1.0.0",
+  "architecture": "PIM7MutationRewiringNet (Residual DeltaDeltaG MLP)",
+  "checkpoint_path": "models/checkpoints/pim7_rewiring_v1.pt",
+  "checkpoint_sha256": "20068a1645f7a2007d1b9e0da102938ff388c0e6084fa995639c809a63821258",
+  "training_dataset": "SKEMPI 2.0 (PDB-Disjoint & Hold-out Proteins)",
+  "maturity_level": "L2",
+  "status": "PROVISIONAL_L2",
+  "release_approved": false,
+  "known_limitations": [
+    "Under-predicts rare gain-of-affinity stabilizing mutations (class imbalance toward destabilizing).",
+    "Does not perform explicit side-chain rotamer repacking or free-energy perturbation."
+  ],
+  "canonical_registry_version": "2.0.0",
+  "metrics": {
+    "pdb_disjoint_ddg_pearson_r": 0.5175
+  }
+}

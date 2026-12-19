@@ -1,66 +1,72 @@
-# PROTEA: An AI-Native Computational Interactomics Platform
+# PROTEA: Computational Biological Intelligence & Discovery Platform
 
-PROTEA (Protein Relational Organism-wide Topology & Evolutionary Analytics) is an AI-first, research-grade computational interactomics platform designed to model biological networks, protein structure, pathway semantics, cell simulations, and multi-agent scientific discovery.
+PROTEA (Protein Relational Organism-wide Topology & Evolutionary Analytics) is a modular computational biology platform spanning protein representation learning, biological knowledge graphs, interactome prediction, pathway analysis, causal perturbation modeling, cellular ODE simulation, experimental design, and tamper-evident model governance.
 
 ## Repository Architecture
 
-The codebase is organized as a Turborepo-managed monorepo structured for high scalability, scientific computing, and modular expansion:
+The repository is structured as a multi-workspace platform connecting Python scientific engines, FastAPI execution services, PostgreSQL/Neo4j/Redis/Qdrant/MinIO infrastructure, and a modular Next.js Biological Discovery Studio:
 
-```
-PROTEA/
-├── apps/                 # Web, Desktop, Mobile, and Docs applications
-│   └── web/              # Biological Discovery Studio (Next.js 15 / React 19)
-├── packages/             # Shared TypeScript packages (types, eslint, tsconfig)
-├── platform/             # Infrastructure layers (auth, telemetry, orchestration, events)
-├── services/             # API gateways and microservices (FastAPI backend)
-├── ai/                   # AI/ML models (embeddings, GNNs, diffusion, simulation)
-├── graph/                # Biological knowledge graph queries, cypher, and GDS algorithms
-├── simulation/           # Numerical and Neural ODE solvers
-├── agents/               # Swarm orchestrator and domain-expert agents
-├── feature_store/        # Dynamic molecular and node features
-├── models/               # Weights registry (foundation, trained, experimental)
-├── plugins/              # Core extensibility hooks (AlphaFold, ESM3, Chai)
-├── sdk/                  # TS/Python client libraries for programmatic execution
-├── datasets/             # Local database cache and registry (versioned metadata)
-├── pipelines/            # Ingestion, preprocessing, and training pipelines
-├── events/               # Event bus publishers/subscribers (Kafka schemas)
-├── docs/                 # Platform architecture, ADRs, and research docs
-├── research/             # Scientific notebooks and paper publications
-├── benchmarks/           # Standardized model evaluation pipelines
-├── infrastructure/       # Docker Compose, Kubernetes manifests, and Terraform
-├── configs/              # Global application configuration
-└── shared/               # Cross-component configurations, types, and schemas
+```text
+Protea/
+├── ai/                   # Scientific engines: BIFM, PIM-1..10, SAII, CAIE, SBI, CPIE, MTIE, MOEIE, ABDE, CSE, EDALE
+├── apps/
+│   └── web/              # Modular Next.js 16 / React 19 Biological Discovery Studio (`features/`, `components/`, `lib/`)
+├── benchmarks/           # Leakage-resistant evaluation (`core/split_policy.py`, `leakage_auditor.py`, `reports/`)
+├── configs/              # Environment YAML configuration (`development.yaml`, `production.yaml`)
+├── datasets/             # Tracked raw/processed datasets, SHA-256 manifests (`manifests/`, `provenance/`)
+├── docs/                 # Architecture, release notes, audit matrices, and scientific validation reports
+├── graph/                # Universal Biological Knowledge Graph (`etl/`, `knowledge_graph/`, `schema/`)
+├── infrastructure/       # Docker Compose, Kubernetes manifests, Alembic DB migrations (`migrations/`), monitoring
+├── models/               # Canonical model registry (`registry.json`), checkpoints (`.pt`), and model cards (`model_cards/`)
+├── packages/             # Shared Python contracts (`biological_contracts/`) and TypeScript packages (`ui/`, `types/`)
+├── pipelines/            # Data foundation, FASTA/PDB preprocessing, and multi-omics ETL pipelines
+├── scripts/              # Dataset acquisition, GraphSAGE training, and provenance utilities
+├── services/
+│   └── api/              # FastAPI gateway (`routers/`, `core/security.py`, `biological_execution/` BIEL orchestrator)
+├── tests/                # Backend pytest suites (`tests/backend/`)
+├── training/             # Reproducible training & external validation runners (`ppi/`, `structure/`, `context/`, `bifm/`, `external_validation/`)
+└── validation/           # L0-L4 scientific governance & benchmarking protocol definitions
 ```
 
-## Quick Start (Phase 1)
+## Quick Start
 
 ### Prerequisites
 
-Ensure you have the following installed:
+- Docker & Docker Compose
+- Python 3.12+ (`pip` / `uv`)
+- Node.js v20+ (`npm`)
 
-- [Docker & Docker Compose](https://www.docker.com/)
-- [Node.js (v18+)](https://nodejs.org/)
-- [uv (Python package installer/manager)](https://github.com/astral-sh/uv)
+### 1. Database Schema & Backend Verification
 
-### Launching the Stack
+```bash
+python -m pip install -r services/api/pyproject.toml
+python -m alembic upgrade head
+PYTHONPATH=. python -m pytest tests/backend/ -v
+```
 
-1. **Clone & Install Node Dependencies**:
+### 2. Frontend Studio (`apps/web`)
 
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+npm run build --workspace=apps/web
+```
 
-2. **Start Infrastructure & Backend/Frontend Services**:
+### 3. Full Stack via Docker Compose
 
-   ```bash
-   docker compose up --build
-   ```
+```bash
+docker compose up --build
+```
 
-3. **Verify running components**:
-   - Biological Discovery Studio: `http://localhost:3000`
-   - FastAPI REST API Gateway: `http://localhost:8000/docs`
-   - Neo4j Browser: `http://localhost:7474`
-   - Qdrant Vector Dashboard: `http://localhost:6333/dashboard`
-   - MinIO Object Storage Console: `http://localhost:9001`
-   - MLflow Dashboard: `http://localhost:5000`
-   - Grafana Metrics Panel: `http://localhost:3001`
+- **Biological Discovery Studio**: `http://localhost:3000`
+- **FastAPI REST Gateway**: `http://localhost:8000/docs`
+- **Neo4j Browser**: `http://localhost:7474`
+- **MinIO Object Storage**: `http://localhost:9001`
+- **Grafana Monitoring**: `http://localhost:3001`
+
+## Scientific Validation & Governance Status
+
+All trained checkpoints carry provisional **L2 (Retrospective Benchmarked)** maturity until prospective external experimental replication and dual-reviewer (`scientific_reviewer` + distinct `release_engineer`) promotion:
+
+- [Phase Completion Matrix](docs/audit/PHASE_COMPLETION_MATRIX.md)
+- [Scientific Validation Report (WP-01 through WP-13)](docs/scientific-validation/PHASE_1_TO_11_RELEASE_REPORT.md)
+- [Reproduction & Release Notes](docs/release/REPRODUCTION_AND_RELEASE_NOTES.md)

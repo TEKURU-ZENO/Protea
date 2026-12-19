@@ -5,7 +5,7 @@ artifact integrity verification, and provenance lineage replay.
 """
 
 from typing import Any, Dict, Optional
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from services.api.biological_execution import (
@@ -15,6 +15,7 @@ from services.api.biological_execution import (
 )
 from services.api.biological_execution.policies import ScientificPolicyError
 from services.api.biological_execution.provenance import provenance_tracker
+from services.api.core.security import extract_principal
 
 router = APIRouter(
     prefix="/execution", tags=["Biological Intelligence Execution Layer (BIEL)"]
@@ -87,7 +88,13 @@ def run_m1_demo(req: M1ProteinInteractomeRequest):
 
 
 @router.post("/jobs", summary="Submit a durable background scientific workflow job")
-def submit_job(req: WorkflowRunRequest):
+def submit_job(req: WorkflowRunRequest, request: Request = None):
+    extract_principal(
+        request,
+        required_roles=frozenset(
+            {"researcher", "scientific_reviewer", "release_engineer"}
+        ),
+    )
     try:
         job = execution_orchestrator.submit_job(
             req.workflow_name,
@@ -106,6 +113,26 @@ def list_jobs(limit: int = 25):
 
 
 @router.get(
+    "/jobs/dead-letter",
+    summary="List jobs moved to Dead-Letter Queue after exhausting retries",
+)
+def list_dead_letter_jobs(limit: int = 50):
+    return {"dead_letter_jobs": job_manager.list_dead_letter_jobs(limit=limit)}
+
+
+@router.post(
+    "/jobs/reclaim-expired", summary="Reclaim expired worker visibility leases"
+)
+def reclaim_expired_leases(request: Request = None):
+    extract_principal(
+        request,
+        required_roles=frozenset({"release_engineer", "admin"}),
+    )
+    reclaimed = job_manager.reclaim_expired_leases()
+    return {"reclaimed_job_ids": reclaimed, "count": len(reclaimed)}
+
+
+@router.get(
     "/jobs/{job_id}", summary="Retrieve status, progress, and artifact link for a job"
 )
 def get_job(job_id: str):
@@ -118,7 +145,13 @@ def get_job(job_id: str):
 @router.post(
     "/jobs/{job_id}/cancel", summary="Cancel an active or queued scientific job"
 )
-def cancel_job(job_id: str):
+def cancel_job(job_id: str, request: Request = None):
+    extract_principal(
+        request,
+        required_roles=frozenset(
+            {"researcher", "scientific_reviewer", "release_engineer"}
+        ),
+    )
     job = job_manager.cancel_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found.")

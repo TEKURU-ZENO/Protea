@@ -1,0 +1,20 @@
+{
+  "model_id": "pim5_affinity_v1",
+  "model_name": "PIM-5 Binding DeltaG Affinity Predictor",
+  "version": "1.0.0",
+  "architecture": "PIM5AffinityNet (Residual MLP over SKEMPI 2.0 interface biophysics)",
+  "checkpoint_path": "models/checkpoints/pim5_affinity_v1.pt",
+  "checkpoint_sha256": "dc6c58cf35fc8a09b75f867f8174fd6e82b549ee1e81ab2b5ead26b4b6390960",
+  "training_dataset": "SKEMPI 2.0 (PDB-Disjoint)",
+  "maturity_level": "L2",
+  "status": "PROVISIONAL_L2",
+  "release_approved": false,
+  "known_limitations": [
+    "Assay heterogeneity (SPR, ITC, fluorescence) introduces systemic measurement noise.",
+    "Binary PPI confidence scores must never be algebraically converted into Kd values."
+  ],
+  "canonical_registry_version": "2.0.0",
+  "metrics": {
+    "pdb_disjoint_deltaG_pearson_r": 0.5692
+  }
+}

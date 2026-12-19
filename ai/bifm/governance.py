@@ -353,6 +353,7 @@ class ModelGovernanceRegistry:
         effective_sha = checkpoint_sha256 or card.checkpoint_sha256 or ""
 
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             prev_hash = self._latest_event_hash(conn)
             ev_hash = _compute_event_hash(
                 event_id,
@@ -381,6 +382,23 @@ class ModelGovernanceRegistry:
                 """,
                 (model_id, card.maturity_level.value, int(card.release_approved), now),
             )
+            ev_row = {
+                "event_id": event_id,
+                "model_id": model_id,
+                "action": "PROMOTE",
+                "previous_level": prev_level.value,
+                "new_level": card.maturity_level.value,
+                "approved_by": reviewer,
+                "reviewer_role": reviewer_role.strip(),
+                "rationale": rationale.strip(),
+                "evidence_tier": evidence_tier,
+                "checkpoint_sha256": effective_sha,
+                "dataset_version": dataset_version,
+                "benchmark_version": benchmark_version,
+                "created_at": now,
+                "prev_event_hash": prev_hash,
+                "event_sha256": ev_hash,
+            }
             conn.execute(
                 """
                 INSERT INTO governance_events (
@@ -389,24 +407,9 @@ class ModelGovernanceRegistry:
                     dataset_version, benchmark_version, created_at, prev_event_hash, event_sha256
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (
-                    event_id,
-                    model_id,
-                    "PROMOTE",
-                    prev_level.value,
-                    card.maturity_level.value,
-                    reviewer,
-                    reviewer_role.strip(),
-                    rationale.strip(),
-                    evidence_tier,
-                    effective_sha,
-                    dataset_version,
-                    benchmark_version,
-                    now,
-                    prev_hash,
-                    ev_hash,
-                ),
+                tuple(ev_row.values()),
             )
+        self._append_immutable_jsonl(ev_row)
         return {
             "event_id": event_id,
             "model_id": model_id,
@@ -440,6 +443,7 @@ class ModelGovernanceRegistry:
         event_id = f"gov-{uuid.uuid4().hex[:12]}"
 
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             prev_hash = self._latest_event_hash(conn)
             ev_hash = _compute_event_hash(
                 event_id,
@@ -468,6 +472,23 @@ class ModelGovernanceRegistry:
                 """,
                 (model_id, card.maturity_level.value, int(card.release_approved), now),
             )
+            ev_row = {
+                "event_id": event_id,
+                "model_id": model_id,
+                "action": "ROLLBACK",
+                "previous_level": prev_level.value,
+                "new_level": card.maturity_level.value,
+                "approved_by": reviewer,
+                "reviewer_role": "release_engineer",
+                "rationale": rationale.strip(),
+                "evidence_tier": latest["evidence_tier"],
+                "checkpoint_sha256": latest["checkpoint_sha256"],
+                "dataset_version": latest["dataset_version"],
+                "benchmark_version": latest["benchmark_version"],
+                "created_at": now,
+                "prev_event_hash": prev_hash,
+                "event_sha256": ev_hash,
+            }
             conn.execute(
                 """
                 INSERT INTO governance_events (
@@ -476,24 +497,9 @@ class ModelGovernanceRegistry:
                     dataset_version, benchmark_version, created_at, prev_event_hash, event_sha256
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (
-                    event_id,
-                    model_id,
-                    "ROLLBACK",
-                    prev_level.value,
-                    card.maturity_level.value,
-                    reviewer,
-                    "release_engineer",
-                    rationale.strip(),
-                    latest["evidence_tier"],
-                    latest["checkpoint_sha256"],
-                    latest["dataset_version"],
-                    latest["benchmark_version"],
-                    now,
-                    prev_hash,
-                    ev_hash,
-                ),
+                tuple(ev_row.values()),
             )
+        self._append_immutable_jsonl(ev_row)
         return {
             "event_id": event_id,
             "model_id": model_id,
@@ -504,5 +510,65 @@ class ModelGovernanceRegistry:
             "created_at": now,
         }
 
+    def _jsonl_ledger_path(self) -> str:
+        return f"{self.db_path}.jsonl"
+
+    def _append_immutable_jsonl(self, ev_row: Dict[str, Any]) -> None:
+        import json as _json
+
+        ledger_path = self._jsonl_ledger_path()
+        os.makedirs(os.path.dirname(ledger_path) or ".", exist_ok=True)
+        with open(ledger_path, "a", encoding="utf-8", newline="\n") as jf:
+            jf.write(_json.dumps(ev_row, sort_keys=True) + "\n")
+
+    def export_immutable_audit_ledger(self) -> Dict[str, Any]:
+        """Exports anchored hash-chained governance events from SQLite + JSONL verification."""
+        import json as _json
+
+        chain_check = self.verify_audit_chain()
+        events = list(reversed(self.list_audit_events(limit=10000)))
+        ledger_path = self._jsonl_ledger_path()
+        os.makedirs(os.path.dirname(ledger_path) or ".", exist_ok=True)
+        with open(ledger_path, "w", encoding="utf-8", newline="\n") as jf:
+            for ev in events:
+                jf.write(_json.dumps(ev, sort_keys=True) + "\n")
+        head_hash = events[-1]["event_sha256"] if events else "GENESIS"
+        return {
+            "ledger_path": ledger_path,
+            "event_count": len(events),
+            "anchor_head_sha256": head_hash,
+            "chain_intact": bool(chain_check.get("chain_intact", True)),
+        }
+
 
 governance_registry = ModelGovernanceRegistry()
+
+
+def _sync_canonical_checkpoint_cards(reg: ModelGovernanceRegistry) -> None:
+    """Ensures every trained checkpoint in canonical_registry has an L2 governance card."""
+    from ai.bifm.canonical_registry import CANONICAL_MODELS_SPEC, compute_sha256_or_none
+    from packages.biological_contracts import ModelCardGovernance
+
+    for mid, spec in CANONICAL_MODELS_SPEC.items():
+        sha = compute_sha256_or_none(spec["checkpoint_path"]) or "checkpoint_pending"
+        if mid not in reg._cards:
+            reg._cards[mid] = ModelCardGovernance(
+                model_id=mid,
+                version=spec["version"],
+                maturity_level=MaturityLevel("L2"),
+                permitted_use=f"{spec['model_name']} ({spec['architecture']}) benchmarked under L2 retrospective protocol.",
+                checkpoint_sha256=sha,
+                supported_input_domain=spec["dataset"],
+                unsupported_input_domain="Unvalidated prospective wet-lab / clinical claims prior to L3/L4 signoff.",
+                calibration_status="Provisional L2; requires prospective & dual-reviewer release signoff.",
+                uncertainty_method="Bootstrap 95% CI & split-disjoint error analysis",
+                known_failure_modes=list(spec.get("known_limitations", [])),
+                release_approved=False,
+            )
+        else:
+            card = reg._cards[mid]
+            if spec["checkpoint_path"] and os.path.exists(spec["checkpoint_path"]):
+                card.checkpoint_sha256 = sha
+
+
+_sync_canonical_checkpoint_cards(governance_registry)
