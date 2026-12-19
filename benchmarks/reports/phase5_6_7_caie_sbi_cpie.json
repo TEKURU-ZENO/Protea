@@ -1,119 +1,760 @@
 {
   "manifest": {
-    "benchmark_id": "phase5_6_7_caie_sbi_cpie",
-    "benchmark_version": "1.0.0",
-    "git_commit_sha": "04fc034",
+    "benchmark_id": "wp03_caie_sbi_cpie_external_validation",
+    "benchmark_version": "2.0.0",
+    "git_commit_sha": "9ebfe4b",
     "dataset_versions": {
-      "STRING_v12_raw": "v12.0",
-      "MAPK_ODE": "HuangFerrell1996_param"
+      "HPA_Tissue_Subcell_SingleCell_v24": "v24",
+      "BioModels_Kholodenko2000": "BIOMD0000000010",
+      "SIGNOR_3_Human": "9606_current"
     },
     "dataset_manifest_hashes": {
       "STRING_v12_Human_2000": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
     },
     "protein_identifier_mapping_version": "canonical_isoform_stripped",
-    "split_definition": "protein_disjoint + heldout_trajectory + counterfactual_do",
-    "homology_cluster_version": "protein_disjoint_v1",
-    "negative_sampling_policy": "escore_lt_0.25_experimental_threshold",
+    "split_definition": "protein_plus_tissue_disjoint + heldout_biomd10 + signor_target_disjoint",
+    "homology_cluster_version": "protein_and_target_disjoint_v2",
+    "negative_sampling_policy": "escore_lt_0.25 + degree_matched_hard + down_vs_up_sign",
     "model_id": "caie_sbi_cpie_suite_v2",
-    "model_checkpoint_hash": "a8acdd6a883653e3345e9b5cfde9d83e1cff01a32ef2d10ae65ff2f944c9bb93",
+    "model_checkpoint_hash": "1cfb65bdfe1f7eed8399bd98728804d5fb524c675fdb763dc9d761bd48e62ec0",
     "hyperparameters": {
       "seed": 42
     },
     "random_seed": 42,
     "hardware_and_software_versions": {
-      "backend": "pytorch"
+      "backend": "pytorch+sklearn+scipy"
     },
     "metrics": {
       "phase5_caie_context_interactome": {
+        "evaluation_protocol": "protein_disjoint_plus_heldout_30pct_hpa_tissues_and_celltypes",
         "train_edges": 400,
         "val_edges": 256,
         "test_edges": 369,
-        "test_positive_rate": 0.4986,
-        "coexpression_only_baseline": {
-          "auroc": 0.571,
-          "auprc": 0.5936,
-          "mcc": 0.1121,
-          "f1": 0.0729,
-          "precision_at_10pct": 0.7297,
-          "recall_at_10pct": 0.1467,
-          "brier_score": 0.4189,
-          "log_loss": 1.4993,
-          "ece": 0.4187,
-          "calibration_slope": 0.2019,
-          "calibration_intercept": 0.5898
+        "train_tissue_count": 35,
+        "heldout_test_tissue_count": 16,
+        "hpa_coexpression_only_baseline": {
+          "auroc": 0.5159,
+          "auprc": 0.5154,
+          "mcc": 0.0736,
+          "f1": 0.6679,
+          "precision_at_10pct": 0.5946,
+          "recall_at_10pct": 0.1196,
+          "brier_score": 0.3999,
+          "log_loss": 1.3354,
+          "ece": 0.3818,
+          "calibration_slope": 0.0698,
+          "calibration_intercept": -0.1755
         },
         "context_blind_ablation": {
-          "auroc": 0.6379,
-          "auprc": 0.6274,
-          "mcc": 0.1164,
-          "f1": 0.2037,
-          "precision_at_10pct": 0.7027,
-          "recall_at_10pct": 0.1413,
-          "brier_score": 0.25,
-          "log_loss": 0.6935,
-          "ece": 0.1133,
-          "calibration_slope": 1.4642,
-          "calibration_intercept": 0.6982
+          "auroc": 0.5885,
+          "auprc": 0.5744,
+          "mcc": 0.0465,
+          "f1": 0.1262,
+          "precision_at_10pct": 0.5676,
+          "recall_at_10pct": 0.1141,
+          "brier_score": 0.2696,
+          "log_loss": 0.7359,
+          "ece": 0.1553,
+          "calibration_slope": 0.822,
+          "calibration_intercept": 0.5425
         },
         "caie_context_mlp_v2": {
-          "auroc": 0.6802,
-          "auprc": 0.6923,
-          "mcc": 0.2554,
-          "f1": 0.5425,
-          "precision_at_10pct": 0.8108,
-          "recall_at_10pct": 0.163,
-          "brier_score": 0.2281,
-          "log_loss": 0.6478,
-          "ece": 0.0487,
-          "calibration_slope": 1.0487,
-          "calibration_intercept": 0.2216,
-          "temperature": 2.2077,
+          "auroc": 0.655,
+          "auprc": 0.6454,
+          "mcc": 0.3115,
+          "f1": 0.5956,
+          "precision_at_10pct": 0.6757,
+          "recall_at_10pct": 0.1359,
+          "brier_score": 0.233,
+          "log_loss": 0.6595,
+          "ece": 0.0755,
+          "calibration_slope": 0.845,
+          "calibration_intercept": 0.1809,
+          "temperature": 2.896,
           "ci_95": {
             "auroc": {
-              "low": 0.6194,
-              "high": 0.7263
+              "low": 0.5911,
+              "high": 0.7054
             },
             "auprc": {
-              "low": 0.6425,
-              "high": 0.7402
+              "low": 0.5888,
+              "high": 0.7066
             }
           }
         }
       },
       "phase6_sbi_temporal_dynamics": {
-        "heldout_trajectory_persistence_baseline": {
-          "mae": 0.1,
-          "rmse": 0.1323,
-          "pearson_r": -0.1848,
-          "spearman_rho": -0.2966,
-          "r2": -2.8888
+        "biomodels_BIOMD0000000010_kholodenko": {
+          "persistence_baseline": {
+            "mae": 0.3694,
+            "rmse": 0.5283,
+            "pearson_r": -0.0886,
+            "spearman_rho": -0.1186,
+            "r2": -1.494
+          },
+          "linear_var1_baseline": {
+            "mae": 0.08,
+            "rmse": 0.1164,
+            "pearson_r": 0.9419,
+            "spearman_rho": 0.8311,
+            "r2": 0.879
+          },
+          "sbi_temporal_neural_state_space": {
+            "mae": 0.1097,
+            "rmse": 0.187,
+            "pearson_r": 0.8859,
+            "spearman_rho": 0.8814,
+            "r2": 0.6875
+          }
         },
-        "sbi_temporal_neural_state_space": {
-          "mae": 0.0284,
-          "rmse": 0.0416,
-          "pearson_r": 0.8073,
-          "spearman_rho": 0.7746,
-          "r2": 0.6146
+        "hpa_single_cell_vs_signor_physical_binding": {
+          "sample_size": 1600,
+          "single_cell_coexpression_only": {
+            "auroc": 0.5441,
+            "auprc": 0.5512,
+            "mcc": 0.0717,
+            "f1": 0.6626,
+            "precision_at_10pct": 0.6375,
+            "recall_at_10pct": 0.1275,
+            "brier_score": 0.3718,
+            "log_loss": 1.2048,
+            "ece": 0.3317,
+            "calibration_slope": 0.1162,
+            "calibration_intercept": -0.2382
+          },
+          "single_cell_plus_subcellular_colocalization": {
+            "auroc": 0.5541,
+            "auprc": 0.5516,
+            "mcc": 0.075,
+            "f1": 0.534,
+            "precision_at_10pct": 0.5938,
+            "recall_at_10pct": 0.1187,
+            "brier_score": 0.2598,
+            "log_loss": 0.7286,
+            "ece": 0.0845,
+            "calibration_slope": 0.2328,
+            "calibration_intercept": -0.0211
+          },
+          "note": "Explicitly demonstrates how single-cell co-expression & compartment proximity only partially correlate with physical causal signaling."
         }
       },
       "phase7_cpie_causal_perturbations": {
-        "cases_evaluated": 9,
-        "directional_accuracy": 1.0,
-        "counterfactual_antisymmetry_verified": true,
-        "effect_size_metrics": {
-          "mae": 0.0024,
-          "rmse": 0.0027,
-          "pearson_r": 1.0,
-          "spearman_rho": 1.0,
-          "r2": 1.0
-        }
+        "source": "SIGNOR_3_Human_Causal_9606",
+        "split": "perturbation_target_disjoint (zero overlapping downstream targets between train and test)",
+        "train_edges": 2032,
+        "test_edges": 760,
+        "heldout_target_count": 164,
+        "test_upregulate_prevalence": 0.6342,
+        "majority_class_baseline": {
+          "auroc": 0.5,
+          "auprc": 0.6342,
+          "mcc": 0.0,
+          "f1": 0.7762,
+          "precision_at_10pct": 0.6447,
+          "recall_at_10pct": 0.1017,
+          "brier_score": 0.2322,
+          "log_loss": 0.6571,
+          "ece": 0.0139,
+          "calibration_slope": 1.0,
+          "calibration_intercept": 0.0
+        },
+        "logistic_regression_asymmetric": {
+          "auroc": 0.622,
+          "auprc": 0.7414,
+          "mcc": 0.0862,
+          "f1": 0.7613,
+          "precision_at_10pct": 0.8289,
+          "recall_at_10pct": 0.1307,
+          "brier_score": 0.2225,
+          "log_loss": 0.6349,
+          "ece": 0.0203,
+          "calibration_slope": 0.9431,
+          "calibration_intercept": 0.0218
+        },
+        "causal_gbt_signed": {
+          "auroc": 0.6685,
+          "auprc": 0.7788,
+          "mcc": 0.1769,
+          "f1": 0.7602,
+          "precision_at_10pct": 0.9211,
+          "recall_at_10pct": 0.1452,
+          "brier_score": 0.2144,
+          "log_loss": 0.6166,
+          "ece": 0.0335,
+          "calibration_slope": 0.8405,
+          "calibration_intercept": 0.0299,
+          "ci_95": {
+            "auroc": {
+              "low": 0.6315,
+              "high": 0.7085
+            },
+            "auprc": {
+              "low": 0.7485,
+              "high": 0.8063
+            }
+          }
+        },
+        "confounding_direct_only_subset": {
+          "n_test_direct": 676,
+          "metrics": {
+            "auroc": 0.6682,
+            "auprc": 0.7715,
+            "mcc": 0.1809,
+            "f1": 0.7556,
+            "precision_at_10pct": 0.9265,
+            "recall_at_10pct": 0.1486,
+            "brier_score": 0.2162,
+            "log_loss": 0.6208,
+            "ece": 0.0341,
+            "calibration_slope": 0.8447,
+            "calibration_intercept": 0.0164
+          }
+        },
+        "phosphorylation_mechanism_subset": {
+          "n_test_phospho": 380,
+          "metrics": {
+            "auroc": 0.6233,
+            "auprc": 0.7105,
+            "mcc": 0.1365,
+            "f1": 0.7082,
+            "precision_at_10pct": 0.7632,
+            "recall_at_10pct": 0.1289,
+            "brier_score": 0.2349,
+            "log_loss": 0.6625,
+            "ece": 0.0555,
+            "calibration_slope": 0.6187,
+            "calibration_intercept": 0.0977
+          }
+        },
+        "counterfactual_antisymmetry_verified": true
       }
     },
     "confidence_intervals": {},
     "calibration_results": {},
     "failure_cases": [],
     "limitations": [],
-    "evidence_tier": "empirical_context_and_simulation_benchmarks",
-    "manifest_sha256": "a3e443ec64d2d4d174832001332d463016a8d36427ed49dc9283b7838f10276f"
-  }
+    "evidence_tier": "external_empirical_validation",
+    "manifest_sha256": "ad17e7eb0c9e4862895fa067d5de14e7cdae5de07c19e00c0e9ffaa3efd200ca",
+    "code_commit": "9ebfe4b",
+    "checkpoint_sha256s": {
+      "caie_context_mlp_v2": {
+        "path": "models/checkpoints/caie_context_mlp_v2.pt",
+        "sha256": "1cfb65bdfe1f7eed8399bd98728804d5fb524c675fdb763dc9d761bd48e62ec0"
+      },
+      "sbi_temporal_v1": {
+        "path": "models/checkpoints/sbi_temporal_v1.pt",
+        "sha256": "c053163d9146dba5db9406804f2ef6011f8de5646156ab48324e0aa00ed06612"
+      }
+    },
+    "replay_command": "python training/context/train_phases_5_6_7.py"
+  },
+  "sample_predictions_count": 760,
+  "full_predictions_artifact": {
+    "path": "benchmarks/reports/predictions/phase5_6_7_caie_sbi_cpie_predictions.jsonl.gz",
+    "sha256": "070c78d63b0979a28f6ea767ef00baa3bd896ba413c5b21b7a983c758955ee93",
+    "record_count": 760,
+    "format": "jsonl.gz"
+  },
+  "per_example_predictions_preview": [
+    {
+      "entity_a": "PPP2CA",
+      "entity_b": "AKT3",
+      "signor_id": "SIGNOR-248654",
+      "pubmed_pmid": "15367694",
+      "mechanism": "dephosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.2797
+    },
+    {
+      "entity_a": "CSNK2A1",
+      "entity_b": "MYC",
+      "signor_id": "SIGNOR-276388",
+      "pubmed_pmid": "22025562",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.54883
+    },
+    {
+      "entity_a": "SRC",
+      "entity_b": "JUP",
+      "signor_id": "SIGNOR-247310",
+      "pubmed_pmid": "14517306",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.67422
+    },
+    {
+      "entity_a": "CSNK2A1",
+      "entity_b": "MYH9",
+      "signor_id": "SIGNOR-177818",
+      "pubmed_pmid": "22123909",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.60656
+    },
+    {
+      "entity_a": "ZAP70",
+      "entity_b": "LCP2",
+      "signor_id": "SIGNOR-102511",
+      "pubmed_pmid": "12817019",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.4898
+    },
+    {
+      "entity_a": "PPP2CA",
+      "entity_b": "RPS3",
+      "signor_id": "SIGNOR-137963",
+      "pubmed_pmid": "15950189",
+      "mechanism": "dephosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.75062
+    },
+    {
+      "entity_a": "KAT2B",
+      "entity_b": "SMAD3",
+      "signor_id": "SIGNOR-83607",
+      "pubmed_pmid": "11058129",
+      "mechanism": "binding",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.72007
+    },
+    {
+      "entity_a": "MAPK3",
+      "entity_b": "CDKN1B",
+      "signor_id": "SIGNOR-80234",
+      "pubmed_pmid": "10931950",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.51125
+    },
+    {
+      "entity_a": "INSR",
+      "entity_b": "ADRB2",
+      "signor_id": "SIGNOR-251302",
+      "pubmed_pmid": "8557631",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.79821
+    },
+    {
+      "entity_a": "TGFBR1",
+      "entity_b": "SMAD3",
+      "signor_id": "SIGNOR-235380",
+      "pubmed_pmid": "19458083",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.72843
+    },
+    {
+      "entity_a": "PLK1",
+      "entity_b": "TERF1",
+      "signor_id": "SIGNOR-179461",
+      "pubmed_pmid": "18625707",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.40249
+    },
+    {
+      "entity_a": "MET",
+      "entity_b": "IQGAP1",
+      "signor_id": "SIGNOR-277532",
+      "pubmed_pmid": "33087447",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.77352
+    },
+    {
+      "entity_a": "SYK",
+      "entity_b": "SNCA",
+      "signor_id": "SIGNOR-113069",
+      "pubmed_pmid": "11744621",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.51849
+    },
+    {
+      "entity_a": "AKT1",
+      "entity_b": "GSK3B",
+      "signor_id": "SIGNOR-252546",
+      "pubmed_pmid": "9373175",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.65776
+    },
+    {
+      "entity_a": "CHD8",
+      "entity_b": "SOX2",
+      "signor_id": "SIGNOR-268921",
+      "pubmed_pmid": "32839322",
+      "mechanism": "transcriptional regulation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.75241
+    },
+    {
+      "entity_a": "CHEK2",
+      "entity_b": "AURKB",
+      "signor_id": "SIGNOR-278906",
+      "pubmed_pmid": "24798733",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.79245
+    },
+    {
+      "entity_a": "AKT3",
+      "entity_b": "CREB1",
+      "signor_id": "SIGNOR-62257",
+      "pubmed_pmid": "9829964",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.68265
+    },
+    {
+      "entity_a": "ABL1",
+      "entity_b": "CEBPB",
+      "signor_id": "SIGNOR-186423",
+      "pubmed_pmid": "19563810",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.70615
+    },
+    {
+      "entity_a": "CHEK1",
+      "entity_b": "TP53",
+      "signor_id": "SIGNOR-217799",
+      "pubmed_pmid": "15659650",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.74599
+    },
+    {
+      "entity_a": "CSNK2A1",
+      "entity_b": "HSF1",
+      "signor_id": "SIGNOR-250898",
+      "pubmed_pmid": "12659875",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.5335
+    },
+    {
+      "entity_a": "CSNK2A1",
+      "entity_b": "SSRP1",
+      "signor_id": "SIGNOR-250959",
+      "pubmed_pmid": "15659405",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.62266
+    },
+    {
+      "entity_a": "FOXO1",
+      "entity_b": "PPARGC1A",
+      "signor_id": "SIGNOR-166352",
+      "pubmed_pmid": "20577053",
+      "mechanism": "",
+      "direct": false,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.77075
+    },
+    {
+      "entity_a": "PRKACA",
+      "entity_b": "ERBB2",
+      "signor_id": "SIGNOR-181191",
+      "pubmed_pmid": "18799465",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.63048
+    },
+    {
+      "entity_a": "KLHL9",
+      "entity_b": "AURKB",
+      "signor_id": "SIGNOR-271658",
+      "pubmed_pmid": "17543862",
+      "mechanism": "binding",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.77212
+    },
+    {
+      "entity_a": "FYN",
+      "entity_b": "WAS",
+      "signor_id": "SIGNOR-279333",
+      "pubmed_pmid": "14707117",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.78841
+    },
+    {
+      "entity_a": "MAPK3",
+      "entity_b": "HSF1",
+      "signor_id": "SIGNOR-44999",
+      "pubmed_pmid": "8940068",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.50635
+    },
+    {
+      "entity_a": "STAT3",
+      "entity_b": "TGFB1",
+      "signor_id": "SIGNOR-254517",
+      "pubmed_pmid": "22378047",
+      "mechanism": "transcriptional regulation",
+      "direct": false,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.60292
+    },
+    {
+      "entity_a": "ITSN1",
+      "entity_b": "CDC42",
+      "signor_id": "SIGNOR-260612",
+      "pubmed_pmid": "30540523",
+      "mechanism": "guanine nucleotide exchange factor",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.94246
+    },
+    {
+      "entity_a": "GSK3B",
+      "entity_b": "PPARGC1A",
+      "signor_id": "SIGNOR-279723",
+      "pubmed_pmid": "25118933",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.50238
+    },
+    {
+      "entity_a": "CDK2",
+      "entity_b": "SIRT1",
+      "signor_id": "SIGNOR-279513",
+      "pubmed_pmid": "27991597",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.19843
+    },
+    {
+      "entity_a": "TNF",
+      "entity_b": "TNFRSF1A",
+      "signor_id": "SIGNOR-109716",
+      "pubmed_pmid": "11502070",
+      "mechanism": "binding",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.8922
+    },
+    {
+      "entity_a": "CDK2",
+      "entity_b": "CDC6",
+      "signor_id": "SIGNOR-67544",
+      "pubmed_pmid": "10339564",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.52631
+    },
+    {
+      "entity_a": "ERCC8",
+      "entity_b": "RAD23B",
+      "signor_id": "SIGNOR-275693",
+      "pubmed_pmid": "24086043",
+      "mechanism": "",
+      "direct": false,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.75704
+    },
+    {
+      "entity_a": "CDK2",
+      "entity_b": "DLG1",
+      "signor_id": "SIGNOR-182765",
+      "pubmed_pmid": "19066288",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.50982
+    },
+    {
+      "entity_a": "INSR",
+      "entity_b": "PIK3R1",
+      "signor_id": "SIGNOR-251321",
+      "pubmed_pmid": "8385099",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.79264
+    },
+    {
+      "entity_a": "CHEK2",
+      "entity_b": "TP53",
+      "signor_id": "SIGNOR-153475",
+      "pubmed_pmid": "15659650",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.83886
+    },
+    {
+      "entity_a": "CUL1",
+      "entity_b": "CDKN1B",
+      "signor_id": "SIGNOR-102725",
+      "pubmed_pmid": "12835716",
+      "mechanism": "ubiquitination",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.79539
+    },
+    {
+      "entity_a": "DVL2",
+      "entity_b": "RBPJ",
+      "signor_id": "SIGNOR-243999",
+      "pubmed_pmid": "23132247",
+      "mechanism": "binding",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.80096
+    },
+    {
+      "entity_a": "SHC1",
+      "entity_b": "GRB2",
+      "signor_id": "SIGNOR-236236",
+      "pubmed_pmid": "24737791",
+      "mechanism": "binding",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.73382
+    },
+    {
+      "entity_a": "GRB2",
+      "entity_b": "KIT",
+      "signor_id": "SIGNOR-157956",
+      "pubmed_pmid": "17904548",
+      "mechanism": "",
+      "direct": false,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.42401
+    },
+    {
+      "entity_a": "BRAF",
+      "entity_b": "TGFB1",
+      "signor_id": "SIGNOR-251987",
+      "pubmed_pmid": "19861538",
+      "mechanism": "relocalization",
+      "direct": false,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.68477
+    },
+    {
+      "entity_a": "EGFR",
+      "entity_b": "FUS",
+      "signor_id": "SIGNOR-279168",
+      "pubmed_pmid": "32678881",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.68088
+    },
+    {
+      "entity_a": "SKP2",
+      "entity_b": "SMAD4",
+      "signor_id": "SIGNOR-127964",
+      "pubmed_pmid": "15314162",
+      "mechanism": "ubiquitination",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.54134
+    },
+    {
+      "entity_a": "CSNK2A1",
+      "entity_b": "CALM1",
+      "signor_id": "SIGNOR-266356",
+      "pubmed_pmid": "26675311",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.48968
+    },
+    {
+      "entity_a": "MYC",
+      "entity_b": "HLA-C",
+      "signor_id": "SIGNOR-254602",
+      "pubmed_pmid": "8206526",
+      "mechanism": "transcriptional regulation",
+      "direct": false,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.24905
+    },
+    {
+      "entity_a": "MAPK14",
+      "entity_b": "RBPJ",
+      "signor_id": "SIGNOR-276403",
+      "pubmed_pmid": "22302987",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.51074
+    },
+    {
+      "entity_a": "GSK3B",
+      "entity_b": "RXRA",
+      "signor_id": "SIGNOR-277371",
+      "pubmed_pmid": "29137318",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.46752
+    },
+    {
+      "entity_a": "CASP8",
+      "entity_b": "CASP3",
+      "signor_id": "SIGNOR-81808",
+      "pubmed_pmid": "10988287",
+      "mechanism": "cleavage",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.75589
+    },
+    {
+      "entity_a": "AKT3",
+      "entity_b": "CASP9",
+      "signor_id": "SIGNOR-61565",
+      "pubmed_pmid": "9812896",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 0,
+      "pred_up_prob_gbt": 0.42503
+    },
+    {
+      "entity_a": "MAPK14",
+      "entity_b": "RUNX2",
+      "signor_id": "SIGNOR-255777",
+      "pubmed_pmid": "20551513",
+      "mechanism": "phosphorylation",
+      "direct": true,
+      "true_up_sign": 1,
+      "pred_up_prob_gbt": 0.65001
+    }
+  ]
 }

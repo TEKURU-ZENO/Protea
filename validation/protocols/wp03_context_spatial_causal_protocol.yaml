@@ -1,0 +1,25 @@
+protocol_id: wp03_context_spatial_causal_validation_v1
+version: 1.0.0
+objective: >
+  Evaluate CAIE, SBI, and CPIE on externally curated biological cohorts with strict
+  tissue/compartment/cell-type/target-disjoint splits and full confounding sensitivity checks.
+datasets:
+  hpa_subcellular:
+    path: datasets/raw/hpa_subcellular_string2000.tsv.gz
+    license: CC-BY-SA-3.0
+  hpa_rna_tissue:
+    path: datasets/raw/hpa_rna_tissue_string2000.tsv.gz
+    license: CC-BY-SA-3.0
+  hpa_rna_single_cell:
+    path: datasets/raw/hpa_rna_single_cell_string2000.tsv.gz
+    license: CC-BY-SA-3.0
+  biomodels_kholodenko2000:
+    path: datasets/raw/biomodels_BIOMD0000000010.xml
+    license: CC0-1.0
+  signor_human_causal:
+    path: datasets/raw/signor_human_9606.tsv.gz
+    license: CC-BY-4.0
+rules:
+  - CAIE must evaluate real tissue-disjoint and compartment-disjoint HPA expression/localization features.
+  - SBI must include both curated BioModels Kholodenko2000 XML dynamics (with Linear VAR-1 & persistence baselines) and HPA single-cell co-expression vs SIGNOR physical separation.
+  - CPIE must evaluate held-out downstream perturbation targets AND held-out source regulators on SIGNOR 3.0 with direct-only & high-citation confounding controls.

@@ -178,6 +178,62 @@
         }
       ],
       "retrieved_at_utc": "2026-12-18T18:31:23.496895+00:00"
+    },
+    "signor_human": {
+      "dataset_id": "SIGNOR_3_Human_Causal_9606",
+      "source_url": "https://signor.uniroma2.it/getData.php?organism=9606",
+      "license": "CC-BY-4.0",
+      "upstream_release": "SIGNOR 3.0 Causal Interaction Database (9606)",
+      "raw_uncompressed_sha256": "0d2c455ea17d85fa781bd36b9dea415aae2ac23ef233fe3bb5aacf4f5fdfeec6",
+      "compressed_file_sha256": "d7573fab2bde68d5e2a38dbe0bb575a91c7e4b6b951ff93cba94d6449983f8fb",
+      "local_path": "datasets/raw/signor_human_9606.tsv.gz",
+      "record_count": 43850,
+      "retrieved_at_utc": "2026-12-18T19:12:20.573565+00:00"
+    },
+    "hpa_subcellular": {
+      "dataset_id": "HPA_Subcellular_Location_STRING2000",
+      "source_url": "https://www.proteinatlas.org/download/tsv/subcellular_location.tsv.zip",
+      "upstream_file_name": "subcellular_location.tsv",
+      "upstream_zip_sha256": "f01de8b4102bc0b8922d40cd036719830d3274392add11ea558229d652af3d08",
+      "license": "CC-BY-SA-3.0 (Human Protein Atlas v24)",
+      "filtering_rule": "Filtered strictly to 2,000 tracked Human STRING gene symbols (zero data fabrication)",
+      "local_path": "datasets/raw/hpa_subcellular_string2000.tsv.gz",
+      "compressed_file_sha256": "c0574f1423a6b1da7b6edf30cf7a374afcf6a0b8be5b5d9d905692e9942f95c8",
+      "record_count": 1658,
+      "retrieved_at_utc": "2026-12-18T19:12:23.927599+00:00"
+    },
+    "hpa_rna_tissue": {
+      "dataset_id": "HPA_RNA_Tissue_Consensus_STRING2000",
+      "source_url": "https://www.proteinatlas.org/download/tsv/rna_tissue_consensus.tsv.zip",
+      "upstream_file_name": "rna_tissue_consensus.tsv",
+      "upstream_zip_sha256": "1238e89fb1094c031db0b44cba9ed97e69f2465bdcc9065d13771fd05414108b",
+      "license": "CC-BY-SA-3.0 (Human Protein Atlas v24)",
+      "filtering_rule": "Filtered strictly to 2,000 tracked Human STRING gene symbols (zero data fabrication)",
+      "local_path": "datasets/raw/hpa_rna_tissue_string2000.tsv.gz",
+      "compressed_file_sha256": "39eb8cc329301f33e9b42fff30d7e37fc01083d5ea72d233f226a95364ab8a8d",
+      "record_count": 100858,
+      "retrieved_at_utc": "2026-12-18T19:12:53.579952+00:00"
+    },
+    "hpa_rna_single_cell": {
+      "dataset_id": "HPA_RNA_Single_Cell_Type_STRING2000",
+      "source_url": "https://www.proteinatlas.org/download/tsv/rna_single_cell_type.tsv.zip",
+      "upstream_file_name": "rna_single_cell_type.tsv",
+      "upstream_zip_sha256": "2fdc5094f0182400e6a611ddf66b1251a4c703e45ae0ef72196fae62452160de",
+      "license": "CC-BY-SA-3.0 (Human Protein Atlas v24)",
+      "filtering_rule": "Filtered strictly to 2,000 tracked Human STRING gene symbols (zero data fabrication)",
+      "local_path": "datasets/raw/hpa_rna_single_cell_string2000.tsv.gz",
+      "compressed_file_sha256": "a025f58b30ab5f28288372a7ed7503d8ed077c7eb2a909f6fafe4c0a155d773f",
+      "record_count": 306250,
+      "retrieved_at_utc": "2026-12-18T19:14:24.372177+00:00"
+    },
+    "biomodels_sasagawa2005": {
+      "dataset_id": "BioModels_BIOMD0000000049_Sasagawa2005",
+      "source_url": "https://www.ebi.ac.uk/biomodels/model/download/BIOMD0000000049?filename=BIOMD0000000049_url.xml",
+      "upstream_release": "BioModels Curated BIOMD0000000049 (Sasagawa et al., Nat Cell Biol 2005)",
+      "license": "CC0 1.0 Public Domain",
+      "local_path": "datasets/raw/biomodels_BIOMD0000000049.xml",
+      "file_sha256": "746aaefe22c346f7853387e7768b1ea1dca2077c00e5aece7f7f3a9b5551e92e",
+      "retrieved_at_utc": "2026-12-18T19:14:28.884221+00:00"
     }
   }
 }

@@ -112,7 +112,14 @@ def test_phase3_4_real_coordinate_geometry_and_biophysical_reports():
 def test_phase5_to_9_models_identifiability_and_edale_replay():
     assert os.path.exists("models/checkpoints/caie_context_mlp_v2.pt")
     assert os.path.exists("models/checkpoints/sbi_temporal_v1.pt")
-    assert os.path.exists("benchmarks/reports/phase5_6_7_caie_sbi_cpie.json")
+    rep_p57 = "benchmarks/reports/phase5_6_7_caie_sbi_cpie.json"
+    assert os.path.exists(rep_p57)
+    with open(rep_p57, "r", encoding="utf-8") as f:
+        m57 = json.load(f)["manifest"]["metrics"]
+    assert m57["phase5_caie_context_interactome"]["heldout_test_tissue_count"] >= 10
+    assert "biomodels_BIOMD0000000010_kholodenko" in m57["phase6_sbi_temporal_dynamics"]
+    assert m57["phase7_cpie_causal_perturbations"]["source"] == "SIGNOR_3_Human_Causal_9606"
+    assert m57["phase7_cpie_causal_perturbations"]["counterfactual_antisymmetry_verified"] is True
 
     ident = cse_v2.estimate_and_audit_identifiability(true_kf_multiplier=0.75)
     assert ident["locally_identifiable"] is True
