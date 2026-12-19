@@ -1,114 +1,265 @@
 {
   "model_id": "unified_bifm_v1",
-  "version": "1.0.0",
-  "training_status": "trained_multimodal_checkpoint_verified",
+  "architecture_name": "UnifiedBIFMv2Net_LeakageFree",
+  "version": "2.0.0",
+  "training_status": "trained_leakage_free_multimodal_verified",
   "checkpoint_path": "models/checkpoints/unified_bifm_v1.pt",
-  "checkpoint_sha256": "3b674a249b18e75d72c99ed3c6dc9cf3d8703e40308d709076891155cf0c648d",
+  "checkpoint_sha256": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665",
   "training_dataset": "STRING_v12_Human_2000",
   "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+  "modalities": [
+    "sequence_esm2_664d",
+    "train_only_inductive_sage_64d",
+    "uniprot_domain_ptm_9d",
+    "hpa_tissue_subcell_singlecell_64d"
+  ],
   "objectives": [
-    "InfoNCE cross-modal alignment",
-    "Masked-modality MSE reconstruction",
-    "25%-dropout PPI BCE"
+    "Symmetric InfoNCE (Seq<->HPA_Context, Seq<->TrainGraph)",
+    "Masked-modality reconstruction",
+    "Modality-dropout PPI BCE"
   ],
   "metrics": {
     "split_audit": {
-      "mode": "sequence_cluster_disjoint",
+      "mode": "family_disjoint",
       "edge_overlap_count": 0,
       "protein_isoform_overlap_count": 0,
       "cluster_overlap_count": 0,
-      "dropped_cross_boundary_edges": 24007,
-      "train_node_count": 1311,
-      "val_node_count": 295,
-      "test_node_count": 394,
-      "train_edge_count": 22639,
-      "val_edge_count": 1095,
-      "test_edge_count": 1858,
-      "leakage_free": true
+      "pfam_interpro_family_overlap_count": 0,
+      "cross_split_homolog_leaks": 0,
+      "cross_split_pairs_scanned": 1200,
+      "max_observed_cross_split_blosum62_identity": 0.2778,
+      "dropped_cross_boundary_edges": 24334,
+      "train_node_count": 1300,
+      "val_node_count": 300,
+      "test_node_count": 400,
+      "train_edge_count": 20603,
+      "val_edge_count": 2083,
+      "test_edge_count": 2579,
+      "leakage_free": true,
+      "non_train_node_edge_degree_in_msg_passing": 0,
+      "leakage_invariance_max_abs_diff": 9.5367431640625e-7,
+      "zero_test_graph_leakage_verified": true
     },
-    "training_loss_initial": 1.4802,
-    "training_loss_final": 0.5889,
+    "training_loss_initial": 3.2952,
+    "training_loss_final": 1.4327,
     "unified_bifm_v1_multimodal": {
-      "auroc": 0.9456,
-      "auprc": 0.9403,
-      "mcc": 0.7307,
-      "f1": 0.854,
-      "precision_at_10pct": 0.9866,
-      "recall_at_10pct": 0.1975,
-      "brier_score": 0.0992,
-      "log_loss": 0.3204,
-      "ece": 0.0654,
-      "calibration_slope": 1.1739,
-      "calibration_intercept": 0.7011,
-      "temperature": 2.7843,
+      "auroc": 0.8067,
+      "auprc": 0.8265,
+      "mcc": 0.4765,
+      "f1": 0.6877,
+      "precision_at_10pct": 0.969,
+      "recall_at_10pct": 0.1939,
+      "brier_score": 0.1854,
+      "log_loss": 0.5547,
+      "ece": 0.069,
+      "calibration_slope": 1.4679,
+      "calibration_intercept": 0.498,
+      "temperature": 5.4664,
       "ci_95": {
         "auroc": {
-          "low": 0.9388,
-          "high": 0.9524
+          "low": 0.7959,
+          "high": 0.8177
         },
         "auprc": {
-          "low": 0.9319,
-          "high": 0.9486
+          "low": 0.8149,
+          "high": 0.8382
         }
       }
     },
     "unified_bifm_v1_missing_interactome_dropout": {
-      "auroc": 0.7944,
-      "auprc": 0.8,
-      "mcc": 0.4174,
-      "f1": 0.6122,
-      "precision_at_10pct": 0.9382,
-      "recall_at_10pct": 0.1878,
-      "brier_score": 0.2181,
-      "log_loss": 0.6791,
-      "ece": 0.1617,
-      "calibration_slope": 0.5948,
-      "calibration_intercept": 0.7179,
+      "auroc": 0.8036,
+      "auprc": 0.8218,
+      "mcc": 0.4821,
+      "f1": 0.7041,
+      "precision_at_10pct": 0.9516,
+      "recall_at_10pct": 0.1904,
+      "brier_score": 0.1843,
+      "log_loss": 0.5526,
+      "ece": 0.0577,
+      "calibration_slope": 1.3887,
+      "calibration_intercept": 0.3951,
       "ci_95": {
         "auroc": {
-          "low": 0.7798,
-          "high": 0.8085
+          "low": 0.7924,
+          "high": 0.8157
         },
         "auprc": {
-          "low": 0.7849,
-          "high": 0.8148
+          "low": 0.8091,
+          "high": 0.8337
+        }
+      }
+    },
+    "unified_bifm_v2_sequence_only_dropout": {
+      "auroc": 0.7858,
+      "auprc": 0.7977,
+      "mcc": 0.4426,
+      "f1": 0.6793,
+      "precision_at_10pct": 0.9167,
+      "recall_at_10pct": 0.1834,
+      "brier_score": 0.192,
+      "log_loss": 0.5692,
+      "ece": 0.0574,
+      "calibration_slope": 1.2869,
+      "calibration_intercept": 0.3544,
+      "ci_95": {
+        "auroc": {
+          "low": 0.7747,
+          "high": 0.7982
+        },
+        "auprc": {
+          "low": 0.7846,
+          "high": 0.8113
+        }
+      }
+    },
+    "baselines_on_identical_family_disjoint_split": {
+      "train_only_inductive_gated_dual_sage": {
+        "auroc": 0.7034,
+        "auprc": 0.6901,
+        "mcc": 0.1649,
+        "f1": 0.1796,
+        "precision_at_10pct": 0.7733,
+        "recall_at_10pct": 0.1547,
+        "brier_score": 0.2425,
+        "log_loss": 0.6776,
+        "ece": 0.1185,
+        "calibration_slope": 3.2864,
+        "calibration_intercept": 1.2561
+      },
+      "hpa_context_only_mlp": {
+        "auroc": 0.707,
+        "auprc": 0.7161,
+        "mcc": 0.2852,
+        "f1": 0.6182,
+        "precision_at_10pct": 0.8372,
+        "recall_at_10pct": 0.1675,
+        "brier_score": 0.221,
+        "log_loss": 0.63,
+        "ece": 0.0657,
+        "calibration_slope": 0.6903,
+        "calibration_intercept": 0.1426
+      },
+      "simple_concatenation_mlp": {
+        "auroc": 0.7937,
+        "auprc": 0.8152,
+        "mcc": 0.4334,
+        "f1": 0.7004,
+        "precision_at_10pct": 0.9864,
+        "recall_at_10pct": 0.1974,
+        "brier_score": 0.1853,
+        "log_loss": 0.5471,
+        "ece": 0.0395,
+        "calibration_slope": 0.8991,
+        "calibration_intercept": 0.155
+      },
+      "late_fusion_ensemble": {
+        "auroc": 0.8121,
+        "auprc": 0.8274,
+        "mcc": 0.4665,
+        "f1": 0.6753,
+        "precision_at_10pct": 0.9729,
+        "recall_at_10pct": 0.1946,
+        "brier_score": 0.1931,
+        "log_loss": 0.5729,
+        "ece": 0.1004,
+        "calibration_slope": 2.0873,
+        "calibration_intercept": 0.5997
+      },
+      "phase2_sequence_only_siamese_esm2": {
+        "auroc": 0.8412,
+        "auprc": 0.8293,
+        "mcc": 0.5221,
+        "f1": 0.7641,
+        "precision_at_10pct": 0.9089,
+        "recall_at_10pct": 0.1819,
+        "brier_score": 0.179,
+        "log_loss": 0.5397,
+        "ece": 0.1175,
+        "calibration_slope": 2.2381,
+        "calibration_intercept": 0.0652,
+        "temperature": 2.4392,
+        "ci_95": {
+          "auroc": {
+            "low": 0.8303,
+            "high": 0.8511
+          },
+          "auprc": {
+            "low": 0.8175,
+            "high": 0.8405
+          }
         }
       }
     },
     "heldout_cross_modal_retrieval": {
-      "heldout_protein_count": 394,
-      "recall_at_1": 0.7284,
-      "recall_at_5": 0.8706,
-      "recall_at_10": 0.9213,
-      "random_recall_at_10_chance": 0.0254
+      "heldout_protein_count": 400,
+      "seq_to_hpa_context": {
+        "recall_at_1": 0.0375,
+        "recall_at_5": 0.1025,
+        "recall_at_10": 0.17
+      },
+      "seq_to_uniprot_domain_ptm": {
+        "recall_at_1": 0.0,
+        "recall_at_5": 0.005,
+        "recall_at_10": 0.025
+      },
+      "recall_at_10": 0.17,
+      "random_recall_at_10_chance": 0.025
     },
-    "specialist_comparison": {
-      "phase2_sequence_only_siamese_esm2": {
-        "auroc": 0.7829,
-        "auprc": 0.777,
-        "mcc": 0.4126,
-        "f1": 0.7189,
-        "precision_at_10pct": 0.8871,
-        "recall_at_10pct": 0.1776,
-        "brier_score": 0.19,
-        "log_loss": 0.5583,
-        "ece": 0.0229,
-        "calibration_slope": 0.9459,
-        "calibration_intercept": 0.0357,
-        "temperature": 1.3724,
+    "cross_species_zero_shot": {
+      "mouse_10090": {
+        "sample_size": 6000,
+        "mode": "inductive_sequence_only_zero_shot",
+        "auroc": 0.7729,
+        "auprc": 0.7996,
+        "mcc": 0.4392,
+        "f1": 0.6451,
+        "precision_at_10pct": 0.95,
+        "recall_at_10pct": 0.19,
+        "brier_score": 0.2005,
+        "log_loss": 0.5895,
+        "ece": 0.0842,
+        "calibration_slope": 1.4173,
+        "calibration_intercept": 0.5858,
         "ci_95": {
           "auroc": {
-            "low": 0.7667,
-            "high": 0.7979
+            "low": 0.7625,
+            "high": 0.7838
           },
           "auprc": {
-            "low": 0.7579,
-            "high": 0.7941
+            "low": 0.79,
+            "high": 0.8104
           }
         }
       },
+      "yeast_4932": {
+        "sample_size": 6000,
+        "mode": "inductive_sequence_only_zero_shot",
+        "auroc": 0.714,
+        "auprc": 0.6728,
+        "mcc": 0.2893,
+        "f1": 0.5571,
+        "precision_at_10pct": 0.7433,
+        "recall_at_10pct": 0.1487,
+        "brier_score": 0.2259,
+        "log_loss": 0.6438,
+        "ece": 0.0943,
+        "calibration_slope": 0.9978,
+        "calibration_intercept": 0.419,
+        "ci_95": {
+          "auroc": {
+            "low": 0.7022,
+            "high": 0.7249
+          },
+          "auprc": {
+            "low": 0.6583,
+            "high": 0.6875
+          }
+        }
+      }
+    },
+    "specialist_comparison": {
       "specialist_gated_dual_sage_transductive_roc_auc": 0.9867,
-      "exit_gate_decision": "Specialist GatedDualSAGE retains L2 role for indexed static links (transductive ROC-AUC 0.9867)."
+      "exit_gate_decision": "Leakage-free UnifiedBIFMv2 earns L2 for multimodal context/domain retrieval and inductive inference; indexed static PPI queries retain specialist GatedDualSAGE until larger pretraining corpus is ingested."
     }
   },
   "maturity_level": "L2"

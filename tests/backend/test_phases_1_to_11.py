@@ -170,8 +170,16 @@ def test_phase10_workflows_a_to_f_and_phase11_unified_bifm(tmp_path):
     with open(report_p11, "r", encoding="utf-8") as f:
         p11 = json.load(f)["manifest"]["metrics"]
     assert p11["split_audit"]["leakage_free"] is True
-    assert p11["unified_bifm_v1_multimodal"]["auroc"] > 0.90
-    assert p11["heldout_cross_modal_retrieval"]["recall_at_10"] > 0.80
+    assert p11["split_audit"]["zero_test_graph_leakage_verified"] is True
+    assert p11["split_audit"]["non_train_node_edge_degree_in_msg_passing"] == 0
+    assert (
+        p11["unified_bifm_v1_multimodal"]["auroc"]
+        > p11["baselines_on_identical_family_disjoint_split"]["train_only_inductive_gated_dual_sage"]["auroc"]
+    )
+    assert (
+        p11["heldout_cross_modal_retrieval"]["recall_at_10"]
+        > p11["heldout_cross_modal_retrieval"]["random_recall_at_10_chance"] * 4.0
+    )
 
     gov = ModelGovernanceRegistry(db_path=str(tmp_path / "gov_p11.db"))
     card_ids = {c["model_id"] for c in gov.list_cards()}

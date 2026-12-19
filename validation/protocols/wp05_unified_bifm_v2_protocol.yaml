@@ -1,0 +1,12 @@
+protocol_id: wp05_leakage_free_unified_bifm_v2
+version: 2.0.0
+objective: >
+  Eliminate P0-01 full-graph interactome leakage, train inductive GatedDualSAGE strictly on
+  train-partition edges, integrate 4 real biological modalities (Sequence, Train-Only Graph,
+  UniProt Domain/PTM, HPA Tissue/Subcellular/Single-Cell), and benchmark Unified BIFM v2
+  against specialist, concatenation, late-fusion, and missing-modality ablations.
+invariants:
+  - Test and validation edges MUST NEVER appear in message passing or encoder weights.
+  - Leakage invariance assertion: perturbing all held-out test edges MUST yield 0.0 max_abs_diff on both train and test interactome representations.
+  - Cross-modal retrieval MUST evaluate on non-PPI external empirical targets (HPA Context, UniProt Domain/PTM) over strictly unseen protein families.
+  - Zero-shot cross-species evaluation (Mouse 10090, Yeast 4932) MUST use sequence-only dropout inference.
