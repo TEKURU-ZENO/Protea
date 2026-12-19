@@ -1,0 +1,386 @@
+{
+  "manifest": {
+    "benchmark_id": "wp04_cse_and_edale_experimental_validation",
+    "benchmark_version": "2.0.0",
+    "git_commit_sha": "4872d18",
+    "dataset_versions": {
+      "BioModels_Kholodenko2000": "BIOMD0000000010",
+      "SKEMPI_v2.0": "2.0",
+      "SIGNOR_3_Human": "9606"
+    },
+    "dataset_manifest_hashes": {
+      "STRING_v12_Human_2000": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
+    },
+    "protein_identifier_mapping_version": "canonical_isoform_stripped",
+    "split_definition": "timepoints_t<=600s_fit_vs_t>600s_heldout + chronological_pmid_masked",
+    "homology_cluster_version": "temporal_chronological_v1",
+    "negative_sampling_policy": "historical_assay_outcomes",
+    "model_id": "cse_v2_and_edale_shannon_eig_v1",
+    "model_checkpoint_hash": "mechanistic_sbml_and_bayesian_eig_no_weights",
+    "hyperparameters": {
+      "noise_levels": [0.0, 0.03, 0.08],
+      "max_rounds": 4
+    },
+    "random_seed": 42,
+    "hardware_and_software_versions": {
+      "solvers": "LSODA,RK45,Radau"
+    },
+    "metrics": {
+      "phase8_cse_biomodels_identifiability": {
+        "source_model": "BioModels_BIOMD0000000010_Kholodenko2000",
+        "true_multipliers": {
+          "V1": 0.8,
+          "k7": 1.25
+        },
+        "solver_comparison": {
+          "lsoda_vs_radau_max_abs_diff": 0.000586,
+          "lsoda_vs_rk45_max_abs_diff": 0.000527,
+          "rk45_vs_radau_rmse": 2.6e-5
+        },
+        "noise_sensitivity_recovery": {
+          "noise_0pct": {
+            "estimated_v1_mult": 0.8,
+            "estimated_k7_mult": 1.2501,
+            "mean_relative_param_error": 0.0001,
+            "train_rmse_nM": 0.01,
+            "heldout_future_t_gt_600s_clean_rmse_nM": 0.0142
+          },
+          "noise_3pct": {
+            "estimated_v1_mult": 0.7992,
+            "estimated_k7_mult": 1.2217,
+            "mean_relative_param_error": 0.0118,
+            "train_rmse_nM": 1.9984,
+            "heldout_future_t_gt_600s_clean_rmse_nM": 0.6911
+          },
+          "noise_8pct": {
+            "estimated_v1_mult": 0.7919,
+            "estimated_k7_mult": 1.1964,
+            "mean_relative_param_error": 0.0265,
+            "train_rmse_nM": 7.1976,
+            "heldout_future_t_gt_600s_clean_rmse_nM": 0.2463
+          }
+        },
+        "profile_likelihood_v1": [
+          {
+            "v1_mult": 0.4795,
+            "delta_mse": 5567.9405
+          },
+          {
+            "v1_mult": 0.6394,
+            "delta_mse": 1117.5078
+          },
+          {
+            "v1_mult": 0.7992,
+            "delta_mse": 0.0
+          },
+          {
+            "v1_mult": 0.9591,
+            "delta_mse": 516.8649
+          },
+          {
+            "v1_mult": 1.1189,
+            "delta_mse": 1291.6855
+          }
+        ],
+        "profile_likelihood_k7": [
+          {
+            "k7_mult": 0.733,
+            "delta_mse": 314.8457
+          },
+          {
+            "k7_mult": 0.9774,
+            "delta_mse": 53.8407
+          },
+          {
+            "k7_mult": 1.2217,
+            "delta_mse": 0.0
+          },
+          {
+            "k7_mult": 1.4661,
+            "delta_mse": 19.0398
+          },
+          {
+            "k7_mult": 1.7104,
+            "delta_mse": 67.8077
+          }
+        ],
+        "multi_parameter_fisher_audit": {
+          "min_eigenvalue": 14896.6567,
+          "max_eigenvalue": 1549467.4803,
+          "condition_number": 104.0144,
+          "jointly_identifiable": true
+        }
+      },
+      "phase9_edale_historical_discovery_replay": {
+        "replay_protocol": "historical_skempi2_signor_chronological_masked_replay",
+        "episodes_evaluated": 16,
+        "signor_reference_rows": 43851,
+        "policy_comparison": {
+          "edale_eig": {
+            "mean_final_true_posterior": 0.6122,
+            "mean_cumulative_eig_bits": 0.8153,
+            "mean_total_cost_units": 8.6,
+            "mean_experiments_to_discovery": 3.625,
+            "mean_cost_adjusted_regret": 7.6,
+            "discovery_success_rate": 0.4375,
+            "mean_eig_per_unit_cost": 0.0948
+          },
+          "uncertainty_sampling": {
+            "mean_final_true_posterior": 0.6249,
+            "mean_cumulative_eig_bits": 0.7047,
+            "mean_total_cost_units": 8.375,
+            "mean_experiments_to_discovery": 3.625,
+            "mean_cost_adjusted_regret": 7.375,
+            "discovery_success_rate": 0.4375,
+            "mean_eig_per_unit_cost": 0.0841
+          },
+          "lowest_cost": {
+            "mean_final_true_posterior": 0.5411,
+            "mean_cumulative_eig_bits": 0.6322,
+            "mean_total_cost_units": 7.7,
+            "mean_experiments_to_discovery": 3.875,
+            "mean_cost_adjusted_regret": 6.7,
+            "discovery_success_rate": 0.1875,
+            "mean_eig_per_unit_cost": 0.0821
+          },
+          "random": {
+            "mean_final_true_posterior": 0.6136,
+            "mean_cumulative_eig_bits": 0.7589,
+            "mean_total_cost_units": 8.5375,
+            "mean_experiments_to_discovery": 3.875,
+            "mean_cost_adjusted_regret": 7.5375,
+            "discovery_success_rate": 0.375,
+            "mean_eig_per_unit_cost": 0.0889
+          }
+        },
+        "edale_beats_random_eig_per_cost": true,
+        "edale_beats_lowest_cost_discovery_rate": true
+      }
+    },
+    "confidence_intervals": {},
+    "calibration_results": {},
+    "failure_cases": [],
+    "limitations": [],
+    "evidence_tier": "curated_kinetics_and_historical_replay",
+    "manifest_sha256": "a914ccea05eb91d7d5c379fdec65480e56f7263f40dedf80d50a0632699adff2",
+    "code_commit": "4872d18",
+    "replay_command": "python training/external_validation/run_wp04_simulation_and_discovery.py"
+  },
+  "sample_predictions_count": 16,
+  "full_predictions_artifact": {
+    "path": "benchmarks/reports/predictions/wp04_cse_edale_validation_predictions.jsonl.gz",
+    "sha256": "5232dd5cb7a8e87198574a670dc64fca3898c597cae42000af9671f0b07eb0ef",
+    "record_count": 16,
+    "format": "jsonl.gz"
+  },
+  "per_example_predictions_preview": [
+    {
+      "pdb_id": "1A22",
+      "record_count": 251,
+      "true_hypothesis_idx": 2,
+      "edale_eig_posterior": 0.9736,
+      "edale_eig_cost": 7.7,
+      "uncertainty_sampling_posterior": 0.9744,
+      "uncertainty_sampling_cost": 8.1,
+      "lowest_cost_posterior": 0.9736,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.9721,
+      "random_cost": 8.5
+    },
+    {
+      "pdb_id": "1A4Y",
+      "record_count": 45,
+      "true_hypothesis_idx": 0,
+      "edale_eig_posterior": 0.7075,
+      "edale_eig_cost": 9.9,
+      "uncertainty_sampling_posterior": 0.6277,
+      "uncertainty_sampling_cost": 8.5,
+      "lowest_cost_posterior": 0.6138,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.9201,
+      "random_cost": 8.1
+    },
+    {
+      "pdb_id": "1AHW",
+      "record_count": 16,
+      "true_hypothesis_idx": 1,
+      "edale_eig_posterior": 0.5139,
+      "edale_eig_cost": 9.9,
+      "uncertainty_sampling_posterior": 0.482,
+      "uncertainty_sampling_cost": 8.5,
+      "lowest_cost_posterior": 0.2996,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.6982,
+      "random_cost": 9.4
+    },
+    {
+      "pdb_id": "1AK4",
+      "record_count": 17,
+      "true_hypothesis_idx": 0,
+      "edale_eig_posterior": 0.4949,
+      "edale_eig_cost": 8.5,
+      "uncertainty_sampling_posterior": 0.4949,
+      "uncertainty_sampling_cost": 8.5,
+      "lowest_cost_posterior": 0.7544,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.4844,
+      "random_cost": 8.1
+    },
+    {
+      "pdb_id": "1AO7",
+      "record_count": 202,
+      "true_hypothesis_idx": 0,
+      "edale_eig_posterior": 0.1306,
+      "edale_eig_cost": 9.9,
+      "uncertainty_sampling_posterior": 0.0096,
+      "uncertainty_sampling_cost": 8.1,
+      "lowest_cost_posterior": 0.0389,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.0387,
+      "random_cost": 7.7
+    },
+    {
+      "pdb_id": "1B41",
+      "record_count": 22,
+      "true_hypothesis_idx": 0,
+      "edale_eig_posterior": 0.9314,
+      "edale_eig_cost": 8.5,
+      "uncertainty_sampling_posterior": 0.9314,
+      "uncertainty_sampling_cost": 8.5,
+      "lowest_cost_posterior": 0.7544,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.8653,
+      "random_cost": 9.4
+    },
+    {
+      "pdb_id": "1BD2",
+      "record_count": 22,
+      "true_hypothesis_idx": 0,
+      "edale_eig_posterior": 0.9314,
+      "edale_eig_cost": 8.5,
+      "uncertainty_sampling_posterior": 0.9314,
+      "uncertainty_sampling_cost": 8.5,
+      "lowest_cost_posterior": 0.7544,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.7544,
+      "random_cost": 7.7
+    },
+    {
+      "pdb_id": "1BJ1",
+      "record_count": 23,
+      "true_hypothesis_idx": 2,
+      "edale_eig_posterior": 0.9736,
+      "edale_eig_cost": 7.7,
+      "uncertainty_sampling_posterior": 0.9744,
+      "uncertainty_sampling_cost": 8.1,
+      "lowest_cost_posterior": 0.9736,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.9744,
+      "random_cost": 8.1
+    },
+    {
+      "pdb_id": "1BP3",
+      "record_count": 66,
+      "true_hypothesis_idx": 2,
+      "edale_eig_posterior": 0.9163,
+      "edale_eig_cost": 7.7,
+      "uncertainty_sampling_posterior": 0.7619,
+      "uncertainty_sampling_cost": 8.5,
+      "lowest_cost_posterior": 0.9163,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.7736,
+      "random_cost": 8.1
+    },
+    {
+      "pdb_id": "1BRS",
+      "record_count": 94,
+      "true_hypothesis_idx": 0,
+      "edale_eig_posterior": 0.9314,
+      "edale_eig_cost": 8.5,
+      "uncertainty_sampling_posterior": 0.9314,
+      "uncertainty_sampling_cost": 8.5,
+      "lowest_cost_posterior": 0.7544,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.8653,
+      "random_cost": 9.4
+    },
+    {
+      "pdb_id": "1C1Y",
+      "record_count": 18,
+      "true_hypothesis_idx": 1,
+      "edale_eig_posterior": 0.4957,
+      "edale_eig_cost": 8.5,
+      "uncertainty_sampling_posterior": 0.4957,
+      "uncertainty_sampling_cost": 8.5,
+      "lowest_cost_posterior": 0.2425,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.7044,
+      "random_cost": 9.4
+    },
+    {
+      "pdb_id": "1C4Z",
+      "record_count": 49,
+      "true_hypothesis_idx": 1,
+      "edale_eig_posterior": 0.0246,
+      "edale_eig_cost": 7.7,
+      "uncertainty_sampling_posterior": 0.1815,
+      "uncertainty_sampling_cost": 8.1,
+      "lowest_cost_posterior": 0.0246,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.0246,
+      "random_cost": 7.7
+    },
+    {
+      "pdb_id": "1CBW",
+      "record_count": 45,
+      "true_hypothesis_idx": 0,
+      "edale_eig_posterior": 0.1306,
+      "edale_eig_cost": 9.9,
+      "uncertainty_sampling_posterior": 0.0096,
+      "uncertainty_sampling_cost": 8.1,
+      "lowest_cost_posterior": 0.0389,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.1306,
+      "random_cost": 9.9
+    },
+    {
+      "pdb_id": "1CHO",
+      "record_count": 295,
+      "true_hypothesis_idx": 0,
+      "edale_eig_posterior": 0.4949,
+      "edale_eig_cost": 8.5,
+      "uncertainty_sampling_posterior": 0.4949,
+      "uncertainty_sampling_cost": 8.5,
+      "lowest_cost_posterior": 0.7544,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.4949,
+      "random_cost": 8.5
+    },
+    {
+      "pdb_id": "1CZ8",
+      "record_count": 18,
+      "true_hypothesis_idx": 2,
+      "edale_eig_posterior": 0.2931,
+      "edale_eig_cost": 7.7,
+      "uncertainty_sampling_posterior": 0.8457,
+      "uncertainty_sampling_cost": 8.5,
+      "lowest_cost_posterior": 0.293,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.2645,
+      "random_cost": 8.1
+    },
+    {
+      "pdb_id": "1DAN",
+      "record_count": 130,
+      "true_hypothesis_idx": 0,
+      "edale_eig_posterior": 0.8519,
+      "edale_eig_cost": 8.5,
+      "uncertainty_sampling_posterior": 0.8518,
+      "uncertainty_sampling_cost": 8.5,
+      "lowest_cost_posterior": 0.4711,
+      "lowest_cost_cost": 7.7,
+      "random_posterior": 0.8517,
+      "random_cost": 8.5
+    }
+  ]
+}

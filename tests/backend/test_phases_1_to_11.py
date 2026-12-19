@@ -130,6 +130,14 @@ def test_phase5_to_9_models_identifiability_and_edale_replay():
     assert replay["edale_beats_random_posterior"] is True
     assert replay["edale_cost_adjusted_eig"]["final_true_posterior"] > 0.80
 
+    wp04_rep = "benchmarks/reports/wp04_cse_edale_validation.json"
+    assert os.path.exists(wp04_rep)
+    with open(wp04_rep, "r", encoding="utf-8") as f:
+        m04 = json.load(f)["manifest"]["metrics"]
+    assert m04["phase8_cse_biomodels_identifiability"]["multi_parameter_fisher_audit"]["jointly_identifiable"] is True
+    assert m04["phase9_edale_historical_discovery_replay"]["episodes_evaluated"] >= 10
+    assert m04["phase9_edale_historical_discovery_replay"]["edale_beats_random_eig_per_cost"] is True
+
 
 def test_phase10_workflows_a_to_f_and_phase11_unified_bifm(tmp_path):
     wf_names = {w["workflow_name"] for w in execution_orchestrator.list_workflows()}
