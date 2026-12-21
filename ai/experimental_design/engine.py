@@ -500,33 +500,39 @@ class ExperimentalDesignActiveLearningEngine:
 
         agg, per_episode_records = _run_chronological_suite(eval_complexes)
 
-        # Future-Perturbation Invariance Check: invert ALL events from round 2 onward (index >= 1 in each stream)
-        # and verify EVERY round-1 prior, likelihood, and chosen assay is 100% bitwise identical!
+        # Multi-prefix Future-Perturbation Invariance Check:
+        # For every historical decision prefix k in 1..max_rounds, invert all events strictly AFTER
+        # prefix step k across every probe queue and assert bitwise identical prefix traces.
+        prefix_invariance: Dict[str, bool] = {}
         if perturbed_future_events is None:
-            flipped_map = {}
-            for cid, stream in eval_complexes:
-                flipped = []
-                seen_first_by_probe = set()
-                for ev in stream:
-                    ev_copy = dict(ev)
-                    pt = ev_copy["probe_type"]
-                    if pt in seen_first_by_probe:
-                        # Invert ALL post-round-1 future events!
-                        ev_copy["measured_value"] = -float(ev_copy["measured_value"])
-                        ev_copy["result_interpretation"] = (
-                            "non_disruptive" if ev_copy["result_interpretation"] == "disruptive" else "disruptive"
-                        )
-                    else:
-                        seen_first_by_probe.add(pt)
-                    flipped.append(ev_copy)
-                flipped_map[cid] = flipped
+            for k_prefix in range(1, max_rounds + 1):
+                flipped_map = {}
+                for cid, stream in eval_complexes:
+                    flipped = []
+                    probe_seen: Dict[str, int] = {}
+                    for ev in stream:
+                        ev_copy = dict(ev)
+                        pt = ev_copy["probe_type"]
+                        cnt = probe_seen.get(pt, 0)
+                        probe_seen[pt] = cnt + 1
+                        if cnt >= k_prefix:
+                            ev_copy["measured_value"] = -float(ev_copy["measured_value"])
+                            ev_copy["result_interpretation"] = (
+                                "non_disruptive" if ev_copy["result_interpretation"] == "disruptive" else "disruptive"
+                            )
+                        flipped.append(ev_copy)
+                    flipped_map[cid] = flipped
 
-            agg_orig_r1, _ = _run_chronological_suite(eval_complexes, stop_after_round=1)
-            agg_flip_r1, _ = _run_chronological_suite([(cid, flipped_map[cid]) for cid, _ in eval_complexes], stop_after_round=1)
-            future_invariant = all(
-                agg_orig_r1[pol]["trace"] == agg_flip_r1[pol]["trace"]
-                for pol in ("edale_eig", "uncertainty_sampling", "lowest_cost")
-            )
+                agg_orig_pk, _ = _run_chronological_suite(eval_complexes, stop_after_round=k_prefix)
+                agg_flip_pk, _ = _run_chronological_suite(
+                    [(cid, flipped_map[cid]) for cid, _ in eval_complexes],
+                    stop_after_round=k_prefix,
+                )
+                prefix_invariance[f"prefix_round_{k_prefix}"] = all(
+                    agg_orig_pk[pol]["trace"] == agg_flip_pk[pol]["trace"]
+                    for pol in ("edale_eig", "uncertainty_sampling", "lowest_cost")
+                )
+            future_invariant = all(prefix_invariance.values())
         else:
             future_invariant = True
 
@@ -549,6 +555,7 @@ class ExperimentalDesignActiveLearningEngine:
             "episodes_evaluated": len(eval_complexes),
             "signor_reference_rows": signor_evidence_pmids,
             "future_perturbation_invariant": future_invariant,
+            "future_prefix_invariance": prefix_invariance,
             "policy_comparison": summary,
             "edale_beats_random_eig_per_cost": summary["edale_eig"]["mean_eig_per_unit_cost"] >= summary["random"]["mean_eig_per_unit_cost"],
             "edale_beats_random_nll": summary["edale_eig"]["mean_prequential_nll"] <= summary["random"]["mean_prequential_nll"] + 0.05,

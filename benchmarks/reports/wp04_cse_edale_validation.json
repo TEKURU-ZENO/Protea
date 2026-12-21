@@ -2,7 +2,7 @@
   "manifest": {
     "benchmark_id": "wp04_cse_and_edale_experimental_validation",
     "benchmark_version": "2.0.0",
-    "git_commit_sha": "de928fe",
+    "git_commit_sha": "25a25c6",
     "dataset_versions": {
       "BioModels_Kholodenko2000": "BIOMD0000000010",
       "SKEMPI_v2.0": "2.0",
@@ -123,6 +123,12 @@
         "episodes_evaluated": 20,
         "signor_reference_rows": 43851,
         "future_perturbation_invariant": true,
+        "future_prefix_invariance": {
+          "prefix_round_1": true,
+          "prefix_round_2": true,
+          "prefix_round_3": true,
+          "prefix_round_4": true
+        },
         "policy_comparison": {
           "edale_eig": {
             "mean_prequential_nll": 0.5182,
@@ -162,14 +168,14 @@
     "failure_cases": [],
     "limitations": [],
     "evidence_tier": "curated_kinetics_and_historical_replay",
-    "manifest_sha256": "cbd0219f0018951c1283ad16ad8b3ff5ec47c7834e6f5fe8b6c474003fe43ae3",
-    "code_commit": "de928fe",
+    "manifest_sha256": "e7d57cd6129560510a51957d93c3ba21e99436084dccf5e76ac882ae08184a83",
+    "code_commit": "25a25c6",
     "replay_command": "python training/external_validation/run_wp04_simulation_and_discovery.py"
   },
   "sample_predictions_count": 20,
   "full_predictions_artifact": {
     "path": "benchmarks/reports/predictions/wp04_cse_edale_validation_predictions.jsonl.gz",
-    "sha256": "d9a4ee8d5a24e1228f96e9db3aa8481f2076ebce981201b795972be70ef6f8ad",
+    "sha256": "4d5849fef7f384a66819390a643b03feda78813073834a8f057b2ea852b0d40d",
     "record_count": 20,
     "format": "jsonl.gz"
   },

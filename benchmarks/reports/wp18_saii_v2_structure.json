@@ -1,0 +1,130 @@
+{
+  "wp": "WP-18",
+  "title": "SAII v2 Structural Intelligence: 15-Complex Structural-Family-Disjoint Unbound Docking & SE(3) EGNN",
+  "total_complexes": 15,
+  "train_complexes_count": 10,
+  "test_complexes_count": 5,
+  "structural_family_overlap": 0,
+  "se3_invariance_max_abs_diff": 0.0,
+  "test_pose_capri_distribution": {
+    "High": 1,
+    "Medium": 26,
+    "Acceptable": 20,
+    "Incorrect": 93
+  },
+  "summary_on_heldout_structural_families": {
+    "oracle_mean_best_dockq": 0.7582,
+    "physics_energy": {
+      "mean_top1_dockq": 0.5943,
+      "mean_top5_best_dockq": 0.6241,
+      "top1_capri_acceptable_rate": 1.0,
+      "mean_spearman_dockq": 0.3398
+    },
+    "saii_v2_egnn": {
+      "mean_top1_dockq": 0.3046,
+      "mean_top5_best_dockq": 0.6893,
+      "top1_capri_acceptable_rate": 0.6,
+      "mean_spearman_dockq": 0.4683
+    },
+    "saii_v2_hybrid_egnn_physics": {
+      "mean_top1_dockq": 0.3757,
+      "mean_top5_best_dockq": 0.6978,
+      "top1_capri_acceptable_rate": 0.6,
+      "mean_spearman_dockq": 0.4165
+    }
+  },
+  "heldout_test_complexes": [
+    {
+      "bound_id": "1BVN",
+      "unbound_ids": ["1PIG", "1HOE"],
+      "structural_family": "Amylase_Tendamistat",
+      "unbound_ca_rmsd_A": [0.645, 0.446],
+      "oracle_best_dockq": 0.8088,
+      "physics_top1_dockq": 0.6595,
+      "egnn_top1_dockq": 0.0303,
+      "hybrid_top1_dockq": 0.6595,
+      "physics_top5_best_dockq": 0.8088,
+      "egnn_top5_best_dockq": 0.6595,
+      "hybrid_top5_best_dockq": 0.8088,
+      "spearman_dockq": {
+        "physics": 0.3618,
+        "egnn": 0.2441,
+        "hybrid": 0.2999
+      }
+    },
+    {
+      "bound_id": "1MAH",
+      "unbound_ids": ["1J06", "1FSC"],
+      "structural_family": "AChE_Fasciculin",
+      "unbound_ca_rmsd_A": [0.704, 0.744],
+      "oracle_best_dockq": 0.7088,
+      "physics_top1_dockq": 0.6716,
+      "egnn_top1_dockq": 0.0332,
+      "hybrid_top1_dockq": 0.0332,
+      "physics_top5_best_dockq": 0.6716,
+      "egnn_top5_best_dockq": 0.6716,
+      "hybrid_top5_best_dockq": 0.6716,
+      "spearman_dockq": {
+        "physics": 0.2607,
+        "egnn": 0.439,
+        "hybrid": 0.3147
+      }
+    },
+    {
+      "bound_id": "1UDI",
+      "unbound_ids": ["1UDH", "2UGI"],
+      "structural_family": "UDG_UGI",
+      "unbound_ca_rmsd_A": [0.472, 0.967],
+      "oracle_best_dockq": 0.7753,
+      "physics_top1_dockq": 0.6155,
+      "egnn_top1_dockq": 0.5231,
+      "hybrid_top1_dockq": 0.5231,
+      "physics_top5_best_dockq": 0.6155,
+      "egnn_top5_best_dockq": 0.7753,
+      "hybrid_top5_best_dockq": 0.7753,
+      "spearman_dockq": {
+        "physics": 0.4261,
+        "egnn": 0.4324,
+        "hybrid": 0.4581
+      }
+    },
+    {
+      "bound_id": "1EMV",
+      "unbound_ids": ["1FSJ", "1IMQ"],
+      "structural_family": "Colicin_Immunity",
+      "unbound_ca_rmsd_A": [0.963, 1.758],
+      "oracle_best_dockq": 0.7326,
+      "physics_top1_dockq": 0.2594,
+      "egnn_top1_dockq": 0.3493,
+      "hybrid_top1_dockq": 0.0549,
+      "physics_top5_best_dockq": 0.2594,
+      "egnn_top5_best_dockq": 0.7326,
+      "hybrid_top5_best_dockq": 0.468,
+      "spearman_dockq": {
+        "physics": -0.0118,
+        "egnn": 0.5096,
+        "hybrid": 0.283
+      }
+    },
+    {
+      "bound_id": "1E6E",
+      "unbound_ids": ["1E1M", "1AYF"],
+      "structural_family": "Adrenodoxin_Reductase",
+      "unbound_ca_rmsd_A": [1.069, 0.38],
+      "oracle_best_dockq": 0.7653,
+      "physics_top1_dockq": 0.7653,
+      "egnn_top1_dockq": 0.5872,
+      "hybrid_top1_dockq": 0.6076,
+      "physics_top5_best_dockq": 0.7653,
+      "egnn_top5_best_dockq": 0.6076,
+      "hybrid_top5_best_dockq": 0.7653,
+      "spearman_dockq": {
+        "physics": 0.6621,
+        "egnn": 0.7165,
+        "hybrid": 0.7269
+      }
+    }
+  ],
+  "checkpoint_path": "models/checkpoints/saii_v2_egnn.pt",
+  "elapsed_seconds": 288.66
+}

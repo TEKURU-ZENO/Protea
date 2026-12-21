@@ -24,6 +24,8 @@ def parse_pdb_atoms_by_chain(pdb_content: str) -> Dict[str, List[Dict[str, Any]]
 
     chains: Dict[str, List[Dict[str, Any]]] = {}
     for line in pdb_content.splitlines():
+        if line.startswith("ENDMDL") and chains:
+            break
         if not line.startswith("ATOM  ") or len(line) < 54:
             continue
         alt_loc = line[16] if len(line) > 16 else " "

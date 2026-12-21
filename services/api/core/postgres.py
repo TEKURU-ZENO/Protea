@@ -11,7 +11,7 @@ class PostgresManager:
     async def connect(self):
         try:
             self.pool = await asyncpg.create_pool(
-                settings.POSTGRES_URL, min_size=5, max_size=20
+                settings.POSTGRES_URL, min_size=1, max_size=20, timeout=2.5
             )
             logger.info("Successfully established PostgreSQL connection pool.")
         except Exception as e:

@@ -11,7 +11,10 @@ class Neo4jManager:
     def connect(self):
         try:
             self.driver = GraphDatabase.driver(
-                settings.NEO4J_URI, auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD)
+                settings.NEO4J_URI,
+                auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD),
+                connection_timeout=2.5,
+                connection_acquisition_timeout=2.5,
             )
             self.driver.verify_connectivity()
             logger.info(

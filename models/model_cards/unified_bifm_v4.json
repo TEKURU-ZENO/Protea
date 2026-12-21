@@ -1,0 +1,30 @@
+{
+  "model_id": "unified_bifm_v4",
+  "model_name": "Unified Multimodal Biological Foundation Model v4 (Evidence-Gated MoE)",
+  "version": "4.0.0",
+  "architecture": "UnifiedBIFMv4MoENet_EvidenceGated",
+  "checkpoint_path": "models/checkpoints/unified_bifm_v4.pt",
+  "checkpoint_sha256": "3ecde0ed2341a81f9c279af3ac8e01f242ac6931b6442f11744a6ae6de95e33f",
+  "split_manifest_sha256": null,
+  "training_commit_sha": null,
+  "dataset_manifest_sha256": null,
+  "training_dataset": "STRING v12.0 + UniProtKB + HPA (Frozen WP-14 Family-Disjoint)",
+  "maturity_level": "L2",
+  "status": "PROVISIONAL_L2",
+  "release_approved": false,
+  "known_limitations": [
+    "Unadjusted BioPlex AP-MS zero-shot probabilities show probability calibration drift (ECE 0.18-0.21) before domain Platt recalibration (ECE 0.027-0.033).",
+    "Relational Graph expert is gated to zero weight on cold-start proteins lacking training interactome neighbors."
+  ],
+  "canonical_registry_version": "2.1.0",
+  "metrics": {
+    "human_family_disjoint_multimodal_auroc_3seed_mean": 0.8792,
+    "human_family_disjoint_seed42_auroc": 0.8839,
+    "human_family_disjoint_ece_3seed_mean": 0.0351,
+    "bioplex_293t_zero_shot_auroc": 0.6379,
+    "bioplex_hct116_zero_shot_auroc": 0.6684,
+    "mouse_sequence_only_zero_shot_auroc": 0.8738,
+    "yeast_sequence_only_zero_shot_auroc": 0.7422,
+    "leakage_invariance_max_abs_diff": 7.15e-7
+  }
+}

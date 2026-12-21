@@ -69,4 +69,5 @@ All trained checkpoints carry provisional **L2 (Retrospective Benchmarked)** mat
 
 - [Phase Completion Matrix](docs/audit/PHASE_COMPLETION_MATRIX.md)
 - [Scientific Validation Report (WP-01 through WP-13)](docs/scientific-validation/PHASE_1_TO_11_RELEASE_REPORT.md)
+- [Scientific Validation Report (WP-14 through WP-23)](docs/scientific-validation/WP14_TO_23_VALIDATION_REPORT.md)
 - [Reproduction & Release Notes](docs/release/REPRODUCTION_AND_RELEASE_NOTES.md)

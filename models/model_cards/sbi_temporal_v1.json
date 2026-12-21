@@ -12,8 +12,11 @@
   "known_limitations": [
     "Evaluated on deterministic MAPK oscillator kinetics; requires experimental phospho-proteomics validation."
   ],
-  "canonical_registry_version": "2.0.0",
+  "canonical_registry_version": "2.1.0",
   "metrics": {
     "biomd10_heldout_r2": 0.8599
-  }
+  },
+  "split_manifest_sha256": null,
+  "training_commit_sha": null,
+  "dataset_manifest_sha256": null
 }

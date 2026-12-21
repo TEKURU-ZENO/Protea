@@ -5,10 +5,16 @@ experiment planning, execution, statistical analysis, adversarial critique, and 
 """
 
 from typing import Dict, Any, List, Optional
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
+from services.api.core.security import extract_principal
 from services.api.services.ai_scientist_service import ai_scientist_service
+
+_RESEARCH_ROLES = frozenset(
+    {"researcher", "scientific_reviewer", "release_engineer", "admin"}
+)
+_APPROVAL_ROLES = frozenset({"scientific_reviewer", "release_engineer", "admin"})
 
 router = APIRouter(prefix="/research", tags=["AI Scientist"])
 
@@ -115,7 +121,10 @@ class StepInvestigationRequest(BaseModel):
 
 
 @router.post("/create", status_code=status.HTTP_201_CREATED)
-async def create_investigation(payload: CreateInvestigationRequest):
+async def create_investigation(
+    payload: CreateInvestigationRequest, request: Request = None
+):
+    extract_principal(request, required_roles=_RESEARCH_ROLES)
     """Initializes a new autonomous biological discovery investigation."""
     try:
         return ai_scientist_service.create_investigation(
@@ -129,13 +138,15 @@ async def create_investigation(payload: CreateInvestigationRequest):
 
 
 @router.get("/investigations")
-async def list_investigations():
+async def list_investigations(request: Request = None):
+    extract_principal(request, required_roles=_RESEARCH_ROLES)
     """Returns all registered research investigations."""
     return ai_scientist_service.list_investigations()
 
 
 @router.get("/investigations/{investigation_id}")
-async def get_investigation(investigation_id: str):
+async def get_investigation(investigation_id: str, request: Request = None):
+    extract_principal(request, required_roles=_RESEARCH_ROLES)
     """Retrieves full details and trajectory of an investigation."""
     inv = ai_scientist_service.get_investigation(investigation_id)
     if not inv:
@@ -229,7 +240,10 @@ async def design_experiment(payload: DesignExperimentRequest):
 
 
 @router.post("/experiments/approve")
-async def approve_experiment(payload: ApproveExperimentRequest):
+async def approve_experiment(
+    payload: ApproveExperimentRequest, request: Request = None
+):
+    extract_principal(request, required_roles=_APPROVAL_ROLES)
     """Human approval gate for in-silico experiment execution."""
     try:
         return ai_scientist_service.approve_experiment(
@@ -243,7 +257,10 @@ async def approve_experiment(payload: ApproveExperimentRequest):
 
 
 @router.post("/experiments/execute")
-async def execute_experiment(payload: ExecuteExperimentRequest):
+async def execute_experiment(
+    payload: ExecuteExperimentRequest, request: Request = None
+):
+    extract_principal(request, required_roles=_RESEARCH_ROLES)
     """Executes experiment across PROTEA engines with replicate tracking."""
     try:
         return ai_scientist_service.execute_experiment(
@@ -304,7 +321,11 @@ async def generate_reports(payload: GenerateReportsRequest):
 
 
 @router.post("/step")
-async def step_investigation(payload: StepInvestigationRequest):
+async def step_investigation(
+    payload: StepInvestigationRequest, request: Request = None
+):
+    required = _APPROVAL_ROLES if payload.user_approved else _RESEARCH_ROLES
+    extract_principal(request, required_roles=required)
     """Steps the investigation state machine forward by one transition."""
     try:
         return ai_scientist_service.orchestrator.step(
@@ -318,7 +339,11 @@ async def step_investigation(payload: StepInvestigationRequest):
 
 
 @router.post("/run")
-async def run_full_investigation(payload: RunFullInvestigationRequest):
+async def run_full_investigation(
+    payload: RunFullInvestigationRequest, request: Request = None
+):
+    required = _APPROVAL_ROLES if payload.auto_approve_simulation else _RESEARCH_ROLES
+    extract_principal(request, required_roles=required)
     """Executes the complete 14-state scientific discovery loop autonomously end-to-end."""
     try:
         return ai_scientist_service.run_full_investigation(

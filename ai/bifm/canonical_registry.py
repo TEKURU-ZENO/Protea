@@ -43,7 +43,7 @@ CANONICAL_MODELS_SPEC: Dict[str, Dict[str, Any]] = {
     },
     "unified_bifm_v1": {
         "model_id": "unified_bifm_v1",
-        "model_name": "Unified Multimodal Biological Foundation Model",
+        "model_name": "Unified Multimodal Biological Foundation Model (v1/v2 Baseline Alias)",
         "version": "2.0.0",
         "architecture": "UnifiedBIFMv2Net_LeakageFree (Cross-Attention over Seq/TrainGraph/Domain/HPA)",
         "checkpoint_path": "models/checkpoints/unified_bifm_v1.pt",
@@ -58,8 +58,31 @@ CANONICAL_MODELS_SPEC: Dict[str, Dict[str, Any]] = {
             "leakage_invariance_max_abs_diff": 0.0,
         },
         "known_limitations": [
-            "Domain/PTM alignment remains weak until dense Pfam/InterPro contrastive supervision is scaled.",
+            "Baseline v2 checkpoint preserved for historical comparison; superseded by immutable unified_bifm_v3.",
             "Lacks universal pretraining across structural coordinates and spatial transcriptomics.",
+        ],
+    },
+    "unified_bifm_v3": {
+        "model_id": "unified_bifm_v3",
+        "model_name": "Unified Multimodal Biological Foundation Model v3 (80-d Domain/PTM Aligned)",
+        "version": "3.0.0",
+        "architecture": "UnifiedBIFMv3Net_LeakageFree (Cross-Attention + 80-d Pfam/InterPro/SLiM/PTM InfoNCE)",
+        "checkpoint_path": "models/checkpoints/unified_bifm_v3.pt",
+        "dataset": "STRING v12.0 + UniProtKB + HPA (Frozen WP-14 Family-Disjoint)",
+        "maturity_level": "L2",
+        "status": "PROVISIONAL_L2",
+        "release_approved": False,
+        "required_minimum_metrics": {"roc_auc": 0.75, "calibration_ece_max": 0.15},
+        "measured_metrics": {
+            "multimodal_auroc": 0.7857,
+            "missing_interactome_dropout_auroc": 0.7819,
+            "seq_to_uniprot_domain_ptm_recall_at_10": 0.1320,
+            "mouse_sequence_only_zero_shot_auroc": 0.7844,
+            "leakage_invariance_max_abs_diff": 7.15e-07,
+        },
+        "known_limitations": [
+            "Trails SimpleConcatMLP (0.9010) and Siamese ESM-2 (0.8412) on human family-disjoint PPI due to multi-objective regularization.",
+            "BioPlex 3.0 external AP-MS zero-shot AUROC is 0.5919 (ECE 0.2144); requires calibration & specialist-expert routing (WP-19).",
         ],
     },
     "pim1_siamese_esm2_v1": {
@@ -168,6 +191,74 @@ CANONICAL_MODELS_SPEC: Dict[str, Dict[str, Any]] = {
             "Evaluated on deterministic MAPK oscillator kinetics; requires experimental phospho-proteomics validation.",
         ],
     },
+    "unified_bifm_v4": {
+        "model_id": "unified_bifm_v4",
+        "model_name": "Unified Multimodal Biological Foundation Model v4 (Evidence-Gated MoE)",
+        "version": "4.0.0",
+        "architecture": "UnifiedBIFMv4MoENet_EvidenceGated (Sequence SwiGLU + Domain + HPA Context + Relational Graph Experts)",
+        "checkpoint_path": "models/checkpoints/unified_bifm_v4.pt",
+        "dataset": "STRING v12.0 + UniProtKB + HPA (Frozen WP-14 Family-Disjoint)",
+        "maturity_level": "L2",
+        "status": "PROVISIONAL_L2",
+        "release_approved": False,
+        "required_minimum_metrics": {"roc_auc": 0.80, "calibration_ece_max": 0.08},
+        "measured_metrics": {
+            "human_family_disjoint_multimodal_auroc_3seed_mean": 0.8792,
+            "human_family_disjoint_seed42_auroc": 0.8839,
+            "human_family_disjoint_ece_3seed_mean": 0.0351,
+            "bioplex_293t_zero_shot_auroc": 0.6379,
+            "bioplex_hct116_zero_shot_auroc": 0.6684,
+            "mouse_sequence_only_zero_shot_auroc": 0.8738,
+            "yeast_sequence_only_zero_shot_auroc": 0.7422,
+            "leakage_invariance_max_abs_diff": 7.15e-07,
+        },
+        "known_limitations": [
+            "Unadjusted BioPlex AP-MS zero-shot probabilities show probability calibration drift (ECE 0.18-0.21) before domain Platt recalibration (ECE 0.027-0.033).",
+            "Relational Graph expert is gated to zero weight on cold-start proteins lacking training interactome neighbors.",
+        ],
+    },
+    "pim1_v2_ensemble": {
+        "model_id": "pim1_v2_ensemble",
+        "model_name": "PIM-1 v2 Sequence-Only Bilinear SwiGLU + CrossAttn + XGBoost Meta-Ensemble",
+        "version": "2.0.0",
+        "architecture": "PIM1v2_BilinearSwiGLU_CrossAttn_MetaEnsemble",
+        "checkpoint_path": "models/checkpoints/pim1_v2_ensemble.pt",
+        "dataset": "STRING v12.0 Human Pure Sequence (Frozen WP-14 Family-Disjoint)",
+        "maturity_level": "L2",
+        "status": "PROVISIONAL_L2",
+        "release_approved": False,
+        "required_minimum_metrics": {"roc_auc": 0.78, "calibration_ece_max": 0.08},
+        "measured_metrics": {
+            "human_family_disjoint_auroc_3seed_mean": 0.8216,
+            "human_family_disjoint_ece_3seed_mean": 0.0320,
+            "bioplex_293t_swiglu_zero_shot_auroc": 0.5984,
+            "yeast_swiglu_zero_shot_auroc": 0.7421,
+        },
+        "known_limitations": [
+            "Sequence-only; cannot capture tissue-specific or cell-line-dependent interaction modulation without context inputs.",
+        ],
+    },
+    "saii_v2_egnn": {
+        "model_id": "saii_v2_egnn",
+        "model_name": "SAII v2 SE(3)-Invariant Interface Residue EGNN DockQ Scorer",
+        "version": "2.0.0",
+        "architecture": "InterfaceEGNNDockQScorer_SE3Invariant (3-layer radial E(n)-equivariant GNN)",
+        "checkpoint_path": "models/checkpoints/saii_v2_egnn.pt",
+        "dataset": "Benchmark 5.5 15 Bound/Unbound Experimental Complexes (Structural-Family-Disjoint)",
+        "maturity_level": "L2",
+        "status": "PROVISIONAL_L2",
+        "release_approved": False,
+        "required_minimum_metrics": {"se3_invariance_max_diff": 1e-4},
+        "measured_metrics": {
+            "heldout_family_mean_spearman_dockq": 0.4683,
+            "heldout_family_top5_best_dockq": 0.6893,
+            "heldout_family_hybrid_top5_dockq": 0.6978,
+            "se3_invariance_max_abs_diff": 0.0,
+        },
+        "known_limitations": [
+            "Top-1 pose selection (0.3046 DockQ) trails explicit steric-clash physics energy (0.5943) unless paired with steric clash filtering.",
+        ],
+    },
 }
 
 
@@ -181,16 +272,43 @@ def compute_sha256_or_none(path: str) -> str | None:
     return h.hexdigest()
 
 
+def _read_checkpoint_provenance(path: str) -> Dict[str, Any]:
+    try:
+        import torch
+
+        if path and os.path.exists(path):
+            c = torch.load(path, map_location="cpu", weights_only=True)
+            if isinstance(c, dict):
+                return c
+    except Exception:
+        pass
+    return {}
+
+
 def build_canonical_registry_payload() -> Dict[str, Any]:
-    """Builds the authoritative runtime + disk registry dictionary with live checkpoint hashes."""
+    """
+    Builds the authoritative runtime + disk registry dictionary directly from
+    checkpoint artifacts (preserving checkpoint architecture/split hashes/metrics rather than
+    overwriting newer model versions with stale hardcoded specs).
+    """
     models_out: Dict[str, Dict[str, Any]] = {}
     for mid, spec in CANONICAL_MODELS_SPEC.items():
         entry = dict(spec)
-        entry["checkpoint_sha256"] = compute_sha256_or_none(spec["checkpoint_path"])
+        ckpt_path = spec["checkpoint_path"]
+        entry["checkpoint_sha256"] = compute_sha256_or_none(ckpt_path)
         entry["checkpoint_exists"] = entry["checkpoint_sha256"] is not None
+        ckpt_meta = _read_checkpoint_provenance(ckpt_path)
+        if ckpt_meta.get("architecture"):
+            entry["architecture"] = str(ckpt_meta["architecture"])
+        if ckpt_meta.get("split_sha256"):
+            entry["split_manifest_sha256"] = str(ckpt_meta["split_sha256"])
+        if ckpt_meta.get("git_commit_sha"):
+            entry["training_commit_sha"] = str(ckpt_meta["git_commit_sha"])
+        if ckpt_meta.get("dataset_manifest_sha256"):
+            entry["dataset_manifest_sha256"] = str(ckpt_meta["dataset_manifest_sha256"])
         models_out[mid] = entry
     return {
-        "registry_version": "2.0.0",
+        "registry_version": "2.1.0",
         "canonical_source": "ai/bifm/canonical_registry.py",
         "updated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "models": models_out,
@@ -203,8 +321,7 @@ def sync_canonical_registry_files(
 ) -> Dict[str, Any]:
     """
     Synchronizes `models/registry.json` and `models/model_cards/*.json`
-    preserving any detailed evaluation fields in existing model cards while
-    enforcing canonical `maturity_level`, `status`, `release_approved`, and `checkpoint_sha256`.
+    from actual checkpoint artifacts without clobbering newer model-card versions or metrics.
     """
     payload = build_canonical_registry_payload()
     os.makedirs(os.path.dirname(registry_path), exist_ok=True)
@@ -223,14 +340,20 @@ def sync_canonical_registry_files(
                     card_data = json.load(cf)
             except Exception:
                 card_data = {}
+        # Preserve higher card version/architecture if artifact card is newer than static spec
+        existing_ver = str(card_data.get("version", ""))
+        use_existing_meta = bool(existing_ver and existing_ver > entry["version"])
         card_data.update(
             {
                 "model_id": entry["model_id"],
-                "model_name": entry["model_name"],
-                "version": entry["version"],
-                "architecture": entry["architecture"],
+                "model_name": card_data.get("model_name", entry["model_name"]),
+                "version": existing_ver if use_existing_meta else entry["version"],
+                "architecture": card_data.get("architecture_name", entry["architecture"]) if use_existing_meta else entry["architecture"],
                 "checkpoint_path": entry["checkpoint_path"],
                 "checkpoint_sha256": entry["checkpoint_sha256"],
+                "split_manifest_sha256": card_data.get("split_manifest_sha256") or entry.get("split_manifest_sha256"),
+                "training_commit_sha": card_data.get("training_commit_sha") or entry.get("training_commit_sha"),
+                "dataset_manifest_sha256": card_data.get("dataset_manifest_sha256") or entry.get("dataset_manifest_sha256"),
                 "training_dataset": entry["dataset"],
                 "maturity_level": entry["maturity_level"],
                 "status": entry["status"],

@@ -11,7 +11,7 @@ class QdrantManager:
     def connect(self):
         try:
             self.client = QdrantClient(
-                host=settings.QDRANT_HOST, port=settings.QDRANT_PORT
+                host=settings.QDRANT_HOST, port=settings.QDRANT_PORT, timeout=2.5
             )
             # Check connection using a fast operation
             self.client.get_collections()

@@ -12,8 +12,11 @@
   "known_limitations": [
     "Secondary sequence-pair model with higher parameter variance than SiamesePairESM2."
   ],
-  "canonical_registry_version": "2.0.0",
+  "canonical_registry_version": "2.1.0",
   "metrics": {
     "family_disjoint_auroc": 0.818
-  }
+  },
+  "split_manifest_sha256": null,
+  "training_commit_sha": null,
+  "dataset_manifest_sha256": null
 }

@@ -264,12 +264,14 @@
   },
   "maturity_level": "L2",
   "model_name": "Unified Multimodal Biological Foundation Model",
-  "architecture": "UnifiedBIFMv2Net_LeakageFree (Cross-Attention over Seq/TrainGraph/Domain/HPA)",
+  "architecture": "UnifiedBIFMv3Net_LeakageFree",
   "status": "PROVISIONAL_L2",
   "release_approved": false,
   "known_limitations": [
-    "Domain/PTM alignment remains weak until dense Pfam/InterPro contrastive supervision is scaled.",
+    "Baseline v2 checkpoint preserved for historical comparison; superseded by immutable unified_bifm_v3.",
     "Lacks universal pretraining across structural coordinates and spatial transcriptomics."
   ],
-  "canonical_registry_version": "2.0.0"
+  "canonical_registry_version": "2.1.0",
+  "split_manifest_sha256": null,
+  "training_commit_sha": null
 }

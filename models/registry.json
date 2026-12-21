@@ -1,7 +1,7 @@
 {
-  "registry_version": "2.0.0",
+  "registry_version": "2.1.0",
   "canonical_source": "ai/bifm/canonical_registry.py",
-  "updated_at_utc": "2026-12-19T10:15:38.435796+00:00",
+  "updated_at_utc": "2026-12-21T18:54:49.340937+00:00",
   "models": {
     "graphsage_string_v1": {
       "model_id": "graphsage_string_v1",
@@ -32,9 +32,9 @@
     },
     "unified_bifm_v1": {
       "model_id": "unified_bifm_v1",
-      "model_name": "Unified Multimodal Biological Foundation Model",
+      "model_name": "Unified Multimodal Biological Foundation Model (v1/v2 Baseline Alias)",
       "version": "2.0.0",
-      "architecture": "UnifiedBIFMv2Net_LeakageFree (Cross-Attention over Seq/TrainGraph/Domain/HPA)",
+      "architecture": "UnifiedBIFMv3Net_LeakageFree",
       "checkpoint_path": "models/checkpoints/unified_bifm_v1.pt",
       "dataset": "STRING v12.0 + UniProtKB + HPA (Family-Disjoint)",
       "maturity_level": "L2",
@@ -50,8 +50,36 @@
         "leakage_invariance_max_abs_diff": 0.0
       },
       "known_limitations": [
-        "Domain/PTM alignment remains weak until dense Pfam/InterPro contrastive supervision is scaled.",
+        "Baseline v2 checkpoint preserved for historical comparison; superseded by immutable unified_bifm_v3.",
         "Lacks universal pretraining across structural coordinates and spatial transcriptomics."
+      ],
+      "checkpoint_sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
+      "checkpoint_exists": true
+    },
+    "unified_bifm_v3": {
+      "model_id": "unified_bifm_v3",
+      "model_name": "Unified Multimodal Biological Foundation Model v3 (80-d Domain/PTM Aligned)",
+      "version": "3.0.0",
+      "architecture": "UnifiedBIFMv3Net_LeakageFree",
+      "checkpoint_path": "models/checkpoints/unified_bifm_v3.pt",
+      "dataset": "STRING v12.0 + UniProtKB + HPA (Frozen WP-14 Family-Disjoint)",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "roc_auc": 0.75,
+        "calibration_ece_max": 0.15
+      },
+      "measured_metrics": {
+        "multimodal_auroc": 0.7857,
+        "missing_interactome_dropout_auroc": 0.7819,
+        "seq_to_uniprot_domain_ptm_recall_at_10": 0.132,
+        "mouse_sequence_only_zero_shot_auroc": 0.7844,
+        "leakage_invariance_max_abs_diff": 7.15e-7
+      },
+      "known_limitations": [
+        "Trails SimpleConcatMLP (0.9010) and Siamese ESM-2 (0.8412) on human family-disjoint PPI due to multi-objective regularization.",
+        "BioPlex 3.0 external AP-MS zero-shot AUROC is 0.5919 (ECE 0.2144); requires calibration & specialist-expert routing (WP-19)."
       ],
       "checkpoint_sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
       "checkpoint_exists": true
@@ -197,6 +225,88 @@
         "Evaluated on deterministic MAPK oscillator kinetics; requires experimental phospho-proteomics validation."
       ],
       "checkpoint_sha256": "c053163d9146dba5db9406804f2ef6011f8de5646156ab48324e0aa00ed06612",
+      "checkpoint_exists": true
+    },
+    "unified_bifm_v4": {
+      "model_id": "unified_bifm_v4",
+      "model_name": "Unified Multimodal Biological Foundation Model v4 (Evidence-Gated MoE)",
+      "version": "4.0.0",
+      "architecture": "UnifiedBIFMv4MoENet_EvidenceGated",
+      "checkpoint_path": "models/checkpoints/unified_bifm_v4.pt",
+      "dataset": "STRING v12.0 + UniProtKB + HPA (Frozen WP-14 Family-Disjoint)",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "roc_auc": 0.8,
+        "calibration_ece_max": 0.08
+      },
+      "measured_metrics": {
+        "human_family_disjoint_multimodal_auroc_3seed_mean": 0.8792,
+        "human_family_disjoint_seed42_auroc": 0.8839,
+        "human_family_disjoint_ece_3seed_mean": 0.0351,
+        "bioplex_293t_zero_shot_auroc": 0.6379,
+        "bioplex_hct116_zero_shot_auroc": 0.6684,
+        "mouse_sequence_only_zero_shot_auroc": 0.8738,
+        "yeast_sequence_only_zero_shot_auroc": 0.7422,
+        "leakage_invariance_max_abs_diff": 7.15e-7
+      },
+      "known_limitations": [
+        "Unadjusted BioPlex AP-MS zero-shot probabilities show probability calibration drift (ECE 0.18-0.21) before domain Platt recalibration (ECE 0.027-0.033).",
+        "Relational Graph expert is gated to zero weight on cold-start proteins lacking training interactome neighbors."
+      ],
+      "checkpoint_sha256": "3ecde0ed2341a81f9c279af3ac8e01f242ac6931b6442f11744a6ae6de95e33f",
+      "checkpoint_exists": true
+    },
+    "pim1_v2_ensemble": {
+      "model_id": "pim1_v2_ensemble",
+      "model_name": "PIM-1 v2 Sequence-Only Bilinear SwiGLU + CrossAttn + XGBoost Meta-Ensemble",
+      "version": "2.0.0",
+      "architecture": "PIM1v2_BilinearSwiGLU_CrossAttn_MetaEnsemble",
+      "checkpoint_path": "models/checkpoints/pim1_v2_ensemble.pt",
+      "dataset": "STRING v12.0 Human Pure Sequence (Frozen WP-14 Family-Disjoint)",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "roc_auc": 0.78,
+        "calibration_ece_max": 0.08
+      },
+      "measured_metrics": {
+        "human_family_disjoint_auroc_3seed_mean": 0.8216,
+        "human_family_disjoint_ece_3seed_mean": 0.032,
+        "bioplex_293t_swiglu_zero_shot_auroc": 0.5984,
+        "yeast_swiglu_zero_shot_auroc": 0.7421
+      },
+      "known_limitations": [
+        "Sequence-only; cannot capture tissue-specific or cell-line-dependent interaction modulation without context inputs."
+      ],
+      "checkpoint_sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47",
+      "checkpoint_exists": true
+    },
+    "saii_v2_egnn": {
+      "model_id": "saii_v2_egnn",
+      "model_name": "SAII v2 SE(3)-Invariant Interface Residue EGNN DockQ Scorer",
+      "version": "2.0.0",
+      "architecture": "InterfaceEGNNDockQScorer_SE3Invariant",
+      "checkpoint_path": "models/checkpoints/saii_v2_egnn.pt",
+      "dataset": "Benchmark 5.5 15 Bound/Unbound Experimental Complexes (Structural-Family-Disjoint)",
+      "maturity_level": "L2",
+      "status": "PROVISIONAL_L2",
+      "release_approved": false,
+      "required_minimum_metrics": {
+        "se3_invariance_max_diff": 0.0001
+      },
+      "measured_metrics": {
+        "heldout_family_mean_spearman_dockq": 0.4683,
+        "heldout_family_top5_best_dockq": 0.6893,
+        "heldout_family_hybrid_top5_dockq": 0.6978,
+        "se3_invariance_max_abs_diff": 0.0
+      },
+      "known_limitations": [
+        "Top-1 pose selection (0.3046 DockQ) trails explicit steric-clash physics energy (0.5943) unless paired with steric clash filtering."
+      ],
+      "checkpoint_sha256": "575b3c06aee3a17636ac1195cd449c2236e24990ea082ac8de2bc918e3bf7648",
       "checkpoint_exists": true
     }
   }

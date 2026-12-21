@@ -12,9 +12,12 @@
   "known_limitations": [
     "RNA tissue abundance is an imperfect proxy for active protein complex stoichiometry."
   ],
-  "canonical_registry_version": "2.0.0",
+  "canonical_registry_version": "2.1.0",
   "metrics": {
     "protein_disjoint_auroc": 0.7429,
     "heldout_tissue_disjoint_auroc": 0.7521
-  }
+  },
+  "split_manifest_sha256": null,
+  "training_commit_sha": null,
+  "dataset_manifest_sha256": null
 }

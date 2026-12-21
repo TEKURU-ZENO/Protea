@@ -118,10 +118,26 @@ class BenchmarkDatasetLoader:
         node_to_idx = {p: i for i, p in enumerate(proteins)}
 
         raw_seqs = data.get("sequences", {})
+
+        def _unwrap_seq(val: Any) -> str:
+            if isinstance(val, dict):
+                return str(val.get("sequence") or val.get("seq") or "").strip()
+            s = str(val).strip()
+            if s.startswith("{") and "'sequence'" in s:
+                import ast
+
+                try:
+                    parsed = ast.literal_eval(s)
+                    if isinstance(parsed, dict):
+                        return str(parsed.get("sequence") or parsed.get("seq") or "").strip()
+                except Exception:
+                    pass
+            return s
+
         if isinstance(raw_seqs, dict):
-            sequences = {normalize_protein_identity(k): str(v) for k, v in raw_seqs.items()}
+            sequences = {normalize_protein_identity(k): _unwrap_seq(v) for k, v in raw_seqs.items()}
         elif isinstance(raw_seqs, (list, tuple)):
-            sequences = {proteins[i]: str(raw_seqs[i]) for i in range(min(len(proteins), len(raw_seqs)))}
+            sequences = {proteins[i]: _unwrap_seq(raw_seqs[i]) for i in range(min(len(proteins), len(raw_seqs)))}
         else:
             sequences = {}
 

@@ -23,7 +23,12 @@ class StorageManager:
                 endpoint_url=endpoint,
                 aws_access_key_id=settings.MINIO_ACCESS_KEY,
                 aws_secret_access_key=settings.MINIO_SECRET_KEY,
-                config=Config(signature_version="s3v4"),
+                config=Config(
+                    signature_version="s3v4",
+                    connect_timeout=2,
+                    read_timeout=2,
+                    retries={"max_attempts": 1},
+                ),
                 verify=settings.MINIO_SECURE,
             )
             self.s3_client.list_buckets()

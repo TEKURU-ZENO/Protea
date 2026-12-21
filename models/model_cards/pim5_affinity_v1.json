@@ -13,8 +13,11 @@
     "Assay heterogeneity (SPR, ITC, fluorescence) introduces systemic measurement noise.",
     "Binary PPI confidence scores must never be algebraically converted into Kd values."
   ],
-  "canonical_registry_version": "2.0.0",
+  "canonical_registry_version": "2.1.0",
   "metrics": {
     "pdb_disjoint_deltaG_pearson_r": 0.5692
-  }
+  },
+  "split_manifest_sha256": null,
+  "training_commit_sha": null,
+  "dataset_manifest_sha256": null
 }

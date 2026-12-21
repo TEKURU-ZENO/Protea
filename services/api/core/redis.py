@@ -1,3 +1,4 @@
+import asyncio
 import redis.asyncio as aioredis
 from typing import Optional
 from services.api.core.config import settings
@@ -15,8 +16,10 @@ class RedisManager:
                 port=settings.REDIS_PORT,
                 db=0,
                 decode_responses=True,
+                socket_connect_timeout=2.0,
+                socket_timeout=2.0,
             )
-            await self.client.ping()
+            await asyncio.wait_for(self.client.ping(), timeout=2.5)
             logger.info(
                 "Successfully established Redis client and verified connection."
             )

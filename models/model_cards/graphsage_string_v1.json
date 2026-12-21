@@ -13,11 +13,14 @@
     "Full-graph topology gives 0.9854 transductive AUROC on random edge split, dropping to 0.7010 on strict unseen cold-start nodes; unsuitable as standalone clinical diagnostic.",
     "Trained on physical STRING subscores >= 700; not calibrated for tissue-specific affinities."
   ],
-  "canonical_registry_version": "2.0.0",
+  "canonical_registry_version": "2.1.0",
   "metrics": {
     "random_split_roc_auc": 0.9854,
     "cold_start_inductive_roc_auc": 0.701,
     "mouse_cross_species_roc_auc": 0.7155,
     "yeast_cross_species_roc_auc": 0.6742
-  }
+  },
+  "split_manifest_sha256": null,
+  "training_commit_sha": null,
+  "dataset_manifest_sha256": null
 }

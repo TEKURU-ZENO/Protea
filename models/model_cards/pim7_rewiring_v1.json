@@ -13,8 +13,11 @@
     "Under-predicts rare gain-of-affinity stabilizing mutations (class imbalance toward destabilizing).",
     "Does not perform explicit side-chain rotamer repacking or free-energy perturbation."
   ],
-  "canonical_registry_version": "2.0.0",
+  "canonical_registry_version": "2.1.0",
   "metrics": {
     "pdb_disjoint_ddg_pearson_r": 0.5175
-  }
+  },
+  "split_manifest_sha256": null,
+  "training_commit_sha": null,
+  "dataset_manifest_sha256": null
 }

@@ -1,6 +1,7 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from services.api.core.security import extract_principal
 from services.api.services.ai_scientist_service import ai_scientist_service
 
 router = APIRouter(prefix="/agents", tags=["AI Scientist"])
@@ -11,7 +12,13 @@ class GoalRequest(BaseModel):
 
 
 @router.post("/orchestrate")
-def orchestrate_swarm(payload: GoalRequest):
+def orchestrate_swarm(payload: GoalRequest, request: Request = None):
+    extract_principal(
+        request,
+        required_roles=frozenset(
+            {"researcher", "scientific_reviewer", "release_engineer", "admin"}
+        ),
+    )
     """
     Routes a research goal to Phase 9 AI Scientist up to the Human Approval Gate.
     Consequential simulation execution requires explicit separate approval via

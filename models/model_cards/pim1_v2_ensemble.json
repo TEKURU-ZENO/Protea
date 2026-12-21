@@ -1,0 +1,25 @@
+{
+  "model_id": "pim1_v2_ensemble",
+  "model_name": "PIM-1 v2 Sequence-Only Bilinear SwiGLU + CrossAttn + XGBoost Meta-Ensemble",
+  "version": "2.0.0",
+  "architecture": "PIM1v2_BilinearSwiGLU_CrossAttn_MetaEnsemble",
+  "checkpoint_path": "models/checkpoints/pim1_v2_ensemble.pt",
+  "checkpoint_sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47",
+  "split_manifest_sha256": null,
+  "training_commit_sha": null,
+  "dataset_manifest_sha256": null,
+  "training_dataset": "STRING v12.0 Human Pure Sequence (Frozen WP-14 Family-Disjoint)",
+  "maturity_level": "L2",
+  "status": "PROVISIONAL_L2",
+  "release_approved": false,
+  "known_limitations": [
+    "Sequence-only; cannot capture tissue-specific or cell-line-dependent interaction modulation without context inputs."
+  ],
+  "canonical_registry_version": "2.1.0",
+  "metrics": {
+    "human_family_disjoint_auroc_3seed_mean": 0.8216,
+    "human_family_disjoint_ece_3seed_mean": 0.032,
+    "bioplex_293t_swiglu_zero_shot_auroc": 0.5984,
+    "yeast_swiglu_zero_shot_auroc": 0.7421
+  }
+}

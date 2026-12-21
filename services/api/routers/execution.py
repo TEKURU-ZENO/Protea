@@ -47,10 +47,16 @@ class M1ProteinInteractomeRequest(BaseModel):
     )
 
 
+_EXEC_ROLES = frozenset(
+    {"researcher", "scientific_reviewer", "release_engineer", "admin"}
+)
+
+
 @router.get(
     "/workflows", summary="List registered end-to-end BIEL scientific workflows"
 )
-def list_workflows():
+def list_workflows(request: Request = None):
+    extract_principal(request, required_roles=_EXEC_ROLES)
     return {"workflows": execution_orchestrator.list_workflows()}
 
 
@@ -58,7 +64,8 @@ def list_workflows():
     "/workflows/run",
     summary="Execute a registered BIEL scientific workflow synchronously",
 )
-def run_workflow_sync(req: WorkflowRunRequest):
+def run_workflow_sync(req: WorkflowRunRequest, request: Request = None):
+    extract_principal(request, required_roles=_EXEC_ROLES)
     try:
         artifact = execution_orchestrator.run_sync(req.workflow_name, req.payload)
         return artifact.model_dump()
@@ -74,7 +81,8 @@ def run_workflow_sync(req: WorkflowRunRequest):
     "/m1/protein-to-interactome",
     summary="Run Milestone M1 end-to-end Protein-to-Interactome workflow",
 )
-def run_m1_demo(req: M1ProteinInteractomeRequest):
+def run_m1_demo(req: M1ProteinInteractomeRequest, request: Request = None):
+    extract_principal(request, required_roles=_EXEC_ROLES)
     try:
         artifact = execution_orchestrator.run_sync(
             "protein_to_interactome",
@@ -108,7 +116,8 @@ def submit_job(req: WorkflowRunRequest, request: Request = None):
 
 
 @router.get("/jobs", summary="List durable tracked scientific jobs")
-def list_jobs(limit: int = 25):
+def list_jobs(limit: int = 25, request: Request = None):
+    extract_principal(request, required_roles=_EXEC_ROLES)
     return {"jobs": [j.model_dump() for j in job_manager.list_jobs(limit=limit)]}
 
 
@@ -116,7 +125,8 @@ def list_jobs(limit: int = 25):
     "/jobs/dead-letter",
     summary="List jobs moved to Dead-Letter Queue after exhausting retries",
 )
-def list_dead_letter_jobs(limit: int = 50):
+def list_dead_letter_jobs(limit: int = 50, request: Request = None):
+    extract_principal(request, required_roles=_EXEC_ROLES)
     return {"dead_letter_jobs": job_manager.list_dead_letter_jobs(limit=limit)}
 
 
@@ -135,7 +145,8 @@ def reclaim_expired_leases(request: Request = None):
 @router.get(
     "/jobs/{job_id}", summary="Retrieve status, progress, and artifact link for a job"
 )
-def get_job(job_id: str):
+def get_job(job_id: str, request: Request = None):
+    extract_principal(request, required_roles=_EXEC_ROLES)
     job = job_manager.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found.")
@@ -161,7 +172,8 @@ def cancel_job(job_id: str, request: Request = None):
 @router.get(
     "/artifacts", summary="List persisted content-addressed scientific artifacts"
 )
-def list_artifacts(limit: int = 25):
+def list_artifacts(limit: int = 25, request: Request = None):
+    extract_principal(request, required_roles=_EXEC_ROLES)
     return {"artifacts": artifact_store.list_recent(limit=limit)}
 
 
@@ -169,7 +181,8 @@ def list_artifacts(limit: int = 25):
     "/artifacts/{artifact_id}",
     summary="Retrieve a persisted scientific artifact and verify its content hash",
 )
-def get_artifact(artifact_id: str):
+def get_artifact(artifact_id: str, request: Request = None):
+    extract_principal(request, required_roles=_EXEC_ROLES)
     try:
         art = artifact_store.get(artifact_id)
     except ValueError as e:
@@ -185,7 +198,8 @@ def get_artifact(artifact_id: str):
     "/artifacts/{artifact_id}/replay",
     summary="Verify artifact integrity and replay full provenance lineage chain",
 )
-def replay_artifact(artifact_id: str):
+def replay_artifact(artifact_id: str, request: Request = None):
+    extract_principal(request, required_roles=_EXEC_ROLES)
     try:
         art = artifact_store.get(artifact_id)
     except ValueError as e:

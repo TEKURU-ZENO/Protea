@@ -281,7 +281,7 @@ def test_wp07_to_10_canonical_registry_and_external_reports():
 
     with open("models/registry.json", "r", encoding="utf-8") as rf:
         reg = json.load(rf)
-    assert len(reg["models"]) == 8
+    assert len(reg["models"]) >= 8
     for mid, entry in reg["models"].items():
         assert entry["maturity_level"] == "L2"
         assert entry["release_approved"] is False

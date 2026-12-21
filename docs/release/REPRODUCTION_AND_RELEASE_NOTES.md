@@ -1,6 +1,6 @@
 # PROTEA Research Release & Clean-Environment Reproduction Guide
 
-**Programme:** Post-SCIV-15 Completion Programme (`WP-01` → `WP-13`)  
+**Programme:** Post-SCIV-15 Completion & Independent Validation Programme (`WP-01` → `WP-23`)  
 **Maturity Scope:** Provisional `L2` Research Benchmarks (authenticated dual-reviewer `L3`/`L4` promotion gated via `scientific_reviewer` + distinct `release_engineer`)
 
 ## 1. Clean-Environment Installation & Database Migration
@@ -21,17 +21,26 @@ PYTHONPATH=. python -c "import json, hashlib, glob; print(all(hashlib.sha256(ope
 
 ## 3. Reproducible Benchmark & Validation Replay Commands
 
-| Work Package | Replay Command                                                             | Primary Output Report                                             |
-| :----------- | :------------------------------------------------------------------------- | :---------------------------------------------------------------- |
-| **WP-01/07** | `python training/ppi/train_pim1.py`                                        | `benchmarks/reports/phase2_pim1_benchmark.json`                   |
-| **WP-02**    | `python training/structure/train_pim_phase3_4.py`                          | `benchmarks/reports/phase3_4_pim_advanced.json`                   |
-| **WP-03**    | `python training/context/train_phases_5_6_7.py`                            | `benchmarks/reports/phase5_6_7_caie_sbi_cpie.json`                |
-| **WP-04/07** | `python training/external_validation/run_wp04_simulation_and_discovery.py` | `benchmarks/reports/wp04_cse_edale_validation.json`               |
-| **WP-05/10** | `python training/bifm/train_unified_bifm.py`                               | `benchmarks/reports/phase11_unified_bifm_validation.json`         |
-| **WP-06**    | `python training/external_validation/run_wp06_biel_replay.py`              | `benchmarks/reports/wp06_biel_governance_release_audit.json`      |
-| **WP-08**    | `python training/external_validation/run_wp08_independent_benchmarks.py`   | `benchmarks/reports/wp08_independent_biological_validation.json`  |
-| **WP-09**    | `python training/external_validation/run_wp09_causal_and_experimental.py`  | `benchmarks/reports/wp09_causal_and_experimental_validation.json` |
-| **Registry** | `python ai/bifm/canonical_registry.py`                                     | `models/registry.json` & `models/model_cards/*.json`              |
+| Work Package  | Replay Command                                                             | Primary Output Report                                             |
+| :------------ | :------------------------------------------------------------------------- | :---------------------------------------------------------------- |
+| **WP-01/07**  | `python training/ppi/train_pim1.py`                                        | `benchmarks/reports/phase2_pim1_benchmark.json`                   |
+| **WP-02**     | `python training/structure/train_pim_phase3_4.py`                          | `benchmarks/reports/phase3_4_pim_advanced.json`                   |
+| **WP-03**     | `python training/context/train_phases_5_6_7.py`                            | `benchmarks/reports/phase5_6_7_caie_sbi_cpie.json`                |
+| **WP-04/07**  | `python training/external_validation/run_wp04_simulation_and_discovery.py` | `benchmarks/reports/wp04_cse_edale_validation.json`               |
+| **WP-05/10**  | `python training/bifm/train_unified_bifm.py`                               | `benchmarks/reports/phase11_unified_bifm_validation.json`         |
+| **WP-06**     | `python training/external_validation/run_wp06_biel_replay.py`              | `benchmarks/reports/wp06_biel_governance_release_audit.json`      |
+| **WP-08**     | `python training/external_validation/run_wp08_independent_benchmarks.py`   | `benchmarks/reports/wp08_independent_biological_validation.json`  |
+| **WP-09**     | `python training/external_validation/run_wp09_causal_and_experimental.py`  | `benchmarks/reports/wp09_causal_and_experimental_validation.json` |
+| **WP-14**     | `python benchmarks/core/frozen_splits.py`                                  | `datasets/manifests/frozen_wp14_*.json`                           |
+| **WP-15**     | `python training/bifm/run_wp15_ablation_tournament.py`                     | `benchmarks/reports/wp15_ablation_tournament.json`                |
+| **WP-16**     | `python training/ppi/train_pim1_v2.py`                                     | `benchmarks/reports/wp16_pim1_v2_benchmark.json`                  |
+| **WP-17**     | `python training/external_validation/run_wp17_cross_species_audit.py`      | `benchmarks/reports/wp17_cross_species_orthology_audit.json`      |
+| **WP-18**     | `python training/structure/run_wp18_saii_v2.py`                            | `benchmarks/reports/wp18_saii_v2_structure.json`                  |
+| **WP-19**     | `python training/bifm/train_unified_bifm_v4.py`                            | `benchmarks/reports/wp19_unified_bifm_v4_moe.json`                |
+| **WP-20**     | `python training/external_validation/run_wp20_external_validation.py`      | `benchmarks/reports/wp20_external_validation.json`                |
+| **WP-21**     | `python training/external_validation/run_wp21_causal_and_edale_v2.py`      | `benchmarks/reports/wp21_causal_edale_v2.json`                    |
+| **WP-22 E2E** | `python tests/e2e/test_studio_playwright.py`                               | Headless Chromium UI + Live FastAPI verification                  |
+| **Registry**  | `python ai/bifm/canonical_registry.py`                                     | `models/registry.json` & `models/model_cards/*.json`              |
 
 Full per-example test predictions (untruncated) are stored as gzipped JSONL artifacts under `benchmarks/reports/predictions/`.
 
