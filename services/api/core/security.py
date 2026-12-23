@@ -13,10 +13,12 @@ import json
 import os
 import threading
 import time
-import urllib.request
 import uuid
 from dataclasses import dataclass
 from typing import Any, Dict, FrozenSet, Optional, Tuple
+from urllib.parse import urlparse
+
+import httpx
 
 from fastapi import HTTPException, Request
 
@@ -173,13 +175,17 @@ def _load_oidc_jwks() -> Dict[str, Any]:
     url = os.getenv("PROTEA_OIDC_JWKS_URL", "").strip()
     if not url:
         return {}
+    parsed = urlparse(url)
+    if parsed.scheme not in ("https", "http") or not parsed.netloc:
+        raise HTTPException(status_code=401, detail="Invalid OIDC JWKS URL scheme.")
     now = time.time()
     with _JWKS_CACHE_LOCK:
         cached = _JWKS_CACHE.get(url)
         if cached and (now - cached[0]) < 300.0:
             return cached[1]
-    with urllib.request.urlopen(url, timeout=3.0) as resp:
-        jwks = json.loads(resp.read().decode("utf-8"))
+    resp = httpx.get(url, timeout=3.0)
+    resp.raise_for_status()
+    jwks = resp.json()
     with _JWKS_CACHE_LOCK:
         _JWKS_CACHE[url] = (now, jwks)
     return jwks

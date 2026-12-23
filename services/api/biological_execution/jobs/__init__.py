@@ -604,10 +604,6 @@ class JobManager:
             except Exception:
                 candidate_id = None
 
-        select_cols = (
-            "job_id, workflow_name, status, progress, created_at, updated_at, "
-            "payload_json, artifact_id, error, owner_id, tenant_id, worker_id"
-        )
         if self._pg_engine is not None:
             with self._pg_engine.begin() as conn:
                 if candidate_id:
@@ -656,7 +652,11 @@ class JobManager:
                     if res.rowcount != 1:
                         return None
                 row_out = conn.execute(
-                    text(f"SELECT {select_cols} FROM biel_jobs WHERE job_id = :jid;"),
+                    text(
+                        "SELECT job_id, workflow_name, status, progress, created_at, updated_at, "
+                        "payload_json, artifact_id, error, owner_id, tenant_id, worker_id "
+                        "FROM biel_jobs WHERE job_id = :jid;"
+                    ),
                     {"jid": candidate_id},
                 ).fetchone()
                 return self._row_to_job(row_out) if row_out else None
@@ -706,7 +706,9 @@ class JobManager:
                         conn.commit()
                         return None
                 row_out = conn.execute(
-                    f"SELECT {select_cols} FROM biel_jobs WHERE job_id = ?;",
+                    "SELECT job_id, workflow_name, status, progress, created_at, updated_at, "
+                    "payload_json, artifact_id, error, owner_id, tenant_id, worker_id "
+                    "FROM biel_jobs WHERE job_id = ?;",
                     (candidate_id,),
                 ).fetchone()
                 conn.commit()
@@ -1062,11 +1064,14 @@ class JobManager:
         return reclaimed
 
     def get_job(self, job_id: str) -> Optional[ScientificJob]:
-        cols = "job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error, owner_id, tenant_id, worker_id"
         if self._pg_engine is not None:
             with self._pg_engine.connect() as conn:
                 row = conn.execute(
-                    text(f"SELECT {cols} FROM biel_jobs WHERE job_id = :jid;"),
+                    text(
+                        "SELECT job_id, workflow_name, status, progress, created_at, updated_at, "
+                        "payload_json, artifact_id, error, owner_id, tenant_id, worker_id "
+                        "FROM biel_jobs WHERE job_id = :jid;"
+                    ),
                     {"jid": job_id},
                 ).fetchone()
                 return self._row_to_job(row) if row else None
@@ -1075,7 +1080,10 @@ class JobManager:
             try:
                 self._ensure_reliability_schema(conn)
                 cur = conn.execute(
-                    f"SELECT {cols} FROM biel_jobs WHERE job_id = ?;", (job_id,)
+                    "SELECT job_id, workflow_name, status, progress, created_at, updated_at, "
+                    "payload_json, artifact_id, error, owner_id, tenant_id, worker_id "
+                    "FROM biel_jobs WHERE job_id = ?;",
+                    (job_id,),
                 )
                 row = cur.fetchone()
                 return self._row_to_job(row) if row else None
@@ -1083,12 +1091,13 @@ class JobManager:
                 conn.close()
 
     def list_jobs(self, limit: int = 50) -> List[ScientificJob]:
-        cols = "job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error, owner_id, tenant_id, worker_id"
         if self._pg_engine is not None:
             with self._pg_engine.connect() as conn:
                 rows = conn.execute(
                     text(
-                        f"SELECT {cols} FROM biel_jobs ORDER BY created_at DESC LIMIT :lim;"
+                        "SELECT job_id, workflow_name, status, progress, created_at, updated_at, "
+                        "payload_json, artifact_id, error, owner_id, tenant_id, worker_id "
+                        "FROM biel_jobs ORDER BY created_at DESC LIMIT :lim;"
                     ),
                     {"lim": int(limit)},
                 ).fetchall()
@@ -1098,7 +1107,9 @@ class JobManager:
             try:
                 self._ensure_reliability_schema(conn)
                 cur = conn.execute(
-                    f"SELECT {cols} FROM biel_jobs ORDER BY created_at DESC LIMIT ?;",
+                    "SELECT job_id, workflow_name, status, progress, created_at, updated_at, "
+                    "payload_json, artifact_id, error, owner_id, tenant_id, worker_id "
+                    "FROM biel_jobs ORDER BY created_at DESC LIMIT ?;",
                     (int(limit),),
                 )
                 return [self._row_to_job(r) for r in cur.fetchall()]
