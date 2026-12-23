@@ -1,0 +1,38 @@
+{
+  "schema_version": "protea.benchmark_manifest.v1",
+  "benchmark_id": "wp26_bifm_model_tournament",
+  "recorded_at_utc": "2026-12-23T04:07:55.133870+00:00",
+  "report": {
+    "path": "benchmarks/reports/wp26_bifm_model_tournament.json",
+    "sha256": "23c62137cd61ea20d591c8ca498ce560201ae25a43a1947cdc8fff4b53fe01c5"
+  },
+  "predictions": [
+    {
+      "path": "benchmarks/reports/predictions/wp26_bifm_model_tournament_predictions.jsonl.gz",
+      "sha256": "6ddd061cf2a5ca7968bdc98fd40373c75134a19588072d3263c12fc0bea0564f"
+    }
+  ],
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639"
+    }
+  ],
+  "checkpoints": [
+    {
+      "path": "models/checkpoints/unified_bifm_v4.pt",
+      "sha256": "3ecde0ed2341a81f9c279af3ac8e01f242ac6931b6442f11744a6ae6de95e33f"
+    },
+    {
+      "path": "models/checkpoints/pim1_v2_ensemble.pt",
+      "sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424"
+    }
+  ],
+  "metadata": {}
+}

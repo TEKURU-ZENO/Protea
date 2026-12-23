@@ -52,6 +52,7 @@ class BenchmarkDatasetLoader:
         9606: ("STRING_v12_Human_2000", "data/string/processed_string_graph.pt", "CC-BY-4.0"),
         10090: ("STRING_v12_Mouse_1000", "data/string/processed_mouse_string_graph.pt", "CC-BY-4.0"),
         4932: ("STRING_v12_Yeast_1000", "data/string/processed_yeast_string_graph.pt", "CC-BY-4.0"),
+        7227: ("STRING_v12_Fly_600", "data/string/processed_fly_string_graph.pt", "CC-BY-4.0"),
     }
 
     UPSTREAM_RAW_METADATA = {

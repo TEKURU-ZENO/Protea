@@ -1,0 +1,2220 @@
+{
+  "wp": "WP-25",
+  "title": "Cross-Species Generalization Closure: V4 vs V3 vs PIM-1 on Strict Orthogroup-Disjoint & Full Cohorts",
+  "frozen_human_split_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+  "frozen_cross_species_sha256": "6d009138c6707c0912041e2690d28686e37d94d44fc316abaa9322d4d6d78bff",
+  "predictions_path": "benchmarks/reports/predictions\\wp25_cross_species_v4_strict_predictions.jsonl.gz",
+  "predictions_sha256": "cc6d6100a6a240b64ff21471db9728dd0d7087401fabc3dea03ccacb59fc320d",
+  "prediction_rows": 18000,
+  "species": {
+    "mouse_10090": {
+      "taxid": 10090,
+      "total_proteins": 1000,
+      "mean_max_seq_id_pct": 56.49,
+      "strict_remote_disjoint_proteins": 380,
+      "full_species_cohort": {
+        "n": 6000,
+        "n_pos": 3000,
+        "n_neg": 3000,
+        "pim1_v1_siamese": {
+          "auroc": 0.8368,
+          "auprc": 0.8328,
+          "mcc": 0.5125,
+          "f1": 0.7653,
+          "precision_at_10pct": 0.935,
+          "recall_at_10pct": 0.187,
+          "brier_score": 0.1807,
+          "log_loss": 0.542,
+          "ece": 0.1139,
+          "calibration_slope": 2.1406,
+          "calibration_intercept": -0.0558,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8279,
+              "high": 0.8461
+            },
+            "auprc": {
+              "low": 0.8215,
+              "high": 0.843
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.8188,
+              "high": 0.8563
+            },
+            "auprc": {
+              "low": 0.8063,
+              "high": 0.8575
+            },
+            "n_unique_blocks": 991
+          }
+        },
+        "pim1_v2_bilinear_swiglu": {
+          "auroc": 0.8386,
+          "auprc": 0.8414,
+          "mcc": 0.5101,
+          "f1": 0.7569,
+          "precision_at_10pct": 0.9667,
+          "recall_at_10pct": 0.1933,
+          "brier_score": 0.169,
+          "log_loss": 0.5139,
+          "ece": 0.0618,
+          "calibration_slope": 1.5183,
+          "calibration_intercept": 0.0627,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8293,
+              "high": 0.8485
+            },
+            "auprc": {
+              "low": 0.8321,
+              "high": 0.8522
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.82,
+              "high": 0.8587
+            },
+            "auprc": {
+              "low": 0.8155,
+              "high": 0.8661
+            },
+            "n_unique_blocks": 991
+          }
+        },
+        "unified_bifm_v3_seq_only": {
+          "auroc": 0.871,
+          "auprc": 0.8816,
+          "mcc": 0.5912,
+          "f1": 0.756,
+          "precision_at_10pct": 0.9783,
+          "recall_at_10pct": 0.1957,
+          "brier_score": 0.1554,
+          "log_loss": 0.4836,
+          "ece": 0.0907,
+          "calibration_slope": 1.4854,
+          "calibration_intercept": 0.7463,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8617,
+              "high": 0.8791
+            },
+            "auprc": {
+              "low": 0.8719,
+              "high": 0.8913
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.8537,
+              "high": 0.8888
+            },
+            "auprc": {
+              "low": 0.8607,
+              "high": 0.8989
+            },
+            "n_unique_blocks": 991
+          }
+        },
+        "unified_bifm_v4_seq_only": {
+          "auroc": 0.8738,
+          "auprc": 0.8751,
+          "mcc": 0.5815,
+          "f1": 0.7972,
+          "precision_at_10pct": 0.9683,
+          "recall_at_10pct": 0.1937,
+          "brier_score": 0.1449,
+          "log_loss": 0.4498,
+          "ece": 0.034,
+          "calibration_slope": 1.0854,
+          "calibration_intercept": 0.0483,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8652,
+              "high": 0.8817
+            },
+            "auprc": {
+              "low": 0.8656,
+              "high": 0.8832
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.8556,
+              "high": 0.8906
+            },
+            "auprc": {
+              "low": 0.8539,
+              "high": 0.8957
+            },
+            "n_unique_blocks": 991
+          }
+        },
+        "evo_conservation_blend": {
+          "auroc": 0.838,
+          "auprc": 0.8405,
+          "mcc": 0.5071,
+          "f1": 0.7678,
+          "precision_at_10pct": 0.965,
+          "recall_at_10pct": 0.193,
+          "brier_score": 0.1758,
+          "log_loss": 0.5321,
+          "ece": 0.0944,
+          "calibration_slope": 1.8261,
+          "calibration_intercept": -0.3031,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8286,
+              "high": 0.8477
+            },
+            "auprc": {
+              "low": 0.8297,
+              "high": 0.851
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.8187,
+              "high": 0.8579
+            },
+            "auprc": {
+              "low": 0.8146,
+              "high": 0.8651
+            },
+            "n_unique_blocks": 991
+          }
+        },
+        "paired_block_delta_v4_vs_v3": {
+          "delta_auroc": 0.0028,
+          "ci_95_low": -0.0144,
+          "ci_95_high": 0.0181,
+          "one_sided_p_approx": 0.368,
+          "n_unique_blocks": 991
+        },
+        "paired_block_delta_v4_vs_pim1_v2": {
+          "delta_auroc": 0.0352,
+          "ci_95_low": 0.0239,
+          "ci_95_high": 0.0478,
+          "one_sided_p_approx": 0.0001,
+          "n_unique_blocks": 991
+        }
+      },
+      "strict_orthogroup_and_homology_disjoint": {
+        "n": 1088,
+        "n_pos": 628,
+        "n_neg": 460,
+        "pim1_v1_siamese": {
+          "auroc": 0.8658,
+          "auprc": 0.9029,
+          "mcc": 0.5827,
+          "f1": 0.8173,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1736,
+          "brier_score": 0.176,
+          "log_loss": 0.5332,
+          "ece": 0.1575,
+          "calibration_slope": 2.5263,
+          "calibration_intercept": 0.4298,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8446,
+              "high": 0.8862
+            },
+            "auprc": {
+              "low": 0.8868,
+              "high": 0.9193
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.8299,
+              "high": 0.8964
+            },
+            "auprc": {
+              "low": 0.8681,
+              "high": 0.9299
+            },
+            "n_unique_blocks": 358
+          }
+        },
+        "pim1_v2_bilinear_swiglu": {
+          "auroc": 0.8336,
+          "auprc": 0.8572,
+          "mcc": 0.5113,
+          "f1": 0.7984,
+          "precision_at_10pct": 0.9358,
+          "recall_at_10pct": 0.1624,
+          "brier_score": 0.1716,
+          "log_loss": 0.5233,
+          "ece": 0.0846,
+          "calibration_slope": 1.6059,
+          "calibration_intercept": 0.2393,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.808,
+              "high": 0.8561
+            },
+            "auprc": {
+              "low": 0.8324,
+              "high": 0.8801
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7964,
+              "high": 0.867
+            },
+            "auprc": {
+              "low": 0.8128,
+              "high": 0.8935
+            },
+            "n_unique_blocks": 358
+          }
+        },
+        "unified_bifm_v3_seq_only": {
+          "auroc": 0.7628,
+          "auprc": 0.8391,
+          "mcc": 0.3934,
+          "f1": 0.6021,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1736,
+          "brier_score": 0.2286,
+          "log_loss": 0.6538,
+          "ece": 0.187,
+          "calibration_slope": 1.0916,
+          "calibration_intercept": 1.041,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7329,
+              "high": 0.7887
+            },
+            "auprc": {
+              "low": 0.8204,
+              "high": 0.8575
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7169,
+              "high": 0.8114
+            },
+            "auprc": {
+              "low": 0.7952,
+              "high": 0.8768
+            },
+            "n_unique_blocks": 358
+          }
+        },
+        "unified_bifm_v4_seq_only": {
+          "auroc": 0.8441,
+          "auprc": 0.8727,
+          "mcc": 0.5385,
+          "f1": 0.8051,
+          "precision_at_10pct": 0.9358,
+          "recall_at_10pct": 0.1624,
+          "brier_score": 0.1653,
+          "log_loss": 0.5082,
+          "ece": 0.0839,
+          "calibration_slope": 0.9368,
+          "calibration_intercept": 0.4488,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8179,
+              "high": 0.8679
+            },
+            "auprc": {
+              "low": 0.8489,
+              "high": 0.8929
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.8044,
+              "high": 0.8821
+            },
+            "auprc": {
+              "low": 0.8286,
+              "high": 0.9131
+            },
+            "n_unique_blocks": 358
+          }
+        },
+        "evo_conservation_blend": {
+          "auroc": 0.8346,
+          "auprc": 0.8582,
+          "mcc": 0.5119,
+          "f1": 0.8015,
+          "precision_at_10pct": 0.9358,
+          "recall_at_10pct": 0.1624,
+          "brier_score": 0.1761,
+          "log_loss": 0.5358,
+          "ece": 0.1067,
+          "calibration_slope": 1.9647,
+          "calibration_intercept": 0.1272,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8094,
+              "high": 0.8572
+            },
+            "auprc": {
+              "low": 0.8335,
+              "high": 0.8818
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7976,
+              "high": 0.8681
+            },
+            "auprc": {
+              "low": 0.8142,
+              "high": 0.8948
+            },
+            "n_unique_blocks": 358
+          }
+        },
+        "paired_block_delta_v4_vs_v3": {
+          "delta_auroc": 0.0813,
+          "ci_95_low": 0.0277,
+          "ci_95_high": 0.1242,
+          "one_sided_p_approx": 0.004,
+          "n_unique_blocks": 358
+        },
+        "paired_block_delta_v4_vs_pim1_v2": {
+          "delta_auroc": 0.0105,
+          "ci_95_low": -0.0199,
+          "ci_95_high": 0.0426,
+          "one_sided_p_approx": 0.264,
+          "n_unique_blocks": 358
+        }
+      },
+      "evolutionary_strata": {
+        "both_lt_30pct_seq_id": {
+          "n": 1088,
+          "n_pos": 628,
+          "n_neg": 460,
+          "pim1_v1_siamese": {
+            "auroc": 0.8658,
+            "auprc": 0.9029,
+            "mcc": 0.5827,
+            "f1": 0.8173,
+            "precision_at_10pct": 1.0,
+            "recall_at_10pct": 0.1736,
+            "brier_score": 0.176,
+            "log_loss": 0.5332,
+            "ece": 0.1575,
+            "calibration_slope": 2.5263,
+            "calibration_intercept": 0.4298
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.8336,
+            "auprc": 0.8572,
+            "mcc": 0.5113,
+            "f1": 0.7984,
+            "precision_at_10pct": 0.9358,
+            "recall_at_10pct": 0.1624,
+            "brier_score": 0.1716,
+            "log_loss": 0.5233,
+            "ece": 0.0846,
+            "calibration_slope": 1.6059,
+            "calibration_intercept": 0.2393
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.7628,
+            "auprc": 0.8391,
+            "mcc": 0.3934,
+            "f1": 0.6021,
+            "precision_at_10pct": 1.0,
+            "recall_at_10pct": 0.1736,
+            "brier_score": 0.2286,
+            "log_loss": 0.6538,
+            "ece": 0.187,
+            "calibration_slope": 1.0916,
+            "calibration_intercept": 1.041
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.8441,
+            "auprc": 0.8727,
+            "mcc": 0.5385,
+            "f1": 0.8051,
+            "precision_at_10pct": 0.9358,
+            "recall_at_10pct": 0.1624,
+            "brier_score": 0.1653,
+            "log_loss": 0.5082,
+            "ece": 0.0839,
+            "calibration_slope": 0.9368,
+            "calibration_intercept": 0.4488
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.8346,
+            "auprc": 0.8582,
+            "mcc": 0.5119,
+            "f1": 0.8015,
+            "precision_at_10pct": 0.9358,
+            "recall_at_10pct": 0.1624,
+            "brier_score": 0.1761,
+            "log_loss": 0.5358,
+            "ece": 0.1067,
+            "calibration_slope": 1.9647,
+            "calibration_intercept": 0.1272
+          }
+        },
+        "max_30_to_70pct_seq_id": {
+          "n": 176,
+          "n_pos": 86,
+          "n_neg": 90,
+          "pim1_v1_siamese": {
+            "auroc": 0.8022,
+            "auprc": 0.7979,
+            "mcc": 0.4203,
+            "f1": 0.7052,
+            "precision_at_10pct": 0.9444,
+            "recall_at_10pct": 0.1977,
+            "brier_score": 0.1906,
+            "log_loss": 0.5665,
+            "ece": 0.0859,
+            "calibration_slope": 1.9069,
+            "calibration_intercept": 0.0634
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.738,
+            "auprc": 0.7589,
+            "mcc": 0.2988,
+            "f1": 0.6593,
+            "precision_at_10pct": 0.9444,
+            "recall_at_10pct": 0.1977,
+            "brier_score": 0.2102,
+            "log_loss": 0.6059,
+            "ece": 0.0994,
+            "calibration_slope": 0.9596,
+            "calibration_intercept": -0.0409
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.7207,
+            "auprc": 0.7403,
+            "mcc": 0.3649,
+            "f1": 0.5238,
+            "precision_at_10pct": 0.9444,
+            "recall_at_10pct": 0.1977,
+            "brier_score": 0.2302,
+            "log_loss": 0.6579,
+            "ece": 0.1421,
+            "calibration_slope": 0.9,
+            "calibration_intercept": 0.6168
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.7921,
+            "auprc": 0.7982,
+            "mcc": 0.3889,
+            "f1": 0.7,
+            "precision_at_10pct": 1.0,
+            "recall_at_10pct": 0.2093,
+            "brier_score": 0.1869,
+            "log_loss": 0.547,
+            "ece": 0.1019,
+            "calibration_slope": 0.7924,
+            "calibration_intercept": 0.0717
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.7362,
+            "auprc": 0.7565,
+            "mcc": 0.2709,
+            "f1": 0.6597,
+            "precision_at_10pct": 0.9444,
+            "recall_at_10pct": 0.1977,
+            "brier_score": 0.2116,
+            "log_loss": 0.6097,
+            "ece": 0.0754,
+            "calibration_slope": 1.1655,
+            "calibration_intercept": -0.2028
+          }
+        },
+        "max_ge_70pct_seq_id": {
+          "n": 4736,
+          "n_pos": 2286,
+          "n_neg": 2450,
+          "pim1_v1_siamese": {
+            "auroc": 0.8339,
+            "auprc": 0.8203,
+            "mcc": 0.5013,
+            "f1": 0.7544,
+            "precision_at_10pct": 0.9219,
+            "recall_at_10pct": 0.1912,
+            "brier_score": 0.1814,
+            "log_loss": 0.5431,
+            "ece": 0.1054,
+            "calibration_slope": 2.0928,
+            "calibration_intercept": -0.1657
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.8421,
+            "auprc": 0.8394,
+            "mcc": 0.5139,
+            "f1": 0.7492,
+            "precision_at_10pct": 0.9747,
+            "recall_at_10pct": 0.2021,
+            "brier_score": 0.1668,
+            "log_loss": 0.5083,
+            "ece": 0.0607,
+            "calibration_slope": 1.5166,
+            "calibration_intercept": 0.0237
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.8986,
+            "auprc": 0.8978,
+            "mcc": 0.6524,
+            "f1": 0.7985,
+            "precision_at_10pct": 0.9768,
+            "recall_at_10pct": 0.2025,
+            "brier_score": 0.1358,
+            "log_loss": 0.438,
+            "ece": 0.0927,
+            "calibration_slope": 1.6389,
+            "calibration_intercept": 0.6299
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.884,
+            "auprc": 0.8793,
+            "mcc": 0.5971,
+            "f1": 0.7987,
+            "precision_at_10pct": 0.9662,
+            "recall_at_10pct": 0.2003,
+            "brier_score": 0.1387,
+            "log_loss": 0.4328,
+            "ece": 0.0342,
+            "calibration_slope": 1.1404,
+            "calibration_intercept": -0.059
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.8441,
+            "auprc": 0.8426,
+            "mcc": 0.5134,
+            "f1": 0.7632,
+            "precision_at_10pct": 0.9726,
+            "recall_at_10pct": 0.2017,
+            "brier_score": 0.1744,
+            "log_loss": 0.5284,
+            "ece": 0.098,
+            "calibration_slope": 1.8257,
+            "calibration_intercept": -0.4119
+          }
+        },
+        "high_coverage_ge_0.60": {
+          "n": 2313,
+          "n_pos": 1282,
+          "n_neg": 1031,
+          "pim1_v1_siamese": {
+            "auroc": 0.8252,
+            "auprc": 0.8478,
+            "mcc": 0.4828,
+            "f1": 0.7856,
+            "precision_at_10pct": 0.9351,
+            "recall_at_10pct": 0.1685,
+            "brier_score": 0.1829,
+            "log_loss": 0.5468,
+            "ece": 0.1047,
+            "calibration_slope": 2.0515,
+            "calibration_intercept": -0.0083
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.87,
+            "auprc": 0.8905,
+            "mcc": 0.5688,
+            "f1": 0.8073,
+            "precision_at_10pct": 0.9957,
+            "recall_at_10pct": 0.1794,
+            "brier_score": 0.1547,
+            "log_loss": 0.4811,
+            "ece": 0.097,
+            "calibration_slope": 1.7372,
+            "calibration_intercept": 0.2181
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.958,
+            "auprc": 0.9511,
+            "mcc": 0.799,
+            "f1": 0.9065,
+            "precision_at_10pct": 0.9697,
+            "recall_at_10pct": 0.1747,
+            "brier_score": 0.0983,
+            "log_loss": 0.352,
+            "ece": 0.1547,
+            "calibration_slope": 2.3006,
+            "calibration_intercept": 0.6569
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.9257,
+            "auprc": 0.9334,
+            "mcc": 0.7075,
+            "f1": 0.8742,
+            "precision_at_10pct": 0.974,
+            "recall_at_10pct": 0.1755,
+            "brier_score": 0.1091,
+            "log_loss": 0.3604,
+            "ece": 0.0615,
+            "calibration_slope": 1.4567,
+            "calibration_intercept": 0.0121
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.87,
+            "auprc": 0.8912,
+            "mcc": 0.5772,
+            "f1": 0.8244,
+            "precision_at_10pct": 1.0,
+            "recall_at_10pct": 0.1802,
+            "brier_score": 0.1607,
+            "log_loss": 0.4976,
+            "ece": 0.107,
+            "calibration_slope": 2.0642,
+            "calibration_intercept": -0.3981
+          }
+        },
+        "low_coverage_lt_0.60": {
+          "n": 3687,
+          "n_pos": 1718,
+          "n_neg": 1969,
+          "pim1_v1_siamese": {
+            "auroc": 0.8407,
+            "auprc": 0.8209,
+            "mcc": 0.5223,
+            "f1": 0.7496,
+            "precision_at_10pct": 0.9322,
+            "recall_at_10pct": 0.2002,
+            "brier_score": 0.1793,
+            "log_loss": 0.539,
+            "ece": 0.1196,
+            "calibration_slope": 2.1868,
+            "calibration_intercept": -0.0799
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.8155,
+            "auprc": 0.8007,
+            "mcc": 0.4688,
+            "f1": 0.72,
+            "precision_at_10pct": 0.9404,
+            "recall_at_10pct": 0.202,
+            "brier_score": 0.1779,
+            "log_loss": 0.5345,
+            "ece": 0.0557,
+            "calibration_slope": 1.3864,
+            "calibration_intercept": -0.0311
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.7974,
+            "auprc": 0.803,
+            "mcc": 0.4467,
+            "f1": 0.6201,
+            "precision_at_10pct": 0.9756,
+            "recall_at_10pct": 0.2095,
+            "brier_score": 0.1913,
+            "log_loss": 0.5662,
+            "ece": 0.0954,
+            "calibration_slope": 1.1741,
+            "calibration_intercept": 0.6431
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.8338,
+            "auprc": 0.8202,
+            "mcc": 0.4987,
+            "f1": 0.7397,
+            "precision_at_10pct": 0.9512,
+            "recall_at_10pct": 0.2043,
+            "brier_score": 0.1675,
+            "log_loss": 0.5059,
+            "ece": 0.0483,
+            "calibration_slope": 0.9134,
+            "calibration_intercept": 0.0185
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.8133,
+            "auprc": 0.7935,
+            "mcc": 0.4581,
+            "f1": 0.7255,
+            "precision_at_10pct": 0.9322,
+            "recall_at_10pct": 0.2002,
+            "brier_score": 0.1852,
+            "log_loss": 0.5538,
+            "ece": 0.0895,
+            "calibration_slope": 1.6933,
+            "calibration_intercept": -0.2687
+          }
+        }
+      }
+    },
+    "yeast_4932": {
+      "taxid": 4932,
+      "total_proteins": 1000,
+      "mean_max_seq_id_pct": 20.16,
+      "strict_remote_disjoint_proteins": 606,
+      "full_species_cohort": {
+        "n": 6000,
+        "n_pos": 3000,
+        "n_neg": 3000,
+        "pim1_v1_siamese": {
+          "auroc": 0.7213,
+          "auprc": 0.7187,
+          "mcc": 0.2997,
+          "f1": 0.6916,
+          "precision_at_10pct": 0.8667,
+          "recall_at_10pct": 0.1733,
+          "brier_score": 0.2137,
+          "log_loss": 0.6131,
+          "ece": 0.054,
+          "calibration_slope": 1.257,
+          "calibration_intercept": -0.2777,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7088,
+              "high": 0.7336
+            },
+            "auprc": {
+              "low": 0.7045,
+              "high": 0.7301
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7006,
+              "high": 0.7451
+            },
+            "auprc": {
+              "low": 0.689,
+              "high": 0.7534
+            },
+            "n_unique_blocks": 972
+          }
+        },
+        "pim1_v2_bilinear_swiglu": {
+          "auroc": 0.7421,
+          "auprc": 0.7144,
+          "mcc": 0.357,
+          "f1": 0.6936,
+          "precision_at_10pct": 0.8067,
+          "recall_at_10pct": 0.1613,
+          "brier_score": 0.2065,
+          "log_loss": 0.6007,
+          "ece": 0.0236,
+          "calibration_slope": 0.8922,
+          "calibration_intercept": -0.0635,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7306,
+              "high": 0.7535
+            },
+            "auprc": {
+              "low": 0.6987,
+              "high": 0.7289
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7172,
+              "high": 0.768
+            },
+            "auprc": {
+              "low": 0.6774,
+              "high": 0.7536
+            },
+            "n_unique_blocks": 972
+          }
+        },
+        "unified_bifm_v3_seq_only": {
+          "auroc": 0.7177,
+          "auprc": 0.7337,
+          "mcc": 0.3229,
+          "f1": 0.5602,
+          "precision_at_10pct": 0.8967,
+          "recall_at_10pct": 0.1793,
+          "brier_score": 0.2292,
+          "log_loss": 0.6568,
+          "ece": 0.1199,
+          "calibration_slope": 0.7858,
+          "calibration_intercept": 0.4824,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7059,
+              "high": 0.728
+            },
+            "auprc": {
+              "low": 0.721,
+              "high": 0.7455
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.6956,
+              "high": 0.7381
+            },
+            "auprc": {
+              "low": 0.7046,
+              "high": 0.765
+            },
+            "n_unique_blocks": 972
+          }
+        },
+        "unified_bifm_v4_seq_only": {
+          "auroc": 0.7422,
+          "auprc": 0.7395,
+          "mcc": 0.3585,
+          "f1": 0.6938,
+          "precision_at_10pct": 0.8817,
+          "recall_at_10pct": 0.1763,
+          "brier_score": 0.2173,
+          "log_loss": 0.6354,
+          "ece": 0.1006,
+          "calibration_slope": 0.5792,
+          "calibration_intercept": -0.0184,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7311,
+              "high": 0.7538
+            },
+            "auprc": {
+              "low": 0.7264,
+              "high": 0.7527
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7212,
+              "high": 0.766
+            },
+            "auprc": {
+              "low": 0.7088,
+              "high": 0.7712
+            },
+            "n_unique_blocks": 972
+          }
+        },
+        "evo_conservation_blend": {
+          "auroc": 0.7441,
+          "auprc": 0.7331,
+          "mcc": 0.3584,
+          "f1": 0.7023,
+          "precision_at_10pct": 0.845,
+          "recall_at_10pct": 0.169,
+          "brier_score": 0.2072,
+          "log_loss": 0.6024,
+          "ece": 0.0455,
+          "calibration_slope": 1.0828,
+          "calibration_intercept": -0.2069,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7321,
+              "high": 0.7551
+            },
+            "auprc": {
+              "low": 0.7183,
+              "high": 0.7468
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7192,
+              "high": 0.7691
+            },
+            "auprc": {
+              "low": 0.7013,
+              "high": 0.7677
+            },
+            "n_unique_blocks": 972
+          }
+        },
+        "paired_block_delta_v4_vs_v3": {
+          "delta_auroc": 0.0245,
+          "ci_95_low": 0.004,
+          "ci_95_high": 0.0484,
+          "one_sided_p_approx": 0.012,
+          "n_unique_blocks": 972
+        },
+        "paired_block_delta_v4_vs_pim1_v2": {
+          "delta_auroc": 0.0001,
+          "ci_95_low": -0.0187,
+          "ci_95_high": 0.02,
+          "one_sided_p_approx": 0.44,
+          "n_unique_blocks": 972
+        }
+      },
+      "strict_orthogroup_and_homology_disjoint": {
+        "n": 1711,
+        "n_pos": 779,
+        "n_neg": 932,
+        "pim1_v1_siamese": {
+          "auroc": 0.7333,
+          "auprc": 0.6817,
+          "mcc": 0.3237,
+          "f1": 0.6699,
+          "precision_at_10pct": 0.8129,
+          "recall_at_10pct": 0.1784,
+          "brier_score": 0.2121,
+          "log_loss": 0.6102,
+          "ece": 0.0716,
+          "calibration_slope": 1.3126,
+          "calibration_intercept": -0.351,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.714,
+              "high": 0.7551
+            },
+            "auprc": {
+              "low": 0.652,
+              "high": 0.7107
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.6988,
+              "high": 0.7688
+            },
+            "auprc": {
+              "low": 0.6298,
+              "high": 0.7353
+            },
+            "n_unique_blocks": 564
+          }
+        },
+        "pim1_v2_bilinear_swiglu": {
+          "auroc": 0.7316,
+          "auprc": 0.6735,
+          "mcc": 0.3246,
+          "f1": 0.6494,
+          "precision_at_10pct": 0.7485,
+          "recall_at_10pct": 0.1643,
+          "brier_score": 0.2093,
+          "log_loss": 0.606,
+          "ece": 0.0299,
+          "calibration_slope": 0.907,
+          "calibration_intercept": -0.1304,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7102,
+              "high": 0.7575
+            },
+            "auprc": {
+              "low": 0.6449,
+              "high": 0.7029
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.6997,
+              "high": 0.7673
+            },
+            "auprc": {
+              "low": 0.6243,
+              "high": 0.7264
+            },
+            "n_unique_blocks": 564
+          }
+        },
+        "unified_bifm_v3_seq_only": {
+          "auroc": 0.6568,
+          "auprc": 0.6251,
+          "mcc": 0.243,
+          "f1": 0.471,
+          "precision_at_10pct": 0.7251,
+          "recall_at_10pct": 0.1592,
+          "brier_score": 0.2436,
+          "log_loss": 0.6913,
+          "ece": 0.1122,
+          "calibration_slope": 0.5887,
+          "calibration_intercept": 0.2239,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.6326,
+              "high": 0.6828
+            },
+            "auprc": {
+              "low": 0.5938,
+              "high": 0.6574
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.6232,
+              "high": 0.6982
+            },
+            "auprc": {
+              "low": 0.5765,
+              "high": 0.6771
+            },
+            "n_unique_blocks": 564
+          }
+        },
+        "unified_bifm_v4_seq_only": {
+          "auroc": 0.7323,
+          "auprc": 0.6929,
+          "mcc": 0.3487,
+          "f1": 0.6639,
+          "precision_at_10pct": 0.8538,
+          "recall_at_10pct": 0.1874,
+          "brier_score": 0.2221,
+          "log_loss": 0.6483,
+          "ece": 0.1127,
+          "calibration_slope": 0.5473,
+          "calibration_intercept": -0.1461,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7119,
+              "high": 0.7554
+            },
+            "auprc": {
+              "low": 0.6672,
+              "high": 0.7232
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.6977,
+              "high": 0.7646
+            },
+            "auprc": {
+              "low": 0.6439,
+              "high": 0.7497
+            },
+            "n_unique_blocks": 564
+          }
+        },
+        "evo_conservation_blend": {
+          "auroc": 0.7313,
+          "auprc": 0.6744,
+          "mcc": 0.3246,
+          "f1": 0.6549,
+          "precision_at_10pct": 0.7544,
+          "recall_at_10pct": 0.1656,
+          "brier_score": 0.2104,
+          "log_loss": 0.6091,
+          "ece": 0.0448,
+          "calibration_slope": 1.115,
+          "calibration_intercept": -0.2073,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7099,
+              "high": 0.7571
+            },
+            "auprc": {
+              "low": 0.6472,
+              "high": 0.7034
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.6987,
+              "high": 0.7666
+            },
+            "auprc": {
+              "low": 0.6242,
+              "high": 0.7269
+            },
+            "n_unique_blocks": 564
+          }
+        },
+        "paired_block_delta_v4_vs_v3": {
+          "delta_auroc": 0.0755,
+          "ci_95_low": 0.0344,
+          "ci_95_high": 0.1137,
+          "one_sided_p_approx": 0.0001,
+          "n_unique_blocks": 564
+        },
+        "paired_block_delta_v4_vs_pim1_v2": {
+          "delta_auroc": 0.0008,
+          "ci_95_low": -0.025,
+          "ci_95_high": 0.0234,
+          "one_sided_p_approx": 0.464,
+          "n_unique_blocks": 564
+        }
+      },
+      "evolutionary_strata": {
+        "both_lt_30pct_seq_id": {
+          "n": 1970,
+          "n_pos": 902,
+          "n_neg": 1068,
+          "pim1_v1_siamese": {
+            "auroc": 0.7389,
+            "auprc": 0.6901,
+            "mcc": 0.331,
+            "f1": 0.6754,
+            "precision_at_10pct": 0.8376,
+            "recall_at_10pct": 0.1829,
+            "brier_score": 0.2103,
+            "log_loss": 0.6061,
+            "ece": 0.0725,
+            "calibration_slope": 1.3505,
+            "calibration_intercept": -0.3503
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.7372,
+            "auprc": 0.676,
+            "mcc": 0.333,
+            "f1": 0.6541,
+            "precision_at_10pct": 0.7513,
+            "recall_at_10pct": 0.1641,
+            "brier_score": 0.2072,
+            "log_loss": 0.6012,
+            "ece": 0.0262,
+            "calibration_slope": 0.9356,
+            "calibration_intercept": -0.1115
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.6599,
+            "auprc": 0.6307,
+            "mcc": 0.2412,
+            "f1": 0.4664,
+            "precision_at_10pct": 0.731,
+            "recall_at_10pct": 0.1596,
+            "brier_score": 0.2434,
+            "log_loss": 0.6905,
+            "ece": 0.1133,
+            "calibration_slope": 0.605,
+            "calibration_intercept": 0.2497
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.7389,
+            "auprc": 0.7033,
+            "mcc": 0.3545,
+            "f1": 0.6691,
+            "precision_at_10pct": 0.8731,
+            "recall_at_10pct": 0.1907,
+            "brier_score": 0.2189,
+            "log_loss": 0.6387,
+            "ece": 0.1073,
+            "calibration_slope": 0.5678,
+            "calibration_intercept": -0.1418
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.7371,
+            "auprc": 0.6764,
+            "mcc": 0.3318,
+            "f1": 0.6595,
+            "precision_at_10pct": 0.7513,
+            "recall_at_10pct": 0.1641,
+            "brier_score": 0.2085,
+            "log_loss": 0.605,
+            "ece": 0.0439,
+            "calibration_slope": 1.1511,
+            "calibration_intercept": -0.1925
+          }
+        },
+        "max_30_to_70pct_seq_id": {
+          "n": 3042,
+          "n_pos": 1502,
+          "n_neg": 1540,
+          "pim1_v1_siamese": {
+            "auroc": 0.7131,
+            "auprc": 0.7125,
+            "mcc": 0.2831,
+            "f1": 0.6816,
+            "precision_at_10pct": 0.8717,
+            "recall_at_10pct": 0.1764,
+            "brier_score": 0.2166,
+            "log_loss": 0.6191,
+            "ece": 0.0619,
+            "calibration_slope": 1.2361,
+            "calibration_intercept": -0.3043
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.7292,
+            "auprc": 0.6935,
+            "mcc": 0.3499,
+            "f1": 0.688,
+            "precision_at_10pct": 0.7763,
+            "recall_at_10pct": 0.1571,
+            "brier_score": 0.2116,
+            "log_loss": 0.6133,
+            "ece": 0.0346,
+            "calibration_slope": 0.8368,
+            "calibration_intercept": -0.0957
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.7287,
+            "auprc": 0.7414,
+            "mcc": 0.3273,
+            "f1": 0.568,
+            "precision_at_10pct": 0.9046,
+            "recall_at_10pct": 0.1831,
+            "brier_score": 0.2235,
+            "log_loss": 0.6427,
+            "ece": 0.1112,
+            "calibration_slope": 0.8172,
+            "calibration_intercept": 0.4656
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.7403,
+            "auprc": 0.7304,
+            "mcc": 0.3664,
+            "f1": 0.6985,
+            "precision_at_10pct": 0.8586,
+            "recall_at_10pct": 0.1738,
+            "brier_score": 0.2178,
+            "log_loss": 0.6354,
+            "ece": 0.1005,
+            "calibration_slope": 0.5926,
+            "calibration_intercept": -0.0909
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.7305,
+            "auprc": 0.7087,
+            "mcc": 0.3504,
+            "f1": 0.6973,
+            "precision_at_10pct": 0.8092,
+            "recall_at_10pct": 0.1638,
+            "brier_score": 0.2127,
+            "log_loss": 0.6151,
+            "ece": 0.0516,
+            "calibration_slope": 1.0203,
+            "calibration_intercept": -0.2494
+          }
+        },
+        "max_ge_70pct_seq_id": {
+          "n": 988,
+          "n_pos": 596,
+          "n_neg": 392,
+          "pim1_v1_siamese": {
+            "auroc": 0.6928,
+            "auprc": 0.7747,
+            "mcc": 0.2504,
+            "f1": 0.7442,
+            "precision_at_10pct": 0.9091,
+            "recall_at_10pct": 0.151,
+            "brier_score": 0.2113,
+            "log_loss": 0.609,
+            "ece": 0.0458,
+            "calibration_slope": 1.0699,
+            "calibration_intercept": 0.002
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.7703,
+            "auprc": 0.8036,
+            "mcc": 0.399,
+            "f1": 0.7699,
+            "precision_at_10pct": 0.8485,
+            "recall_at_10pct": 0.1409,
+            "brier_score": 0.1893,
+            "log_loss": 0.5611,
+            "ece": 0.0454,
+            "calibration_slope": 0.9272,
+            "calibration_intercept": 0.1593
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.7812,
+            "auprc": 0.8486,
+            "mcc": 0.4215,
+            "f1": 0.6735,
+            "precision_at_10pct": 0.9697,
+            "recall_at_10pct": 0.1611,
+            "brier_score": 0.2181,
+            "log_loss": 0.6328,
+            "ece": 0.1791,
+            "calibration_slope": 0.9872,
+            "calibration_intercept": 0.9661
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.7563,
+            "auprc": 0.8182,
+            "mcc": 0.3455,
+            "f1": 0.7227,
+            "precision_at_10pct": 0.9495,
+            "recall_at_10pct": 0.1577,
+            "brier_score": 0.2128,
+            "log_loss": 0.6288,
+            "ece": 0.1203,
+            "calibration_slope": 0.5826,
+            "calibration_intercept": 0.465
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.7783,
+            "auprc": 0.8393,
+            "mcc": 0.4077,
+            "f1": 0.7822,
+            "precision_at_10pct": 0.9192,
+            "recall_at_10pct": 0.1527,
+            "brier_score": 0.1879,
+            "log_loss": 0.5579,
+            "ece": 0.0429,
+            "calibration_slope": 1.124,
+            "calibration_intercept": -0.0747
+          }
+        },
+        "high_coverage_ge_0.60": {
+          "n": 1158,
+          "n_pos": 699,
+          "n_neg": 459,
+          "pim1_v1_siamese": {
+            "auroc": 0.7329,
+            "auprc": 0.8087,
+            "mcc": 0.3277,
+            "f1": 0.7746,
+            "precision_at_10pct": 0.9483,
+            "recall_at_10pct": 0.1574,
+            "brier_score": 0.2023,
+            "log_loss": 0.5894,
+            "ece": 0.0412,
+            "calibration_slope": 1.4302,
+            "calibration_intercept": -0.1578
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.7882,
+            "auprc": 0.8414,
+            "mcc": 0.4168,
+            "f1": 0.7862,
+            "precision_at_10pct": 0.9397,
+            "recall_at_10pct": 0.1559,
+            "brier_score": 0.1834,
+            "log_loss": 0.5481,
+            "ece": 0.0329,
+            "calibration_slope": 1.0312,
+            "calibration_intercept": 0.115
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.8173,
+            "auprc": 0.8757,
+            "mcc": 0.4299,
+            "f1": 0.6889,
+            "precision_at_10pct": 0.9914,
+            "recall_at_10pct": 0.1645,
+            "brier_score": 0.2017,
+            "log_loss": 0.5909,
+            "ece": 0.1697,
+            "calibration_slope": 1.1607,
+            "calibration_intercept": 1.0391
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.7843,
+            "auprc": 0.8497,
+            "mcc": 0.416,
+            "f1": 0.772,
+            "precision_at_10pct": 0.9828,
+            "recall_at_10pct": 0.1631,
+            "brier_score": 0.1937,
+            "log_loss": 0.5768,
+            "ece": 0.0862,
+            "calibration_slope": 0.6696,
+            "calibration_intercept": 0.306
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.7915,
+            "auprc": 0.8518,
+            "mcc": 0.4077,
+            "f1": 0.7905,
+            "precision_at_10pct": 0.9655,
+            "recall_at_10pct": 0.1602,
+            "brier_score": 0.1838,
+            "log_loss": 0.5487,
+            "ece": 0.0477,
+            "calibration_slope": 1.2507,
+            "calibration_intercept": -0.1497
+          }
+        },
+        "low_coverage_lt_0.60": {
+          "n": 4842,
+          "n_pos": 2301,
+          "n_neg": 2541,
+          "pim1_v1_siamese": {
+            "auroc": 0.7133,
+            "auprc": 0.6876,
+            "mcc": 0.2848,
+            "f1": 0.6672,
+            "precision_at_10pct": 0.8409,
+            "recall_at_10pct": 0.1769,
+            "brier_score": 0.2164,
+            "log_loss": 0.6188,
+            "ece": 0.0617,
+            "calibration_slope": 1.2012,
+            "calibration_intercept": -0.31
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.7269,
+            "auprc": 0.6705,
+            "mcc": 0.3344,
+            "f1": 0.6653,
+            "precision_at_10pct": 0.75,
+            "recall_at_10pct": 0.1578,
+            "brier_score": 0.212,
+            "log_loss": 0.6133,
+            "ece": 0.0296,
+            "calibration_slope": 0.8433,
+            "calibration_intercept": -0.1104
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.6885,
+            "auprc": 0.6845,
+            "mcc": 0.2861,
+            "f1": 0.5188,
+            "precision_at_10pct": 0.8512,
+            "recall_at_10pct": 0.1791,
+            "brier_score": 0.2357,
+            "log_loss": 0.6725,
+            "ece": 0.1094,
+            "calibration_slope": 0.6907,
+            "calibration_intercept": 0.3483
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.7297,
+            "auprc": 0.7041,
+            "mcc": 0.3406,
+            "f1": 0.6713,
+            "precision_at_10pct": 0.8492,
+            "recall_at_10pct": 0.1786,
+            "brier_score": 0.223,
+            "log_loss": 0.6494,
+            "ece": 0.1079,
+            "calibration_slope": 0.5512,
+            "calibration_intercept": -0.0936
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.7276,
+            "auprc": 0.6759,
+            "mcc": 0.3383,
+            "f1": 0.6755,
+            "precision_at_10pct": 0.7479,
+            "recall_at_10pct": 0.1573,
+            "brier_score": 0.2128,
+            "log_loss": 0.6152,
+            "ece": 0.0475,
+            "calibration_slope": 1.0267,
+            "calibration_intercept": -0.2276
+          }
+        }
+      }
+    },
+    "fly_7227": {
+      "taxid": 7227,
+      "total_proteins": 600,
+      "mean_max_seq_id_pct": 41.66,
+      "strict_remote_disjoint_proteins": 240,
+      "full_species_cohort": {
+        "n": 6000,
+        "n_pos": 3000,
+        "n_neg": 3000,
+        "pim1_v1_siamese": {
+          "auroc": 0.7615,
+          "auprc": 0.7332,
+          "mcc": 0.4275,
+          "f1": 0.7462,
+          "precision_at_10pct": 0.7717,
+          "recall_at_10pct": 0.1543,
+          "brier_score": 0.2038,
+          "log_loss": 0.5927,
+          "ece": 0.0872,
+          "calibration_slope": 1.1798,
+          "calibration_intercept": -0.5258,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7484,
+              "high": 0.7737
+            },
+            "auprc": {
+              "low": 0.7181,
+              "high": 0.7476
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7408,
+              "high": 0.7823
+            },
+            "auprc": {
+              "low": 0.713,
+              "high": 0.7528
+            },
+            "n_unique_blocks": 599
+          }
+        },
+        "pim1_v2_bilinear_swiglu": {
+          "auroc": 0.8997,
+          "auprc": 0.8991,
+          "mcc": 0.6146,
+          "f1": 0.8165,
+          "precision_at_10pct": 0.9733,
+          "recall_at_10pct": 0.1947,
+          "brier_score": 0.1381,
+          "log_loss": 0.4395,
+          "ece": 0.097,
+          "calibration_slope": 1.5438,
+          "calibration_intercept": -0.2834,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8921,
+              "high": 0.9083
+            },
+            "auprc": {
+              "low": 0.89,
+              "high": 0.9101
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.881,
+              "high": 0.9166
+            },
+            "auprc": {
+              "low": 0.8754,
+              "high": 0.9201
+            },
+            "n_unique_blocks": 599
+          }
+        },
+        "unified_bifm_v3_seq_only": {
+          "auroc": 0.9063,
+          "auprc": 0.9108,
+          "mcc": 0.6476,
+          "f1": 0.8056,
+          "precision_at_10pct": 0.9817,
+          "recall_at_10pct": 0.1963,
+          "brier_score": 0.1332,
+          "log_loss": 0.4296,
+          "ece": 0.0961,
+          "calibration_slope": 1.5393,
+          "calibration_intercept": 0.6205,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8982,
+              "high": 0.9132
+            },
+            "auprc": {
+              "low": 0.9029,
+              "high": 0.9195
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.8855,
+              "high": 0.9222
+            },
+            "auprc": {
+              "low": 0.887,
+              "high": 0.9299
+            },
+            "n_unique_blocks": 599
+          }
+        },
+        "unified_bifm_v4_seq_only": {
+          "auroc": 0.9174,
+          "auprc": 0.8955,
+          "mcc": 0.6806,
+          "f1": 0.8462,
+          "precision_at_10pct": 0.9217,
+          "recall_at_10pct": 0.1843,
+          "brier_score": 0.1139,
+          "log_loss": 0.3639,
+          "ece": 0.0345,
+          "calibration_slope": 1.1286,
+          "calibration_intercept": -0.1393,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.9113,
+              "high": 0.9242
+            },
+            "auprc": {
+              "low": 0.8867,
+              "high": 0.9069
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.9011,
+              "high": 0.9323
+            },
+            "auprc": {
+              "low": 0.8717,
+              "high": 0.9186
+            },
+            "n_unique_blocks": 599
+          }
+        },
+        "evo_conservation_blend": {
+          "auroc": 0.8949,
+          "auprc": 0.9002,
+          "mcc": 0.6029,
+          "f1": 0.8135,
+          "precision_at_10pct": 0.9917,
+          "recall_at_10pct": 0.1983,
+          "brier_score": 0.1492,
+          "log_loss": 0.47,
+          "ece": 0.1189,
+          "calibration_slope": 1.7929,
+          "calibration_intercept": -0.6308,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8873,
+              "high": 0.9034
+            },
+            "auprc": {
+              "low": 0.8924,
+              "high": 0.9083
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.8763,
+              "high": 0.9121
+            },
+            "auprc": {
+              "low": 0.8799,
+              "high": 0.9213
+            },
+            "n_unique_blocks": 599
+          }
+        },
+        "paired_block_delta_v4_vs_v3": {
+          "delta_auroc": 0.0111,
+          "ci_95_low": -0.0024,
+          "ci_95_high": 0.0261,
+          "one_sided_p_approx": 0.04,
+          "n_unique_blocks": 599
+        },
+        "paired_block_delta_v4_vs_pim1_v2": {
+          "delta_auroc": 0.0176,
+          "ci_95_low": 0.0046,
+          "ci_95_high": 0.0287,
+          "one_sided_p_approx": 0.0001,
+          "n_unique_blocks": 599
+        }
+      },
+      "strict_orthogroup_and_homology_disjoint": {
+        "n": 771,
+        "n_pos": 419,
+        "n_neg": 352,
+        "pim1_v1_siamese": {
+          "auroc": 0.8545,
+          "auprc": 0.8629,
+          "mcc": 0.5359,
+          "f1": 0.7949,
+          "precision_at_10pct": 0.961,
+          "recall_at_10pct": 0.1766,
+          "brier_score": 0.1645,
+          "log_loss": 0.5034,
+          "ece": 0.1058,
+          "calibration_slope": 1.9271,
+          "calibration_intercept": 0.1163,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.8298,
+              "high": 0.8823
+            },
+            "auprc": {
+              "low": 0.8349,
+              "high": 0.8894
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.8169,
+              "high": 0.892
+            },
+            "auprc": {
+              "low": 0.8161,
+              "high": 0.9076
+            },
+            "n_unique_blocks": 236
+          }
+        },
+        "pim1_v2_bilinear_swiglu": {
+          "auroc": 0.7902,
+          "auprc": 0.7967,
+          "mcc": 0.4576,
+          "f1": 0.7568,
+          "precision_at_10pct": 0.8961,
+          "recall_at_10pct": 0.1647,
+          "brier_score": 0.1857,
+          "log_loss": 0.552,
+          "ece": 0.0648,
+          "calibration_slope": 1.1101,
+          "calibration_intercept": 0.1873,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7523,
+              "high": 0.8246
+            },
+            "auprc": {
+              "low": 0.7588,
+              "high": 0.8349
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7404,
+              "high": 0.8337
+            },
+            "auprc": {
+              "low": 0.7263,
+              "high": 0.8524
+            },
+            "n_unique_blocks": 236
+          }
+        },
+        "unified_bifm_v3_seq_only": {
+          "auroc": 0.7594,
+          "auprc": 0.7948,
+          "mcc": 0.3991,
+          "f1": 0.6043,
+          "precision_at_10pct": 0.8961,
+          "recall_at_10pct": 0.1647,
+          "brier_score": 0.2269,
+          "log_loss": 0.6528,
+          "ece": 0.1655,
+          "calibration_slope": 0.9577,
+          "calibration_intercept": 0.8407,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7293,
+              "high": 0.7963
+            },
+            "auprc": {
+              "low": 0.7612,
+              "high": 0.8272
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7032,
+              "high": 0.8035
+            },
+            "auprc": {
+              "low": 0.7393,
+              "high": 0.8604
+            },
+            "n_unique_blocks": 236
+          }
+        },
+        "unified_bifm_v4_seq_only": {
+          "auroc": 0.7995,
+          "auprc": 0.7902,
+          "mcc": 0.4725,
+          "f1": 0.7687,
+          "precision_at_10pct": 0.8182,
+          "recall_at_10pct": 0.1504,
+          "brier_score": 0.1821,
+          "log_loss": 0.548,
+          "ece": 0.0727,
+          "calibration_slope": 0.7332,
+          "calibration_intercept": 0.0853,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7697,
+              "high": 0.8339
+            },
+            "auprc": {
+              "low": 0.756,
+              "high": 0.8308
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7416,
+              "high": 0.8412
+            },
+            "auprc": {
+              "low": 0.7345,
+              "high": 0.8427
+            },
+            "n_unique_blocks": 236
+          }
+        },
+        "evo_conservation_blend": {
+          "auroc": 0.7898,
+          "auprc": 0.7974,
+          "mcc": 0.4569,
+          "f1": 0.7596,
+          "precision_at_10pct": 0.9091,
+          "recall_at_10pct": 0.1671,
+          "brier_score": 0.1876,
+          "log_loss": 0.5591,
+          "ece": 0.0642,
+          "calibration_slope": 1.3592,
+          "calibration_intercept": 0.1028,
+          "pair_ci_95": {
+            "auroc": {
+              "low": 0.7517,
+              "high": 0.8244
+            },
+            "auprc": {
+              "low": 0.7607,
+              "high": 0.8351
+            }
+          },
+          "protein_block_ci_95": {
+            "auroc": {
+              "low": 0.7401,
+              "high": 0.8333
+            },
+            "auprc": {
+              "low": 0.7295,
+              "high": 0.8531
+            },
+            "n_unique_blocks": 236
+          }
+        },
+        "paired_block_delta_v4_vs_v3": {
+          "delta_auroc": 0.0401,
+          "ci_95_low": -0.0137,
+          "ci_95_high": 0.0921,
+          "one_sided_p_approx": 0.092,
+          "n_unique_blocks": 236
+        },
+        "paired_block_delta_v4_vs_pim1_v2": {
+          "delta_auroc": 0.0092,
+          "ci_95_low": -0.0246,
+          "ci_95_high": 0.0374,
+          "one_sided_p_approx": 0.244,
+          "n_unique_blocks": 236
+        }
+      },
+      "evolutionary_strata": {
+        "both_lt_30pct_seq_id": {
+          "n": 801,
+          "n_pos": 438,
+          "n_neg": 363,
+          "pim1_v1_siamese": {
+            "auroc": 0.8574,
+            "auprc": 0.8668,
+            "mcc": 0.545,
+            "f1": 0.8,
+            "precision_at_10pct": 0.975,
+            "recall_at_10pct": 0.1781,
+            "brier_score": 0.1637,
+            "log_loss": 0.5017,
+            "ece": 0.1083,
+            "calibration_slope": 1.9709,
+            "calibration_intercept": 0.1298
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.7918,
+            "auprc": 0.8019,
+            "mcc": 0.4594,
+            "f1": 0.7596,
+            "precision_at_10pct": 0.9125,
+            "recall_at_10pct": 0.1667,
+            "brier_score": 0.1852,
+            "log_loss": 0.5508,
+            "ece": 0.0665,
+            "calibration_slope": 1.1244,
+            "calibration_intercept": 0.1982
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.7649,
+            "auprc": 0.8015,
+            "mcc": 0.4084,
+            "f1": 0.612,
+            "precision_at_10pct": 0.9,
+            "recall_at_10pct": 0.1644,
+            "brier_score": 0.2257,
+            "log_loss": 0.6497,
+            "ece": 0.1678,
+            "calibration_slope": 0.984,
+            "calibration_intercept": 0.8747
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.8029,
+            "auprc": 0.7983,
+            "mcc": 0.4787,
+            "f1": 0.7731,
+            "precision_at_10pct": 0.8375,
+            "recall_at_10pct": 0.153,
+            "brier_score": 0.18,
+            "log_loss": 0.5427,
+            "ece": 0.0759,
+            "calibration_slope": 0.7489,
+            "calibration_intercept": 0.098
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.7913,
+            "auprc": 0.8024,
+            "mcc": 0.4587,
+            "f1": 0.7622,
+            "precision_at_10pct": 0.9125,
+            "recall_at_10pct": 0.1667,
+            "brier_score": 0.1872,
+            "log_loss": 0.5581,
+            "ece": 0.0667,
+            "calibration_slope": 1.377,
+            "calibration_intercept": 0.1124
+          }
+        },
+        "max_30_to_70pct_seq_id": {
+          "n": 1577,
+          "n_pos": 765,
+          "n_neg": 812,
+          "pim1_v1_siamese": {
+            "auroc": 0.8685,
+            "auprc": 0.8502,
+            "mcc": 0.5837,
+            "f1": 0.8,
+            "precision_at_10pct": 0.9494,
+            "recall_at_10pct": 0.1961,
+            "brier_score": 0.1619,
+            "log_loss": 0.4961,
+            "ece": 0.1085,
+            "calibration_slope": 2.2664,
+            "calibration_intercept": -0.3134
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.8373,
+            "auprc": 0.8118,
+            "mcc": 0.515,
+            "f1": 0.7601,
+            "precision_at_10pct": 0.8924,
+            "recall_at_10pct": 0.1843,
+            "brier_score": 0.1665,
+            "log_loss": 0.5074,
+            "ece": 0.0458,
+            "calibration_slope": 1.3321,
+            "calibration_intercept": -0.0944
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.8514,
+            "auprc": 0.8454,
+            "mcc": 0.4978,
+            "f1": 0.6994,
+            "precision_at_10pct": 0.943,
+            "recall_at_10pct": 0.1948,
+            "brier_score": 0.1681,
+            "log_loss": 0.5099,
+            "ece": 0.0913,
+            "calibration_slope": 1.2782,
+            "calibration_intercept": 0.594
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.8391,
+            "auprc": 0.8085,
+            "mcc": 0.5213,
+            "f1": 0.7678,
+            "precision_at_10pct": 0.8924,
+            "recall_at_10pct": 0.1843,
+            "brier_score": 0.1665,
+            "log_loss": 0.5019,
+            "ece": 0.0583,
+            "calibration_slope": 0.8658,
+            "calibration_intercept": -0.2107
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.8385,
+            "auprc": 0.8118,
+            "mcc": 0.5203,
+            "f1": 0.7683,
+            "precision_at_10pct": 0.8987,
+            "recall_at_10pct": 0.1856,
+            "brier_score": 0.1727,
+            "log_loss": 0.5261,
+            "ece": 0.0792,
+            "calibration_slope": 1.6326,
+            "calibration_intercept": -0.3447
+          }
+        },
+        "max_ge_70pct_seq_id": {
+          "n": 3622,
+          "n_pos": 1797,
+          "n_neg": 1825,
+          "pim1_v1_siamese": {
+            "auroc": 0.7434,
+            "auprc": 0.7232,
+            "mcc": 0.3382,
+            "f1": 0.7153,
+            "precision_at_10pct": 0.7514,
+            "recall_at_10pct": 0.1514,
+            "brier_score": 0.2309,
+            "log_loss": 0.655,
+            "ece": 0.1446,
+            "calibration_slope": 1.0904,
+            "calibration_intercept": -0.7815
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.9443,
+            "auprc": 0.9428,
+            "mcc": 0.6936,
+            "f1": 0.8528,
+            "precision_at_10pct": 0.9807,
+            "recall_at_10pct": 0.1976,
+            "brier_score": 0.1154,
+            "log_loss": 0.3853,
+            "ece": 0.153,
+            "calibration_slope": 1.8613,
+            "calibration_intercept": -0.7033
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.9542,
+            "auprc": 0.9538,
+            "mcc": 0.7741,
+            "f1": 0.8837,
+            "precision_at_10pct": 0.9917,
+            "recall_at_10pct": 0.1998,
+            "brier_score": 0.0976,
+            "log_loss": 0.346,
+            "ece": 0.1151,
+            "calibration_slope": 1.925,
+            "calibration_intercept": 0.3975
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.9636,
+            "auprc": 0.952,
+            "mcc": 0.7937,
+            "f1": 0.8987,
+            "precision_at_10pct": 0.9669,
+            "recall_at_10pct": 0.1948,
+            "brier_score": 0.0764,
+            "log_loss": 0.2642,
+            "ece": 0.0595,
+            "calibration_slope": 1.4349,
+            "calibration_intercept": -0.2372
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.9426,
+            "auprc": 0.9466,
+            "mcc": 0.673,
+            "f1": 0.844,
+            "precision_at_10pct": 0.9945,
+            "recall_at_10pct": 0.2003,
+            "brier_score": 0.1306,
+            "log_loss": 0.4261,
+            "ece": 0.1747,
+            "calibration_slope": 2.1495,
+            "calibration_intercept": -1.2476
+          }
+        },
+        "high_coverage_ge_0.60": {
+          "n": 2651,
+          "n_pos": 1491,
+          "n_neg": 1160,
+          "pim1_v1_siamese": {
+            "auroc": 0.7591,
+            "auprc": 0.782,
+            "mcc": 0.3918,
+            "f1": 0.7753,
+            "precision_at_10pct": 0.7811,
+            "recall_at_10pct": 0.1388,
+            "brier_score": 0.2117,
+            "log_loss": 0.6124,
+            "ece": 0.1055,
+            "calibration_slope": 1.3698,
+            "calibration_intercept": -0.8294
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.9479,
+            "auprc": 0.9548,
+            "mcc": 0.7227,
+            "f1": 0.8847,
+            "precision_at_10pct": 0.9811,
+            "recall_at_10pct": 0.1744,
+            "brier_score": 0.1076,
+            "log_loss": 0.3696,
+            "ece": 0.143,
+            "calibration_slope": 2.0322,
+            "calibration_intercept": -0.6021
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.9726,
+            "auprc": 0.9749,
+            "mcc": 0.8436,
+            "f1": 0.9317,
+            "precision_at_10pct": 0.9925,
+            "recall_at_10pct": 0.1764,
+            "brier_score": 0.0815,
+            "log_loss": 0.311,
+            "ece": 0.1474,
+            "calibration_slope": 2.4102,
+            "calibration_intercept": 0.3174
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.9702,
+            "auprc": 0.9709,
+            "mcc": 0.8233,
+            "f1": 0.925,
+            "precision_at_10pct": 0.9887,
+            "recall_at_10pct": 0.1757,
+            "brier_score": 0.0676,
+            "log_loss": 0.2461,
+            "ece": 0.0714,
+            "calibration_slope": 1.5985,
+            "calibration_intercept": -0.3622
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.9495,
+            "auprc": 0.9618,
+            "mcc": 0.6949,
+            "f1": 0.8746,
+            "precision_at_10pct": 0.9925,
+            "recall_at_10pct": 0.1764,
+            "brier_score": 0.1211,
+            "log_loss": 0.4036,
+            "ece": 0.1619,
+            "calibration_slope": 2.3091,
+            "calibration_intercept": -1.2044
+          }
+        },
+        "low_coverage_lt_0.60": {
+          "n": 3349,
+          "n_pos": 1509,
+          "n_neg": 1840,
+          "pim1_v1_siamese": {
+            "auroc": 0.766,
+            "auprc": 0.6781,
+            "mcc": 0.435,
+            "f1": 0.7155,
+            "precision_at_10pct": 0.7522,
+            "recall_at_10pct": 0.167,
+            "brier_score": 0.1976,
+            "log_loss": 0.5772,
+            "ece": 0.0828,
+            "calibration_slope": 1.1719,
+            "calibration_intercept": -0.4036
+          },
+          "pim1_v2_bilinear_swiglu": {
+            "auroc": 0.8489,
+            "auprc": 0.8169,
+            "mcc": 0.5232,
+            "f1": 0.7494,
+            "precision_at_10pct": 0.9612,
+            "recall_at_10pct": 0.2134,
+            "brier_score": 0.1623,
+            "log_loss": 0.4948,
+            "ece": 0.0612,
+            "calibration_slope": 1.2801,
+            "calibration_intercept": -0.2115
+          },
+          "unified_bifm_v3_seq_only": {
+            "auroc": 0.8355,
+            "auprc": 0.8161,
+            "mcc": 0.4768,
+            "f1": 0.6589,
+            "precision_at_10pct": 0.9433,
+            "recall_at_10pct": 0.2094,
+            "brier_score": 0.1741,
+            "log_loss": 0.5235,
+            "ece": 0.0738,
+            "calibration_slope": 1.1943,
+            "calibration_intercept": 0.5492
+          },
+          "unified_bifm_v4_seq_only": {
+            "auroc": 0.8654,
+            "auprc": 0.8095,
+            "mcc": 0.5644,
+            "f1": 0.7701,
+            "precision_at_10pct": 0.8657,
+            "recall_at_10pct": 0.1922,
+            "brier_score": 0.1506,
+            "log_loss": 0.4571,
+            "ece": 0.0502,
+            "calibration_slope": 0.9042,
+            "calibration_intercept": -0.1534
+          },
+          "evo_conservation_blend": {
+            "auroc": 0.8427,
+            "auprc": 0.7939,
+            "mcc": 0.5244,
+            "f1": 0.7532,
+            "precision_at_10pct": 0.9015,
+            "recall_at_10pct": 0.2001,
+            "brier_score": 0.1715,
+            "log_loss": 0.5225,
+            "ece": 0.0848,
+            "calibration_slope": 1.5338,
+            "calibration_intercept": -0.4309
+          }
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 116.58
+}

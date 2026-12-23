@@ -1,0 +1,41 @@
+{
+  "schema_version": "protea.benchmark_manifest.v1",
+  "benchmark_id": "wp15_ablation_tournament",
+  "recorded_at_utc": "2026-12-22T19:15:02.511406+00:00",
+  "report": {
+    "path": "benchmarks/reports/wp15_ablation_tournament.json",
+    "sha256": "bdf5781e9848a162b8babe72794e7c79f747a7ecd2db09fe2cb9805c947837c6"
+  },
+  "predictions": [
+    {
+      "path": "benchmarks/reports/predictions/wp15_ablation_tournament_predictions.jsonl.gz",
+      "sha256": "a53abcc00ea17761d71295f1b2ecab49c8fdebe1bf02d070e9a3bca821056df0"
+    }
+  ],
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639"
+    }
+  ],
+  "checkpoints": [
+    {
+      "path": "models/checkpoints/unified_bifm_v3.pt",
+      "sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3"
+    },
+    {
+      "path": "models/checkpoints/unified_bifm_v1.pt",
+      "sha256": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424"
+    }
+  ],
+  "metadata": {
+    "prediction_rows": 4494,
+    "predictions_sha256": "a53abcc00ea17761d71295f1b2ecab49c8fdebe1bf02d070e9a3bca821056df0"
+  }
+}

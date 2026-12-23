@@ -1,0 +1,36 @@
+{
+  "schema_version": "protea.benchmark_manifest.v1",
+  "benchmark_id": "wp21_causal_edale_v2",
+  "recorded_at_utc": "2026-12-22T19:15:50.832883+00:00",
+  "report": {
+    "path": "benchmarks/reports/wp21_causal_edale_v2.json",
+    "sha256": "04420a8290992a9097867ee81f1d908941a4f00221ac1ce61235f999c89453e3"
+  },
+  "predictions": [],
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639"
+    },
+    {
+      "path": "datasets/manifests/frozen_wp14_cross_species_eval.json",
+      "sha256": "c142258e21b5a01e5e032c662bfe38c5451d835236aba55affc09647006df07a"
+    }
+  ],
+  "checkpoints": [],
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424"
+    },
+    {
+      "path": "datasets/manifests/string_v12_mouse_1000_manifest.json",
+      "sha256": "37623fa3e2d30acb7fdb5c87590f3559dedd1569435ce52b4898947d4ff82bf2"
+    },
+    {
+      "path": "datasets/manifests/string_v12_yeast_1000_manifest.json",
+      "sha256": "39be40de91ec83a6ebfa4a0057fcf58a4c9ac7ec5803ede4230e6f3463b12f14"
+    }
+  ],
+  "metadata": {}
+}

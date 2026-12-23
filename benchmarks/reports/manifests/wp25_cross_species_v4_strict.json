@@ -1,0 +1,58 @@
+{
+  "schema_version": "protea.benchmark_manifest.v1",
+  "benchmark_id": "wp25_cross_species_v4_strict",
+  "recorded_at_utc": "2026-12-22T18:46:00.584964+00:00",
+  "report": {
+    "path": "benchmarks/reports/wp25_cross_species_v4_strict.json",
+    "sha256": "95ce8137153037210ad67c2faf60345c383166f097200882c767879cafe0a478"
+  },
+  "predictions": [
+    {
+      "path": "benchmarks/reports/predictions/wp25_cross_species_v4_strict_predictions.jsonl.gz",
+      "sha256": "cc6d6100a6a240b64ff21471db9728dd0d7087401fabc3dea03ccacb59fc320d"
+    }
+  ],
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639"
+    },
+    {
+      "path": "datasets/manifests/frozen_wp14_cross_species_eval.json",
+      "sha256": "c142258e21b5a01e5e032c662bfe38c5451d835236aba55affc09647006df07a"
+    }
+  ],
+  "checkpoints": [
+    {
+      "path": "models/checkpoints/unified_bifm_v4.pt",
+      "sha256": "3ecde0ed2341a81f9c279af3ac8e01f242ac6931b6442f11744a6ae6de95e33f"
+    },
+    {
+      "path": "models/checkpoints/unified_bifm_v3.pt",
+      "sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3"
+    },
+    {
+      "path": "models/checkpoints/pim1_v2_ensemble.pt",
+      "sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47"
+    },
+    {
+      "path": "models/checkpoints/pim1_siamese_esm2_v1.pt",
+      "sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424"
+    },
+    {
+      "path": "datasets/manifests/string_v12_mouse_1000_manifest.json",
+      "sha256": "37623fa3e2d30acb7fdb5c87590f3559dedd1569435ce52b4898947d4ff82bf2"
+    },
+    {
+      "path": "datasets/manifests/string_v12_yeast_1000_manifest.json",
+      "sha256": "39be40de91ec83a6ebfa4a0057fcf58a4c9ac7ec5803ede4230e6f3463b12f14"
+    }
+  ],
+  "metadata": {}
+}

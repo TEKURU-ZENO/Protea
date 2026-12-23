@@ -602,7 +602,7 @@ def main() -> None:
 
     # Save checkpoints & Model Card
     os.makedirs("models/checkpoints", exist_ok=True)
-    ckpt_path = "models/checkpoints/unified_bifm_v1.pt"
+    ckpt_path = "models/checkpoints/unified_bifm_v3.pt"
     torch.save(
         {
             "architecture": "UnifiedBIFMv3Net_LeakageFree",

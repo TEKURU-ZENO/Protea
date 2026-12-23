@@ -4,7 +4,7 @@
   "version": "2.0.0",
   "training_status": "trained_leakage_free_multimodal_verified",
   "checkpoint_path": "models/checkpoints/unified_bifm_v1.pt",
-  "checkpoint_sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
+  "checkpoint_sha256": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665",
   "training_dataset": "STRING v12.0 + UniProtKB + HPA (Family-Disjoint)",
   "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
   "modalities": [
@@ -264,7 +264,7 @@
   },
   "maturity_level": "L2",
   "model_name": "Unified Multimodal Biological Foundation Model",
-  "architecture": "UnifiedBIFMv3Net_LeakageFree",
+  "architecture": "UnifiedBIFMv2Net_LeakageFree",
   "status": "PROVISIONAL_L2",
   "release_approved": false,
   "known_limitations": [
@@ -272,6 +272,6 @@
     "Lacks universal pretraining across structural coordinates and spatial transcriptomics."
   ],
   "canonical_registry_version": "2.1.0",
-  "split_manifest_sha256": null,
-  "training_commit_sha": null
+  "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+  "training_commit_sha": "25a25c69cceb4e6a5cf04e9e01aff7954f7963d8"
 }

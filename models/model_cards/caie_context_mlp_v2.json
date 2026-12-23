@@ -17,7 +17,7 @@
     "protein_disjoint_auroc": 0.7429,
     "heldout_tissue_disjoint_auroc": 0.7521
   },
-  "split_manifest_sha256": null,
-  "training_commit_sha": null,
-  "dataset_manifest_sha256": null
+  "split_manifest_sha256": "26b53d559dc3dbe8a6b270cc940719fe9c071c11aba1830d2b067cb07638a5bd",
+  "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a",
+  "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87"
 }

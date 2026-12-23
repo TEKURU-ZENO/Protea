@@ -1,0 +1,45 @@
+{
+  "schema_version": "protea.benchmark_manifest.v1",
+  "benchmark_id": "wp20_external_validation",
+  "recorded_at_utc": "2026-12-22T19:15:50.728827+00:00",
+  "report": {
+    "path": "benchmarks/reports/wp20_external_validation.json",
+    "sha256": "057b588950ad2b46d325a037db32eed0d319d1160e1f328939b39da1b690d926"
+  },
+  "predictions": [
+    {
+      "path": "benchmarks/reports/predictions/wp20_external_validation_predictions.jsonl.gz",
+      "sha256": "06f4b2127fb99c3c7566989bcfd8e6477fb8cd2d8a042bd65b001cbc3c9db64f"
+    }
+  ],
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639"
+    }
+  ],
+  "checkpoints": [
+    {
+      "path": "models/checkpoints/unified_bifm_v4.pt",
+      "sha256": "3ecde0ed2341a81f9c279af3ac8e01f242ac6931b6442f11744a6ae6de95e33f"
+    },
+    {
+      "path": "models/checkpoints/pim1_v2_ensemble.pt",
+      "sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47"
+    },
+    {
+      "path": "models/checkpoints/pim1_siamese_esm2_v1.pt",
+      "sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424"
+    }
+  ],
+  "metadata": {
+    "prediction_rows": 6692,
+    "predictions_sha256": "06f4b2127fb99c3c7566989bcfd8e6477fb8cd2d8a042bd65b001cbc3c9db64f"
+  }
+}

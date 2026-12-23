@@ -1,0 +1,41 @@
+{
+  "schema_version": "protea.benchmark_manifest.v1",
+  "benchmark_id": "wp18_saii_v2_structure",
+  "recorded_at_utc": "2026-12-22T19:15:50.823692+00:00",
+  "report": {
+    "path": "benchmarks/reports/wp18_saii_v2_structure.json",
+    "sha256": "d54a6a547a2e591ce5ba6b5c2fb92ec7c9bc7204de41b3e06807a62f7c80d13a"
+  },
+  "predictions": [],
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639"
+    },
+    {
+      "path": "datasets/manifests/frozen_wp14_cross_species_eval.json",
+      "sha256": "c142258e21b5a01e5e032c662bfe38c5451d835236aba55affc09647006df07a"
+    }
+  ],
+  "checkpoints": [
+    {
+      "path": "models/checkpoints/saii_v2_egnn.pt",
+      "sha256": "575b3c06aee3a17636ac1195cd449c2236e24990ea082ac8de2bc918e3bf7648"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424"
+    },
+    {
+      "path": "datasets/manifests/string_v12_mouse_1000_manifest.json",
+      "sha256": "37623fa3e2d30acb7fdb5c87590f3559dedd1569435ce52b4898947d4ff82bf2"
+    },
+    {
+      "path": "datasets/manifests/string_v12_yeast_1000_manifest.json",
+      "sha256": "39be40de91ec83a6ebfa4a0057fcf58a4c9ac7ec5803ede4230e6f3463b12f14"
+    }
+  ],
+  "metadata": {}
+}

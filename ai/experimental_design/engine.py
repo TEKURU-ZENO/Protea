@@ -322,7 +322,7 @@ class ExperimentalDesignActiveLearningEngine:
                         "assay_id": f"{method}-{probe_type}",
                         "experiment_type": method,
                         "probe_type": probe_type,
-                        "publication_date": f"pmid_epoch_{pmid:08d}",
+                        "chronological_proxy": f"PMID:{pmid}",
                         "pmid": pmid,
                         "measured_value": round(float(ddg), 4),
                         "measurement_unit": "kcal/mol",
@@ -392,14 +392,16 @@ class ExperimentalDesignActiveLearningEngine:
             for pt in ("CORE_ASSAY", "RIM_ASSAY", "PERIPHERAL_ASSAY")
         ]
 
-        # Held-out Evaluation Era complexes: ZERO overlap with Calibration Era complexes, sorted chronologically
-        eval_complexes = [
-            (cid, crecs)
-            for cid, crecs in sorted(complex_events.items())
-            if complex_max_pmid[cid] >= cutoff_pmid
-            and len({r["probe_type"] for r in crecs}) >= 2
-            and len(crecs) >= 8
-        ][:20]
+        # Held-out Evaluation Era complexes: ZERO overlap with Calibration Era complexes,
+        # selected strictly by earliest post-cutoff PMID without future count/diversity filtering.
+        eval_complexes = sorted(
+            [
+                (cid, crecs)
+                for cid, crecs in complex_events.items()
+                if crecs[0]["pmid"] >= cutoff_pmid
+            ],
+            key=lambda item: (item[1][0]["pmid"], item[0]),
+        )[:20]
 
         signor_evidence_pmids = 0
         if os.path.exists(signor_path):
@@ -447,7 +449,10 @@ class ExperimentalDesignActiveLearningEngine:
                         avail = [
                             dict(a, experiment_id=f"{cid}-{a['probe_type']}-R{step_idx}")
                             for a in base_catalog
+                            if event_cursor[a["probe_type"]] < len(streams_by_probe[a["probe_type"]])
                         ]
+                        if not avail:
+                            break
                         if pol == "edale_eig":
                             hyps = [{"hypothesis_id": f"H{i}", "prior_probability": probs[i]} for i in range(3)]
                             ranked = self.rank_experiments(hyps, candidate_assays=avail, cost_weight_lambda=0.05)
@@ -469,15 +474,12 @@ class ExperimentalDesignActiveLearningEngine:
                         cum_eig += self.compute_eig(probs, ch["likelihood_positive"])["eig_bits"]
                         tot_cost += ch["cost_units"]
 
-                        # Reveal strictly the chronologically NEXT event for this probe (fallback round-robin if queue exhausted)
+                        # Strictly reveal matching-probe observation (zero cross-probe fallback!)
                         idx = event_cursor[pt]
                         q = streams_by_probe[pt]
-                        if idx < len(q):
-                            ev = q[idx]
-                            event_cursor[pt] += 1
-                        else:
-                            # Exhausted probe queue -> use earliest unconsumed complex event
-                            ev = stream[min(len(stream) - 1, step_idx - 1)]
+                        ev = q[idx]
+                        event_cursor[pt] += 1
+                        assert ev["probe_type"] == pt
 
                         p_pred_pos = max(1e-6, min(1.0 - 1e-6, sum(pr * l for pr, l in zip(probs, ch["likelihood_positive"]))))
                         obs_pos = ev["result_interpretation"] == "disruptive"
@@ -548,7 +550,9 @@ class ExperimentalDesignActiveLearningEngine:
             }
 
         return {
-            "replay_protocol": "event_sourced_chronological_zero_future_leakage_replay",
+            "replay_protocol": "retrospective_event_ordered_assay_selection_simulation",
+            "strict_probe_observation_alignment": True,
+            "chronological_ordering_note": "Ordered by ascending SKEMPI PubMed ID (PMID) rank proxy; future-outcome-independent post-cutoff cohort.",
             "calibration_era_cutoff_pmid": cutoff_pmid,
             "calibration_era_events": len(cal_events),
             "calibrated_assay_likelihoods": calibrated_likelihoods,

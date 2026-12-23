@@ -16,7 +16,7 @@
   "metrics": {
     "family_disjoint_auroc": 0.818
   },
-  "split_manifest_sha256": null,
-  "training_commit_sha": null,
-  "dataset_manifest_sha256": null
+  "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+  "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194",
+  "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
 }

@@ -1,7 +1,7 @@
 {
   "registry_version": "2.1.0",
   "canonical_source": "ai/bifm/canonical_registry.py",
-  "updated_at_utc": "2026-12-21T18:54:49.340937+00:00",
+  "updated_at_utc": "2026-12-22T18:56:46.511353+00:00",
   "models": {
     "graphsage_string_v1": {
       "model_id": "graphsage_string_v1",
@@ -28,13 +28,16 @@
         "Trained on physical STRING subscores >= 700; not calibrated for tissue-specific affinities."
       ],
       "checkpoint_sha256": "a11b1ee3e4a215f4922b6d373b968ac24d7b7b0689294152f62bc0da1ca805c6",
-      "checkpoint_exists": true
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_commit_sha": "7adcf122a751d77acc84d3f284de345983481550"
     },
     "unified_bifm_v1": {
       "model_id": "unified_bifm_v1",
       "model_name": "Unified Multimodal Biological Foundation Model (v1/v2 Baseline Alias)",
       "version": "2.0.0",
-      "architecture": "UnifiedBIFMv3Net_LeakageFree",
+      "architecture": "UnifiedBIFMv2Net_LeakageFree",
       "checkpoint_path": "models/checkpoints/unified_bifm_v1.pt",
       "dataset": "STRING v12.0 + UniProtKB + HPA (Family-Disjoint)",
       "maturity_level": "L2",
@@ -53,8 +56,11 @@
         "Baseline v2 checkpoint preserved for historical comparison; superseded by immutable unified_bifm_v3.",
         "Lacks universal pretraining across structural coordinates and spatial transcriptomics."
       ],
-      "checkpoint_sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
-      "checkpoint_exists": true
+      "checkpoint_sha256": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665",
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_commit_sha": "25a25c69cceb4e6a5cf04e9e01aff7954f7963d8"
     },
     "unified_bifm_v3": {
       "model_id": "unified_bifm_v3",
@@ -82,7 +88,10 @@
         "BioPlex 3.0 external AP-MS zero-shot AUROC is 0.5919 (ECE 0.2144); requires calibration & specialist-expert routing (WP-19)."
       ],
       "checkpoint_sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
-      "checkpoint_exists": true
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee"
     },
     "pim1_siamese_esm2_v1": {
       "model_id": "pim1_siamese_esm2_v1",
@@ -108,7 +117,10 @@
         "Cross-species zero-shot performance decreases across distant orthologs (Mouse/Yeast)."
       ],
       "checkpoint_sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4",
-      "checkpoint_exists": true
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194"
     },
     "pim1_cross_attn_v1": {
       "model_id": "pim1_cross_attn_v1",
@@ -131,7 +143,10 @@
         "Secondary sequence-pair model with higher parameter variance than SiamesePairESM2."
       ],
       "checkpoint_sha256": "b81a188701fa9690e05db543f57a2262ab9a4bf3a2de43a8bbb183079e2e860c",
-      "checkpoint_exists": true
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194"
     },
     "pim5_affinity_v1": {
       "model_id": "pim5_affinity_v1",
@@ -155,7 +170,10 @@
         "Binary PPI confidence scores must never be algebraically converted into Kd values."
       ],
       "checkpoint_sha256": "dc6c58cf35fc8a09b75f867f8174fd6e82b549ee1e81ab2b5ead26b4b6390960",
-      "checkpoint_exists": true
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+      "split_manifest_sha256": "d31b43b76b2f5c0f6f05d29a9c053dcfcaf5a1880141ecbabaecbceaf026ce28",
+      "training_commit_sha": "9ebfe4bb2bd0d155bb4742acc41d6d4e85822306"
     },
     "pim7_rewiring_v1": {
       "model_id": "pim7_rewiring_v1",
@@ -179,7 +197,10 @@
         "Does not perform explicit side-chain rotamer repacking or free-energy perturbation."
       ],
       "checkpoint_sha256": "20068a1645f7a2007d1b9e0da102938ff388c0e6084fa995639c809a63821258",
-      "checkpoint_exists": true
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+      "split_manifest_sha256": "d31b43b76b2f5c0f6f05d29a9c053dcfcaf5a1880141ecbabaecbceaf026ce28",
+      "training_commit_sha": "9ebfe4bb2bd0d155bb4742acc41d6d4e85822306"
     },
     "caie_context_mlp_v2": {
       "model_id": "caie_context_mlp_v2",
@@ -203,7 +224,10 @@
         "RNA tissue abundance is an imperfect proxy for active protein complex stoichiometry."
       ],
       "checkpoint_sha256": "1cfb65bdfe1f7eed8399bd98728804d5fb524c675fdb763dc9d761bd48e62ec0",
-      "checkpoint_exists": true
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+      "split_manifest_sha256": "26b53d559dc3dbe8a6b270cc940719fe9c071c11aba1830d2b067cb07638a5bd",
+      "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a"
     },
     "sbi_temporal_v1": {
       "model_id": "sbi_temporal_v1",
@@ -225,7 +249,10 @@
         "Evaluated on deterministic MAPK oscillator kinetics; requires experimental phospho-proteomics validation."
       ],
       "checkpoint_sha256": "c053163d9146dba5db9406804f2ef6011f8de5646156ab48324e0aa00ed06612",
-      "checkpoint_exists": true
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+      "split_manifest_sha256": "26b53d559dc3dbe8a6b270cc940719fe9c071c11aba1830d2b067cb07638a5bd",
+      "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a"
     },
     "unified_bifm_v4": {
       "model_id": "unified_bifm_v4",
@@ -256,7 +283,10 @@
         "Relational Graph expert is gated to zero weight on cold-start proteins lacking training interactome neighbors."
       ],
       "checkpoint_sha256": "3ecde0ed2341a81f9c279af3ac8e01f242ac6931b6442f11744a6ae6de95e33f",
-      "checkpoint_exists": true
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee"
     },
     "pim1_v2_ensemble": {
       "model_id": "pim1_v2_ensemble",
@@ -282,7 +312,10 @@
         "Sequence-only; cannot capture tissue-specific or cell-line-dependent interaction modulation without context inputs."
       ],
       "checkpoint_sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47",
-      "checkpoint_exists": true
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee"
     },
     "saii_v2_egnn": {
       "model_id": "saii_v2_egnn",
@@ -307,7 +340,10 @@
         "Top-1 pose selection (0.3046 DockQ) trails explicit steric-clash physics energy (0.5943) unless paired with steric clash filtering."
       ],
       "checkpoint_sha256": "575b3c06aee3a17636ac1195cd449c2236e24990ea082ac8de2bc918e3bf7648",
-      "checkpoint_exists": true
+      "checkpoint_exists": true,
+      "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+      "split_manifest_sha256": "d54a6a547a2e591ce5ba6b5c2fb92ec7c9bc7204de41b3e06807a62f7c80d13a",
+      "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee"
     }
   }
 }

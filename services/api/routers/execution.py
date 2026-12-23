@@ -15,7 +15,7 @@ from services.api.biological_execution import (
 )
 from services.api.biological_execution.policies import ScientificPolicyError
 from services.api.biological_execution.provenance import provenance_tracker
-from services.api.core.security import extract_principal
+from services.api.core.security import assert_resource_access, extract_principal
 
 router = APIRouter(
     prefix="/execution", tags=["Biological Intelligence Execution Layer (BIEL)"]
@@ -65,9 +65,14 @@ def list_workflows(request: Request = None):
     summary="Execute a registered BIEL scientific workflow synchronously",
 )
 def run_workflow_sync(req: WorkflowRunRequest, request: Request = None):
-    extract_principal(request, required_roles=_EXEC_ROLES)
+    principal = extract_principal(request, required_roles=_EXEC_ROLES)
     try:
-        artifact = execution_orchestrator.run_sync(req.workflow_name, req.payload)
+        artifact = execution_orchestrator.run_sync(
+            req.workflow_name,
+            req.payload,
+            owner_id=principal.user_id if principal else None,
+            tenant_id=principal.tenant_id if principal else None,
+        )
         return artifact.model_dump()
     except KeyError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -82,11 +87,13 @@ def run_workflow_sync(req: WorkflowRunRequest, request: Request = None):
     summary="Run Milestone M1 end-to-end Protein-to-Interactome workflow",
 )
 def run_m1_demo(req: M1ProteinInteractomeRequest, request: Request = None):
-    extract_principal(request, required_roles=_EXEC_ROLES)
+    principal = extract_principal(request, required_roles=_EXEC_ROLES)
     try:
         artifact = execution_orchestrator.run_sync(
             "protein_to_interactome",
             req.model_dump(exclude_none=True),
+            owner_id=principal.user_id if principal else None,
+            tenant_id=principal.tenant_id if principal else None,
         )
         return artifact.model_dump()
     except (ValueError, ScientificPolicyError) as e:
@@ -97,10 +104,10 @@ def run_m1_demo(req: M1ProteinInteractomeRequest, request: Request = None):
 
 @router.post("/jobs", summary="Submit a durable background scientific workflow job")
 def submit_job(req: WorkflowRunRequest, request: Request = None):
-    extract_principal(
+    principal = extract_principal(
         request,
         required_roles=frozenset(
-            {"researcher", "scientific_reviewer", "release_engineer"}
+            {"researcher", "scientific_reviewer", "release_engineer", "admin"}
         ),
     )
     try:
@@ -109,6 +116,8 @@ def submit_job(req: WorkflowRunRequest, request: Request = None):
             req.payload,
             idempotency_key=req.idempotency_key,
             timeout_seconds=req.timeout_seconds,
+            owner_id=principal.user_id if principal else None,
+            tenant_id=principal.tenant_id if principal else None,
         )
         return job.model_dump()
     except KeyError as e:
@@ -117,8 +126,26 @@ def submit_job(req: WorkflowRunRequest, request: Request = None):
 
 @router.get("/jobs", summary="List durable tracked scientific jobs")
 def list_jobs(limit: int = 25, request: Request = None):
-    extract_principal(request, required_roles=_EXEC_ROLES)
-    return {"jobs": [j.model_dump() for j in job_manager.list_jobs(limit=limit)]}
+    principal = extract_principal(request, required_roles=_EXEC_ROLES)
+    jobs = job_manager.list_jobs(limit=limit)
+    if principal is not None and principal.role != "admin":
+        filtered = []
+        for j in jobs:
+            if (
+                j.tenant_id
+                and principal.tenant_id
+                and j.tenant_id != principal.tenant_id
+            ):
+                continue
+            if (
+                principal.role != "scientific_reviewer"
+                and j.owner_id
+                and j.owner_id != principal.user_id
+            ):
+                continue
+            filtered.append(j)
+        jobs = filtered
+    return {"jobs": [j.model_dump() for j in jobs]}
 
 
 @router.get(
@@ -146,10 +173,11 @@ def reclaim_expired_leases(request: Request = None):
     "/jobs/{job_id}", summary="Retrieve status, progress, and artifact link for a job"
 )
 def get_job(job_id: str, request: Request = None):
-    extract_principal(request, required_roles=_EXEC_ROLES)
+    principal = extract_principal(request, required_roles=_EXEC_ROLES)
     job = job_manager.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found.")
+    assert_resource_access(principal, job.owner_id, job.tenant_id)
     return job.model_dump()
 
 
@@ -157,15 +185,17 @@ def get_job(job_id: str, request: Request = None):
     "/jobs/{job_id}/cancel", summary="Cancel an active or queued scientific job"
 )
 def cancel_job(job_id: str, request: Request = None):
-    extract_principal(
+    principal = extract_principal(
         request,
         required_roles=frozenset(
-            {"researcher", "scientific_reviewer", "release_engineer"}
+            {"researcher", "scientific_reviewer", "release_engineer", "admin"}
         ),
     )
-    job = job_manager.cancel_job(job_id)
-    if not job:
+    existing = job_manager.get_job(job_id)
+    if not existing:
         raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found.")
+    assert_resource_access(principal, existing.owner_id, existing.tenant_id)
+    job = job_manager.cancel_job(job_id)
     return job.model_dump()
 
 
@@ -173,8 +203,26 @@ def cancel_job(job_id: str, request: Request = None):
     "/artifacts", summary="List persisted content-addressed scientific artifacts"
 )
 def list_artifacts(limit: int = 25, request: Request = None):
-    extract_principal(request, required_roles=_EXEC_ROLES)
-    return {"artifacts": artifact_store.list_recent(limit=limit)}
+    principal = extract_principal(request, required_roles=_EXEC_ROLES)
+    arts = artifact_store.list_recent(limit=limit)
+    if principal is not None and principal.role != "admin":
+        filtered = []
+        for a in arts:
+            if (
+                a.get("tenant_id")
+                and principal.tenant_id
+                and a.get("tenant_id") != principal.tenant_id
+            ):
+                continue
+            if (
+                principal.role != "scientific_reviewer"
+                and a.get("owner_id")
+                and a.get("owner_id") != principal.user_id
+            ):
+                continue
+            filtered.append(a)
+        arts = filtered
+    return {"artifacts": arts}
 
 
 @router.get(
@@ -182,7 +230,7 @@ def list_artifacts(limit: int = 25, request: Request = None):
     summary="Retrieve a persisted scientific artifact and verify its content hash",
 )
 def get_artifact(artifact_id: str, request: Request = None):
-    extract_principal(request, required_roles=_EXEC_ROLES)
+    principal = extract_principal(request, required_roles=_EXEC_ROLES)
     try:
         art = artifact_store.get(artifact_id)
     except ValueError as e:
@@ -191,6 +239,7 @@ def get_artifact(artifact_id: str, request: Request = None):
         raise HTTPException(
             status_code=404, detail=f"Artifact '{artifact_id}' not found."
         )
+    assert_resource_access(principal, art.owner_id, art.tenant_id)
     return art.model_dump()
 
 
@@ -199,7 +248,7 @@ def get_artifact(artifact_id: str, request: Request = None):
     summary="Verify artifact integrity and replay full provenance lineage chain",
 )
 def replay_artifact(artifact_id: str, request: Request = None):
-    extract_principal(request, required_roles=_EXEC_ROLES)
+    principal = extract_principal(request, required_roles=_EXEC_ROLES)
     try:
         art = artifact_store.get(artifact_id)
     except ValueError as e:
@@ -208,6 +257,7 @@ def replay_artifact(artifact_id: str, request: Request = None):
         raise HTTPException(
             status_code=404, detail=f"Artifact '{artifact_id}' not found."
         )
+    assert_resource_access(principal, art.owner_id, art.tenant_id)
     return {
         "artifact_id": art.artifact_id,
         "integrity_verified": artifact_store.verify_integrity(art),

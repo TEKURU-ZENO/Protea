@@ -23,12 +23,18 @@ class ExecutionOrchestrator:
         ]
 
     def run_sync(
-        self, workflow_name: str, payload: Dict[str, Any]
+        self,
+        workflow_name: str,
+        payload: Dict[str, Any],
+        owner_id: Optional[str] = None,
+        tenant_id: Optional[str] = None,
     ) -> ScientificArtifact:
         if workflow_name not in WORKFLOW_REGISTRY:
             raise KeyError(f"Workflow '{workflow_name}' is not registered in BIEL.")
         runner = WORKFLOW_REGISTRY[workflow_name]["runner"]
         artifact = runner(payload, None)
+        artifact.owner_id = owner_id
+        artifact.tenant_id = tenant_id
         policy_gate.validate_artifact(artifact)
         return artifact_store.save(artifact)
 
@@ -38,6 +44,8 @@ class ExecutionOrchestrator:
         payload: Dict[str, Any],
         idempotency_key: Optional[str] = None,
         timeout_seconds: float = 120.0,
+        owner_id: Optional[str] = None,
+        tenant_id: Optional[str] = None,
     ) -> ScientificJob:
         if workflow_name not in WORKFLOW_REGISTRY:
             raise KeyError(f"Workflow '{workflow_name}' is not registered in BIEL.")
@@ -48,6 +56,8 @@ class ExecutionOrchestrator:
             runner,
             idempotency_key=idempotency_key,
             timeout_seconds=timeout_seconds,
+            owner_id=owner_id,
+            tenant_id=tenant_id,
         )
 
 

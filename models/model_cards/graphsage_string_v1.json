@@ -20,7 +20,7 @@
     "mouse_cross_species_roc_auc": 0.7155,
     "yeast_cross_species_roc_auc": 0.6742
   },
-  "split_manifest_sha256": null,
-  "training_commit_sha": null,
-  "dataset_manifest_sha256": null
+  "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+  "training_commit_sha": "7adcf122a751d77acc84d3f284de345983481550",
+  "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
 }

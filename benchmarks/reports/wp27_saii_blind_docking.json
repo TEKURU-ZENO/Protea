@@ -1,0 +1,165 @@
+{
+  "wp": "WP-27",
+  "title": "SAII Genuine Blind Unbound Docking Benchmark (Zero Bound Coordinates in Pose Sampling)",
+  "protocol_distinction": "Explicitly separates WP-18 native-pose-initialized decoy ranking from genuine blind docking where unbound chains are independently centered at the origin and placed via global 36-direction Fibonacci sphere + Haar SO(3) rigid-body sampling without reading native bound coordinates.",
+  "heldout_complexes_count": 5,
+  "poses_per_complex": 180,
+  "summary": {
+    "oracle_mean_best_dockq": 0.1086,
+    "oracle_mean_best_lrmsd": 15.8406,
+    "unranked_baseline_top1_dockq": 0.019,
+    "geom_bsa_baseline": {
+      "mean_top1_dockq": 0.0343,
+      "mean_top5_best_dockq": 0.0545,
+      "mean_spearman_dockq": 0.0273
+    },
+    "classical_physics_energy": {
+      "mean_top1_dockq": 0.0234,
+      "mean_top5_best_dockq": 0.0599,
+      "mean_top10_best_dockq": 0.0627,
+      "mean_spearman_dockq": 0.0532
+    },
+    "saii_v2_egnn": {
+      "mean_top1_dockq": 0.016,
+      "mean_top5_best_dockq": 0.0504,
+      "mean_spearman_dockq": 0.0896
+    },
+    "saii_v2_hybrid_clash_filtered": {
+      "mean_top1_dockq": 0.0342,
+      "mean_top5_best_dockq": 0.0545,
+      "mean_top10_best_dockq": 0.0599,
+      "mean_spearman_dockq": 0.0087
+    }
+  },
+  "complexes": [
+    {
+      "bound_id": "1BVN",
+      "unbound_ids": ["1PIG", "1HOE"],
+      "structural_family": "Amylase_Tendamistat",
+      "poses_generated": 180,
+      "oracle_best_dockq": 0.0973,
+      "oracle_best_lrmsd": 14.3177,
+      "unranked_first_dockq": 0.0396,
+      "geom_bsa_top1_dockq": 0.0101,
+      "geom_bsa_top5_best_dockq": 0.0377,
+      "physics_top1_dockq": 0.0099,
+      "physics_top5_best_dockq": 0.0329,
+      "physics_top10_best_dockq": 0.0467,
+      "egnn_top1_dockq": 0.0152,
+      "egnn_top5_best_dockq": 0.0186,
+      "hybrid_top1_dockq": 0.0101,
+      "hybrid_top5_best_dockq": 0.0377,
+      "hybrid_top10_best_dockq": 0.0377,
+      "spearman_dockq": {
+        "geom_bsa": 0.1763,
+        "physics": 0.1719,
+        "egnn": 0.1675,
+        "hybrid": 0.1691
+      }
+    },
+    {
+      "bound_id": "1MAH",
+      "unbound_ids": ["1J06", "1FSC"],
+      "structural_family": "AChE_Fasciculin",
+      "poses_generated": 180,
+      "oracle_best_dockq": 0.0885,
+      "oracle_best_lrmsd": 15.1672,
+      "unranked_first_dockq": 0.0074,
+      "geom_bsa_top1_dockq": 0.0068,
+      "geom_bsa_top5_best_dockq": 0.0286,
+      "physics_top1_dockq": 0.0098,
+      "physics_top5_best_dockq": 0.0286,
+      "physics_top10_best_dockq": 0.0286,
+      "egnn_top1_dockq": 0.0082,
+      "egnn_top5_best_dockq": 0.0286,
+      "hybrid_top1_dockq": 0.0068,
+      "hybrid_top5_best_dockq": 0.0286,
+      "hybrid_top10_best_dockq": 0.0286,
+      "spearman_dockq": {
+        "geom_bsa": -0.0072,
+        "physics": 0.0371,
+        "egnn": 0.0647,
+        "hybrid": -0.0084
+      }
+    },
+    {
+      "bound_id": "1UDI",
+      "unbound_ids": ["1UDH", "2UGI"],
+      "structural_family": "UDG_UGI",
+      "poses_generated": 180,
+      "oracle_best_dockq": 0.1191,
+      "oracle_best_lrmsd": 16.2859,
+      "unranked_first_dockq": 0.013,
+      "geom_bsa_top1_dockq": 0.0102,
+      "geom_bsa_top5_best_dockq": 0.0617,
+      "physics_top1_dockq": 0.0276,
+      "physics_top5_best_dockq": 0.0617,
+      "physics_top10_best_dockq": 0.0617,
+      "egnn_top1_dockq": 0.0098,
+      "egnn_top5_best_dockq": 0.0313,
+      "hybrid_top1_dockq": 0.0097,
+      "hybrid_top5_best_dockq": 0.0617,
+      "hybrid_top10_best_dockq": 0.0617,
+      "spearman_dockq": {
+        "geom_bsa": 0.0126,
+        "physics": 0.0299,
+        "egnn": 0.0909,
+        "hybrid": -0.036
+      }
+    },
+    {
+      "bound_id": "1EMV",
+      "unbound_ids": ["1FSJ", "1IMQ"],
+      "structural_family": "Colicin_Immunity",
+      "poses_generated": 180,
+      "oracle_best_dockq": 0.0882,
+      "oracle_best_lrmsd": 22.1693,
+      "unranked_first_dockq": 0.0291,
+      "geom_bsa_top1_dockq": 0.0279,
+      "geom_bsa_top5_best_dockq": 0.0279,
+      "physics_top1_dockq": 0.0597,
+      "physics_top5_best_dockq": 0.0597,
+      "physics_top10_best_dockq": 0.0597,
+      "egnn_top1_dockq": 0.0279,
+      "egnn_top5_best_dockq": 0.0568,
+      "hybrid_top1_dockq": 0.0279,
+      "hybrid_top5_best_dockq": 0.0279,
+      "hybrid_top10_best_dockq": 0.055,
+      "spearman_dockq": {
+        "geom_bsa": 0.1089,
+        "physics": 0.078,
+        "egnn": -0.0394,
+        "hybrid": 0.1028
+      }
+    },
+    {
+      "bound_id": "1E6E",
+      "unbound_ids": ["1E1M", "1AYF"],
+      "structural_family": "Adrenodoxin_Reductase",
+      "poses_generated": 180,
+      "oracle_best_dockq": 0.15,
+      "oracle_best_lrmsd": 11.2627,
+      "unranked_first_dockq": 0.0057,
+      "geom_bsa_top1_dockq": 0.1166,
+      "geom_bsa_top5_best_dockq": 0.1166,
+      "physics_top1_dockq": 0.0098,
+      "physics_top5_best_dockq": 0.1166,
+      "physics_top10_best_dockq": 0.1166,
+      "egnn_top1_dockq": 0.0188,
+      "egnn_top5_best_dockq": 0.1166,
+      "hybrid_top1_dockq": 0.1166,
+      "hybrid_top5_best_dockq": 0.1166,
+      "hybrid_top10_best_dockq": 0.1166,
+      "spearman_dockq": {
+        "geom_bsa": -0.1539,
+        "physics": -0.051,
+        "egnn": 0.1641,
+        "hybrid": -0.184
+      }
+    }
+  ],
+  "predictions_path": "benchmarks/reports/predictions\\wp27_saii_blind_docking_predictions.jsonl.gz",
+  "predictions_sha256": "d3b509ee1eade6a0389a0fcb0d777e34c654399badb3eda294ec922e84cad41b",
+  "prediction_rows": 900,
+  "elapsed_seconds": 145.1
+}

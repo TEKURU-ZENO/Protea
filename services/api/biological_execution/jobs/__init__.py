@@ -16,15 +16,24 @@ from services.api.core.logging import logger
 
 
 class JobManager:
-    """Thread-pool worker manager backed by durable SQLite or PostgreSQL state surviving restarts."""
+    """Thread-pool or external distributed worker manager backed by durable SQLite/PostgreSQL state."""
 
     def __init__(
         self,
         max_workers: int = 4,
-        db_path: str = "data/artifacts/biel_jobs.db",
+        db_path: Optional[str] = None,
         database_url: Optional[str] = None,
+        external_worker: Optional[bool] = None,
     ):
-        self.db_path = db_path
+        self.db_path = db_path or os.getenv(
+            "BIEL_JOBS_DB", "data/artifacts/biel_jobs.db"
+        )
+        self.external_worker_mode: bool = (
+            bool(external_worker)
+            if external_worker is not None
+            else os.getenv("BIEL_EXTERNAL_WORKER", "false").lower()
+            in ("1", "true", "yes")
+        )
         resolved_url = (database_url or os.getenv("DATABASE_URL", "")).strip()
         self.database_url: Optional[str] = (
             resolved_url
@@ -102,9 +111,27 @@ class JobManager:
                         attempts INTEGER NOT NULL DEFAULT 0,
                         max_retries INTEGER NOT NULL DEFAULT 2,
                         lease_expires_at TEXT,
-                        dead_letter_reason TEXT
+                        dead_letter_reason TEXT,
+                        owner_id TEXT,
+                        tenant_id TEXT,
+                        worker_id TEXT
                     );
                 """))
+                conn.execute(
+                    text(
+                        "ALTER TABLE biel_jobs ADD COLUMN IF NOT EXISTS owner_id TEXT;"
+                    )
+                )
+                conn.execute(
+                    text(
+                        "ALTER TABLE biel_jobs ADD COLUMN IF NOT EXISTS tenant_id TEXT;"
+                    )
+                )
+                conn.execute(
+                    text(
+                        "ALTER TABLE biel_jobs ADD COLUMN IF NOT EXISTS worker_id TEXT;"
+                    )
+                )
                 conn.execute(text("""
                     CREATE TABLE IF NOT EXISTS biel_dead_letter_jobs (
                         dlq_id TEXT PRIMARY KEY,
@@ -116,19 +143,20 @@ class JobManager:
                         failed_at TEXT NOT NULL
                     );
                 """))
-                conn.execute(
-                    text("""
-                        UPDATE biel_jobs
-                        SET status = :failed, error = COALESCE(error, 'Interrupted by process restart before completion.'), updated_at = :now
-                        WHERE status IN (:queued, :running);
-                    """),
-                    {
-                        "failed": JobStatus.FAILED.value,
-                        "now": now,
-                        "queued": JobStatus.QUEUED.value,
-                        "running": JobStatus.RUNNING.value,
-                    },
-                )
+                if not self.external_worker_mode:
+                    conn.execute(
+                        text("""
+                            UPDATE biel_jobs
+                            SET status = :failed, error = COALESCE(error, 'Interrupted by process restart before completion.'), updated_at = :now
+                            WHERE status IN (:queued, :running);
+                        """),
+                        {
+                            "failed": JobStatus.FAILED.value,
+                            "now": now,
+                            "queued": JobStatus.QUEUED.value,
+                            "running": JobStatus.RUNNING.value,
+                        },
+                    )
             return
 
         with self._lock:
@@ -148,20 +176,22 @@ class JobManager:
                         idempotency_key TEXT UNIQUE
                     );
                     """)
-                # Crash recovery: jobs left running/queued before process restart cannot silently resume
-                conn.execute(
-                    """
-                    UPDATE biel_jobs
-                    SET status = ?, error = COALESCE(error, 'Interrupted by process restart before completion.'), updated_at = ?
-                    WHERE status IN (?, ?);
-                    """,
-                    (
-                        JobStatus.FAILED.value,
-                        now,
-                        JobStatus.QUEUED.value,
-                        JobStatus.RUNNING.value,
-                    ),
-                )
+                self._ensure_reliability_schema(conn)
+                if not self.external_worker_mode:
+                    # Single-process ThreadPool mode cannot resume local-memory Futures after restart
+                    conn.execute(
+                        """
+                        UPDATE biel_jobs
+                        SET status = ?, error = COALESCE(error, 'Interrupted by process restart before completion.'), updated_at = ?
+                        WHERE status IN (?, ?);
+                        """,
+                        (
+                            JobStatus.FAILED.value,
+                            now,
+                            JobStatus.QUEUED.value,
+                            JobStatus.RUNNING.value,
+                        ),
+                    )
                 conn.commit()
             finally:
                 conn.close()
@@ -175,14 +205,15 @@ class JobManager:
                     text("""
                         INSERT INTO biel_jobs (
                             job_id, workflow_name, status, progress, created_at, updated_at,
-                            payload_json, artifact_id, error, idempotency_key
-                        ) VALUES (:job_id, :wf, :st, :prog, :ca, :ua, :pj, :aid, :err, :ikey)
+                            payload_json, artifact_id, error, idempotency_key, owner_id, tenant_id, worker_id
+                        ) VALUES (:job_id, :wf, :st, :prog, :ca, :ua, :pj, :aid, :err, :ikey, :oid, :tid, :wid)
                         ON CONFLICT(job_id) DO UPDATE SET
                             status = EXCLUDED.status,
                             progress = EXCLUDED.progress,
                             updated_at = EXCLUDED.updated_at,
                             artifact_id = EXCLUDED.artifact_id,
-                            error = EXCLUDED.error;
+                            error = EXCLUDED.error,
+                            worker_id = COALESCE(EXCLUDED.worker_id, biel_jobs.worker_id);
                     """),
                     {
                         "job_id": job.job_id,
@@ -195,24 +226,29 @@ class JobManager:
                         "aid": job.artifact_id,
                         "err": job.error,
                         "ikey": idempotency_key,
+                        "oid": job.owner_id,
+                        "tid": job.tenant_id,
+                        "wid": job.worker_id,
                     },
                 )
             return
         with self._lock:
             conn = self._connect()
             try:
+                self._ensure_reliability_schema(conn)
                 conn.execute(
                     """
                     INSERT INTO biel_jobs (
                         job_id, workflow_name, status, progress, created_at, updated_at,
-                        payload_json, artifact_id, error, idempotency_key
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        payload_json, artifact_id, error, idempotency_key, owner_id, tenant_id, worker_id
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(job_id) DO UPDATE SET
                         status = excluded.status,
                         progress = excluded.progress,
                         updated_at = excluded.updated_at,
                         artifact_id = excluded.artifact_id,
-                        error = excluded.error;
+                        error = excluded.error,
+                        worker_id = COALESCE(excluded.worker_id, biel_jobs.worker_id);
                     """,
                     (
                         job.job_id,
@@ -225,6 +261,9 @@ class JobManager:
                         job.artifact_id,
                         job.error,
                         idempotency_key,
+                        job.owner_id,
+                        job.tenant_id,
+                        job.worker_id,
                     ),
                 )
                 conn.commit()
@@ -243,6 +282,9 @@ class JobManager:
             payload=json.loads(row[6]),
             artifact_id=row[7],
             error=row[8],
+            owner_id=row[9] if len(row) > 9 else None,
+            tenant_id=row[10] if len(row) > 10 else None,
+            worker_id=row[11] if len(row) > 11 else None,
         )
 
     def _ensure_reliability_schema(self, conn) -> None:
@@ -254,6 +296,9 @@ class JobManager:
             ("max_retries", "INTEGER NOT NULL DEFAULT 2"),
             ("lease_expires_at", "TEXT"),
             ("dead_letter_reason", "TEXT"),
+            ("owner_id", "TEXT"),
+            ("tenant_id", "TEXT"),
+            ("worker_id", "TEXT"),
         ]:
             if col_def[0] not in cols:
                 conn.execute(
@@ -367,13 +412,15 @@ class JobManager:
         idempotency_key: Optional[str] = None,
         timeout_seconds: float = 120.0,
         max_retries: int = 2,
+        owner_id: Optional[str] = None,
+        tenant_id: Optional[str] = None,
     ) -> ScientificJob:
         if idempotency_key:
             if self._pg_engine is not None:
                 with self._pg_engine.connect() as conn:
                     existing = conn.execute(
                         text(
-                            "SELECT job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error FROM biel_jobs WHERE idempotency_key = :ikey;"
+                            "SELECT job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error, owner_id, tenant_id, worker_id FROM biel_jobs WHERE idempotency_key = :ikey;"
                         ),
                         {"ikey": idempotency_key},
                     ).fetchone()
@@ -383,8 +430,9 @@ class JobManager:
                 with self._lock:
                     conn = self._connect()
                     try:
+                        self._ensure_reliability_schema(conn)
                         cur = conn.execute(
-                            "SELECT job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error FROM biel_jobs WHERE idempotency_key = ?;",
+                            "SELECT job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error, owner_id, tenant_id, worker_id FROM biel_jobs WHERE idempotency_key = ?;",
                             (idempotency_key,),
                         )
                         existing = cur.fetchone()
@@ -398,6 +446,8 @@ class JobManager:
             status=JobStatus.QUEUED,
             progress=0.0,
             payload=payload,
+            owner_id=owner_id,
+            tenant_id=tenant_id,
         )
         cancel_ev = threading.Event()
         self._cancel_events[job.job_id] = cancel_ev
@@ -407,6 +457,9 @@ class JobManager:
                 "protea:biel:queue",
                 json.dumps({"job_id": job.job_id, "workflow_name": workflow_name}),
             )
+
+        if self.external_worker_mode:
+            return job
 
         import datetime as _dt
         import time as _time
@@ -444,6 +497,8 @@ class JobManager:
                 try:
                     artifact = runner(payload, _update_progress)
                     artifact.job_id = job.job_id
+                    artifact.owner_id = job.owner_id
+                    artifact.tenant_id = job.tenant_id
                     saved_art = artifact_store.save(artifact)
                     if not cancel_ev.is_set():
                         job.status = JobStatus.COMPLETED
@@ -515,72 +570,512 @@ class JobManager:
             finally:
                 conn.close()
 
-    def reclaim_expired_leases(self) -> List[str]:
+    def _push_redis_job(self, job_id: str, workflow_name: str) -> None:
+        if self._redis_sync is not None:
+            try:
+                self._redis_sync.rpush(
+                    "protea:biel:queue",
+                    json.dumps({"job_id": job_id, "workflow_name": workflow_name}),
+                )
+            except Exception as e:
+                logger.warning(f"Failed pushing job {job_id} to Redis queue: {e}")
+
+    def claim_next_job(
+        self, worker_id: str, lease_seconds: float = 60.0
+    ) -> Optional[ScientificJob]:
+        """
+        Atomically claims the next QUEUED job for execution by an external distributed worker.
+        Guarantees idempotent mutual exclusion across concurrent worker processes.
+        """
+        import datetime as _dt
+
+        now_iso = utc_now_iso()
+        lease_iso = (
+            _dt.datetime.now(_dt.timezone.utc)
+            + _dt.timedelta(seconds=float(lease_seconds))
+        ).isoformat()
+
+        candidate_id: Optional[str] = None
+        if self._redis_sync is not None:
+            try:
+                raw_msg = self._redis_sync.lpop("protea:biel:queue")
+                if raw_msg:
+                    candidate_id = json.loads(raw_msg).get("job_id")
+            except Exception:
+                candidate_id = None
+
+        select_cols = (
+            "job_id, workflow_name, status, progress, created_at, updated_at, "
+            "payload_json, artifact_id, error, owner_id, tenant_id, worker_id"
+        )
+        if self._pg_engine is not None:
+            with self._pg_engine.begin() as conn:
+                if candidate_id:
+                    res = conn.execute(
+                        text(
+                            "UPDATE biel_jobs SET status = :run, worker_id = :wid, attempts = attempts + 1, "
+                            "lease_expires_at = :lexp, progress = 0.1, updated_at = :now "
+                            "WHERE job_id = :jid AND status = :q;"
+                        ),
+                        {
+                            "run": JobStatus.RUNNING.value,
+                            "wid": worker_id,
+                            "lexp": lease_iso,
+                            "now": now_iso,
+                            "jid": candidate_id,
+                            "q": JobStatus.QUEUED.value,
+                        },
+                    )
+                    if res.rowcount != 1:
+                        candidate_id = None
+                if not candidate_id:
+                    row = conn.execute(
+                        text(
+                            "SELECT job_id FROM biel_jobs WHERE status = :q ORDER BY created_at ASC LIMIT 1 FOR UPDATE SKIP LOCKED;"
+                        ),
+                        {"q": JobStatus.QUEUED.value},
+                    ).fetchone()
+                    if not row:
+                        return None
+                    candidate_id = row[0]
+                    res = conn.execute(
+                        text(
+                            "UPDATE biel_jobs SET status = :run, worker_id = :wid, attempts = attempts + 1, "
+                            "lease_expires_at = :lexp, progress = 0.1, updated_at = :now "
+                            "WHERE job_id = :jid AND status = :q;"
+                        ),
+                        {
+                            "run": JobStatus.RUNNING.value,
+                            "wid": worker_id,
+                            "lexp": lease_iso,
+                            "now": now_iso,
+                            "jid": candidate_id,
+                            "q": JobStatus.QUEUED.value,
+                        },
+                    )
+                    if res.rowcount != 1:
+                        return None
+                row_out = conn.execute(
+                    text(f"SELECT {select_cols} FROM biel_jobs WHERE job_id = :jid;"),
+                    {"jid": candidate_id},
+                ).fetchone()
+                return self._row_to_job(row_out) if row_out else None
+
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_reliability_schema(conn)
+                conn.execute("BEGIN IMMEDIATE;")
+                if candidate_id:
+                    cur = conn.execute(
+                        "UPDATE biel_jobs SET status = ?, worker_id = ?, attempts = COALESCE(attempts, 0) + 1, "
+                        "lease_expires_at = ?, progress = 0.1, updated_at = ? WHERE job_id = ? AND status = ?;",
+                        (
+                            JobStatus.RUNNING.value,
+                            worker_id,
+                            lease_iso,
+                            now_iso,
+                            candidate_id,
+                            JobStatus.QUEUED.value,
+                        ),
+                    )
+                    if cur.rowcount != 1:
+                        candidate_id = None
+                if not candidate_id:
+                    row = conn.execute(
+                        "SELECT job_id FROM biel_jobs WHERE status = ? ORDER BY created_at ASC LIMIT 1;",
+                        (JobStatus.QUEUED.value,),
+                    ).fetchone()
+                    if not row:
+                        conn.commit()
+                        return None
+                    candidate_id = row[0]
+                    cur = conn.execute(
+                        "UPDATE biel_jobs SET status = ?, worker_id = ?, attempts = COALESCE(attempts, 0) + 1, "
+                        "lease_expires_at = ?, progress = 0.1, updated_at = ? WHERE job_id = ? AND status = ?;",
+                        (
+                            JobStatus.RUNNING.value,
+                            worker_id,
+                            lease_iso,
+                            now_iso,
+                            candidate_id,
+                            JobStatus.QUEUED.value,
+                        ),
+                    )
+                    if cur.rowcount != 1:
+                        conn.commit()
+                        return None
+                row_out = conn.execute(
+                    f"SELECT {select_cols} FROM biel_jobs WHERE job_id = ?;",
+                    (candidate_id,),
+                ).fetchone()
+                conn.commit()
+                return self._row_to_job(row_out) if row_out else None
+            finally:
+                conn.close()
+
+    def heartbeat_job(
+        self,
+        job_id: str,
+        worker_id: str,
+        lease_seconds: float = 60.0,
+        progress: Optional[float] = None,
+    ) -> bool:
+        """Extends worker lease and optionally updates progress if worker still owns running job."""
+        import datetime as _dt
+
+        now_iso = utc_now_iso()
+        lease_iso = (
+            _dt.datetime.now(_dt.timezone.utc)
+            + _dt.timedelta(seconds=float(lease_seconds))
+        ).isoformat()
+        if self._redis_sync is not None:
+            try:
+                self._redis_sync.hset(
+                    f"protea:biel:heartbeat:{job_id}",
+                    mapping={"worker_id": worker_id, "lease_expires_at": lease_iso},
+                )
+            except Exception:
+                pass
+        if self._pg_engine is not None:
+            with self._pg_engine.begin() as conn:
+                if progress is not None:
+                    res = conn.execute(
+                        text(
+                            "UPDATE biel_jobs SET lease_expires_at = :lexp, progress = :prog, updated_at = :now "
+                            "WHERE job_id = :jid AND worker_id = :wid AND status = :st;"
+                        ),
+                        {
+                            "lexp": lease_iso,
+                            "prog": float(max(0.0, min(1.0, progress))),
+                            "now": now_iso,
+                            "jid": job_id,
+                            "wid": worker_id,
+                            "st": JobStatus.RUNNING.value,
+                        },
+                    )
+                else:
+                    res = conn.execute(
+                        text(
+                            "UPDATE biel_jobs SET lease_expires_at = :lexp, updated_at = :now "
+                            "WHERE job_id = :jid AND worker_id = :wid AND status = :st;"
+                        ),
+                        {
+                            "lexp": lease_iso,
+                            "now": now_iso,
+                            "jid": job_id,
+                            "wid": worker_id,
+                            "st": JobStatus.RUNNING.value,
+                        },
+                    )
+                return res.rowcount == 1
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_reliability_schema(conn)
+                if progress is not None:
+                    cur = conn.execute(
+                        "UPDATE biel_jobs SET lease_expires_at = ?, progress = ?, updated_at = ? "
+                        "WHERE job_id = ? AND worker_id = ? AND status = ?;",
+                        (
+                            lease_iso,
+                            float(max(0.0, min(1.0, progress))),
+                            now_iso,
+                            job_id,
+                            worker_id,
+                            JobStatus.RUNNING.value,
+                        ),
+                    )
+                else:
+                    cur = conn.execute(
+                        "UPDATE biel_jobs SET lease_expires_at = ?, updated_at = ? "
+                        "WHERE job_id = ? AND worker_id = ? AND status = ?;",
+                        (
+                            lease_iso,
+                            now_iso,
+                            job_id,
+                            worker_id,
+                            JobStatus.RUNNING.value,
+                        ),
+                    )
+                conn.commit()
+                return cur.rowcount == 1
+            finally:
+                conn.close()
+
+    def complete_job(
+        self,
+        job_id: str,
+        worker_id: str,
+        artifact: ScientificArtifact,
+        store=None,
+    ) -> Optional[ScientificArtifact]:
+        """Persists artifact and marks running job completed if lease owner is still current."""
+        target_store = store or artifact_store
+        job = self.get_job(job_id)
+        if (
+            not job
+            or job.status != JobStatus.RUNNING
+            or (job.worker_id and job.worker_id != worker_id)
+        ):
+            return None
+        artifact.job_id = job_id
+        artifact.owner_id = job.owner_id
+        artifact.tenant_id = job.tenant_id
+        saved_art = target_store.save(artifact)
+        now_iso = utc_now_iso()
+        if self._pg_engine is not None:
+            with self._pg_engine.begin() as conn:
+                conn.execute(
+                    text(
+                        "UPDATE biel_jobs SET status = :st, progress = 1.0, artifact_id = :aid, "
+                        "lease_expires_at = NULL, updated_at = :now WHERE job_id = :jid AND worker_id = :wid;"
+                    ),
+                    {
+                        "st": JobStatus.COMPLETED.value,
+                        "aid": saved_art.artifact_id,
+                        "now": now_iso,
+                        "jid": job_id,
+                        "wid": worker_id,
+                    },
+                )
+            return saved_art
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_reliability_schema(conn)
+                conn.execute(
+                    "UPDATE biel_jobs SET status = ?, progress = 1.0, artifact_id = ?, "
+                    "lease_expires_at = NULL, updated_at = ? WHERE job_id = ? AND worker_id = ?;",
+                    (
+                        JobStatus.COMPLETED.value,
+                        saved_art.artifact_id,
+                        now_iso,
+                        job_id,
+                        worker_id,
+                    ),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        return saved_art
+
+    def fail_job(
+        self, job_id: str, worker_id: str, error_msg: str, store=None
+    ) -> Optional[ScientificJob]:
+        """Requeues failed job if retries remain, else moves to terminal FAILED + DLQ."""
+        now_iso = utc_now_iso()
+        if self._pg_engine is not None:
+            with self._pg_engine.begin() as conn:
+                row = conn.execute(
+                    text(
+                        "SELECT workflow_name, attempts, max_retries, payload_json, owner_id, tenant_id "
+                        "FROM biel_jobs WHERE job_id = :jid;"
+                    ),
+                    {"jid": job_id},
+                ).fetchone()
+                if not row:
+                    return None
+                wf, attempts, max_retries, pj, oid, tid = (
+                    row[0],
+                    int(row[1] or 0),
+                    int(row[2] or 2),
+                    row[3],
+                    row[4],
+                    row[5],
+                )
+                if attempts <= max_retries:
+                    conn.execute(
+                        text(
+                            "UPDATE biel_jobs SET status = :q, worker_id = NULL, lease_expires_at = NULL, "
+                            "error = :err, updated_at = :now WHERE job_id = :jid;"
+                        ),
+                        {
+                            "q": JobStatus.QUEUED.value,
+                            "err": error_msg,
+                            "now": now_iso,
+                            "jid": job_id,
+                        },
+                    )
+                    self._push_redis_job(job_id, wf)
+                else:
+                    conn.execute(
+                        text(
+                            "UPDATE biel_jobs SET status = :f, worker_id = NULL, lease_expires_at = NULL, "
+                            "error = :err, updated_at = :now WHERE job_id = :jid;"
+                        ),
+                        {
+                            "f": JobStatus.FAILED.value,
+                            "err": error_msg,
+                            "now": now_iso,
+                            "jid": job_id,
+                        },
+                    )
+                    self._record_dead_letter(
+                        ScientificJob(
+                            job_id=job_id,
+                            workflow_name=wf,
+                            status=JobStatus.FAILED,
+                            payload=json.loads(pj),
+                            error=error_msg,
+                            owner_id=oid,
+                            tenant_id=tid,
+                        ),
+                        attempts,
+                        error_msg,
+                    )
+            return self.get_job(job_id)
+
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_reliability_schema(conn)
+                row = conn.execute(
+                    "SELECT workflow_name, COALESCE(attempts, 0), COALESCE(max_retries, 2), payload_json, owner_id, tenant_id "
+                    "FROM biel_jobs WHERE job_id = ?;",
+                    (job_id,),
+                ).fetchone()
+                if not row:
+                    return None
+                wf, attempts, max_retries, pj, oid, tid = (
+                    row[0],
+                    int(row[1]),
+                    int(row[2]),
+                    row[3],
+                    row[4],
+                    row[5],
+                )
+                requeued = attempts <= max_retries
+                new_status = (
+                    JobStatus.QUEUED.value if requeued else JobStatus.FAILED.value
+                )
+                conn.execute(
+                    "UPDATE biel_jobs SET status = ?, worker_id = NULL, lease_expires_at = NULL, "
+                    "error = ?, updated_at = ? WHERE job_id = ?;",
+                    (new_status, error_msg, now_iso, job_id),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        if requeued:
+            self._push_redis_job(job_id, wf)
+        else:
+            self._record_dead_letter(
+                ScientificJob(
+                    job_id=job_id,
+                    workflow_name=wf,
+                    status=JobStatus.FAILED,
+                    payload=json.loads(pj),
+                    error=error_msg,
+                    owner_id=oid,
+                    tenant_id=tid,
+                ),
+                attempts,
+                error_msg,
+            )
+        return self.get_job(job_id)
+
+    def reclaim_expired_leases(self, requeue: Optional[bool] = None) -> List[str]:
+        should_requeue = self.external_worker_mode if requeue is None else bool(requeue)
         now_iso = utc_now_iso()
         reclaimed: List[str] = []
         if self._pg_engine is not None:
             with self._pg_engine.begin() as conn:
                 rows = conn.execute(
                     text(
-                        "SELECT job_id FROM biel_jobs WHERE status = :st AND lease_expires_at IS NOT NULL AND lease_expires_at < :now;"
+                        "SELECT job_id, workflow_name, COALESCE(attempts, 0), COALESCE(max_retries, 2) "
+                        "FROM biel_jobs WHERE status = :st AND lease_expires_at IS NOT NULL AND lease_expires_at < :now;"
                     ),
                     {"st": JobStatus.RUNNING.value, "now": now_iso},
                 ).fetchall()
-                reclaimed = [r[0] for r in rows]
-                if reclaimed:
-                    conn.execute(
-                        text(
-                            "UPDATE biel_jobs SET status = :failed, error = :err, lease_expires_at = NULL, updated_at = :now WHERE status = :st AND lease_expires_at IS NOT NULL AND lease_expires_at < :now;"
-                        ),
-                        {
-                            "failed": JobStatus.FAILED.value,
-                            "err": "Worker visibility lease expired",
-                            "now": now_iso,
-                            "st": JobStatus.RUNNING.value,
-                        },
-                    )
+                for jid, wf, att, max_r in rows:
+                    reclaimed.append(jid)
+                    if should_requeue and int(att) <= int(max_r):
+                        conn.execute(
+                            text(
+                                "UPDATE biel_jobs SET status = :q, worker_id = NULL, lease_expires_at = NULL, "
+                                "error = :err, updated_at = :now WHERE job_id = :jid;"
+                            ),
+                            {
+                                "q": JobStatus.QUEUED.value,
+                                "err": "Worker visibility lease expired; requeued.",
+                                "now": now_iso,
+                                "jid": jid,
+                            },
+                        )
+                        self._push_redis_job(jid, wf)
+                    else:
+                        conn.execute(
+                            text(
+                                "UPDATE biel_jobs SET status = :failed, worker_id = NULL, lease_expires_at = NULL, "
+                                "error = :err, updated_at = :now WHERE job_id = :jid;"
+                            ),
+                            {
+                                "failed": JobStatus.FAILED.value,
+                                "err": "Worker visibility lease expired",
+                                "now": now_iso,
+                                "jid": jid,
+                            },
+                        )
             return reclaimed
         with self._lock:
             conn = self._connect()
             try:
                 self._ensure_reliability_schema(conn)
-                cur = conn.execute(
-                    "SELECT job_id FROM biel_jobs WHERE status = ? AND lease_expires_at IS NOT NULL AND lease_expires_at < ?;",
+                rows = conn.execute(
+                    "SELECT job_id, workflow_name, COALESCE(attempts, 0), COALESCE(max_retries, 2) "
+                    "FROM biel_jobs WHERE status = ? AND lease_expires_at IS NOT NULL AND lease_expires_at < ?;",
                     (JobStatus.RUNNING.value, now_iso),
-                )
-                reclaimed = [r[0] for r in cur.fetchall()]
+                ).fetchall()
+                to_push: List[tuple] = []
+                for jid, wf, att, max_r in rows:
+                    reclaimed.append(jid)
+                    if should_requeue and int(att) <= int(max_r):
+                        conn.execute(
+                            "UPDATE biel_jobs SET status = ?, worker_id = NULL, lease_expires_at = NULL, "
+                            "error = ?, updated_at = ? WHERE job_id = ?;",
+                            (
+                                JobStatus.QUEUED.value,
+                                "Worker visibility lease expired; requeued.",
+                                now_iso,
+                                jid,
+                            ),
+                        )
+                        to_push.append((jid, wf))
+                    else:
+                        conn.execute(
+                            "UPDATE biel_jobs SET status = ?, worker_id = NULL, lease_expires_at = NULL, "
+                            "error = ?, updated_at = ? WHERE job_id = ?;",
+                            (
+                                JobStatus.FAILED.value,
+                                "Worker visibility lease expired",
+                                now_iso,
+                                jid,
+                            ),
+                        )
                 if reclaimed:
-                    conn.execute(
-                        "UPDATE biel_jobs SET status = ?, error = ?, lease_expires_at = NULL, updated_at = ? WHERE status = ? AND lease_expires_at IS NOT NULL AND lease_expires_at < ?;",
-                        (
-                            JobStatus.FAILED.value,
-                            "Worker visibility lease expired",
-                            now_iso,
-                            JobStatus.RUNNING.value,
-                            now_iso,
-                        ),
-                    )
                     conn.commit()
             finally:
                 conn.close()
+        for jid, wf in to_push:
+            self._push_redis_job(jid, wf)
         return reclaimed
 
     def get_job(self, job_id: str) -> Optional[ScientificJob]:
+        cols = "job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error, owner_id, tenant_id, worker_id"
         if self._pg_engine is not None:
             with self._pg_engine.connect() as conn:
                 row = conn.execute(
-                    text(
-                        "SELECT job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error FROM biel_jobs WHERE job_id = :jid;"
-                    ),
+                    text(f"SELECT {cols} FROM biel_jobs WHERE job_id = :jid;"),
                     {"jid": job_id},
                 ).fetchone()
                 return self._row_to_job(row) if row else None
         with self._lock:
             conn = self._connect()
             try:
+                self._ensure_reliability_schema(conn)
                 cur = conn.execute(
-                    "SELECT job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error FROM biel_jobs WHERE job_id = ?;",
-                    (job_id,),
+                    f"SELECT {cols} FROM biel_jobs WHERE job_id = ?;", (job_id,)
                 )
                 row = cur.fetchone()
                 return self._row_to_job(row) if row else None
@@ -588,11 +1083,12 @@ class JobManager:
                 conn.close()
 
     def list_jobs(self, limit: int = 50) -> List[ScientificJob]:
+        cols = "job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error, owner_id, tenant_id, worker_id"
         if self._pg_engine is not None:
             with self._pg_engine.connect() as conn:
                 rows = conn.execute(
                     text(
-                        "SELECT job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error FROM biel_jobs ORDER BY created_at DESC LIMIT :lim;"
+                        f"SELECT {cols} FROM biel_jobs ORDER BY created_at DESC LIMIT :lim;"
                     ),
                     {"lim": int(limit)},
                 ).fetchall()
@@ -600,8 +1096,9 @@ class JobManager:
         with self._lock:
             conn = self._connect()
             try:
+                self._ensure_reliability_schema(conn)
                 cur = conn.execute(
-                    "SELECT job_id, workflow_name, status, progress, created_at, updated_at, payload_json, artifact_id, error FROM biel_jobs ORDER BY created_at DESC LIMIT ?;",
+                    f"SELECT {cols} FROM biel_jobs ORDER BY created_at DESC LIMIT ?;",
                     (int(limit),),
                 )
                 return [self._row_to_job(r) for r in cur.fetchall()]

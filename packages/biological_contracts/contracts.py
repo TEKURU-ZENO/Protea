@@ -257,6 +257,9 @@ class ScientificJob(BaseModel):
     payload: Dict[str, Any] = Field(default_factory=dict)
     artifact_id: Optional[str] = None
     error: Optional[str] = None
+    owner_id: Optional[str] = None
+    tenant_id: Optional[str] = None
+    worker_id: Optional[str] = None
 
 
 class ScientificArtifact(BaseModel):
@@ -271,6 +274,8 @@ class ScientificArtifact(BaseModel):
     summary: str
     payload: Dict[str, Any]
     provenance: ProvenanceEnvelope
+    owner_id: Optional[str] = None
+    tenant_id: Optional[str] = None
 
 
 def build_provenance_envelope(

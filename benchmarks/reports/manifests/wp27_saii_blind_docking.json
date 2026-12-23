@@ -1,0 +1,29 @@
+{
+  "schema_version": "protea.benchmark_manifest.v1",
+  "benchmark_id": "wp27_saii_blind_docking",
+  "recorded_at_utc": "2026-12-22T19:09:20.896494+00:00",
+  "report": {
+    "path": "benchmarks/reports/wp27_saii_blind_docking.json",
+    "sha256": "e3a474b7b2248ec8136b6ae62c2e8c0cf99afb24825cce3882ce33d849eb9026"
+  },
+  "predictions": [
+    {
+      "path": "benchmarks/reports/predictions/wp27_saii_blind_docking_predictions.jsonl.gz",
+      "sha256": "d3b509ee1eade6a0389a0fcb0d777e34c654399badb3eda294ec922e84cad41b"
+    }
+  ],
+  "splits": [],
+  "checkpoints": [
+    {
+      "path": "models/checkpoints/saii_v2_egnn.pt",
+      "sha256": "575b3c06aee3a17636ac1195cd449c2236e24990ea082ac8de2bc918e3bf7648"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "datasets/provenance/external_sources_manifest.json",
+      "sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87"
+    }
+  ],
+  "metadata": {}
+}

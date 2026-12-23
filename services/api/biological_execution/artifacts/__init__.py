@@ -14,9 +14,11 @@ class ArtifactStore:
     """Persists content-addressed ScientificArtifact records with SHA-256 verification."""
 
     def __init__(
-        self, base_dir: str = "data/artifacts/runs", bucket: str = "protea-artifacts"
+        self, base_dir: Optional[str] = None, bucket: str = "protea-artifacts"
     ):
-        self.base_dir = base_dir
+        self.base_dir = base_dir or os.getenv(
+            "BIEL_ARTIFACTS_DIR", "data/artifacts/runs"
+        )
         self.bucket = bucket
         self._lock = threading.Lock()
         self._memory: Dict[str, ScientificArtifact] = {}
@@ -122,6 +124,8 @@ class ArtifactStore:
                         "trace_id": art.provenance.trace_id,
                         "evidence_class": art.provenance.evidence_class.value,
                         "content_sha256": art.provenance.content_sha256,
+                        "owner_id": art.owner_id,
+                        "tenant_id": art.tenant_id,
                     }
                 )
         return summaries

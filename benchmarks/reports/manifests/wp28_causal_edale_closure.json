@@ -1,0 +1,33 @@
+{
+  "schema_version": "protea.benchmark_manifest.v1",
+  "benchmark_id": "wp28_causal_edale_closure",
+  "recorded_at_utc": "2026-12-22T19:09:20.935304+00:00",
+  "report": {
+    "path": "benchmarks/reports/wp28_causal_edale_closure.json",
+    "sha256": "7bd19797b3abb607a54bba15893ca5050b089875037eac07f41e7ad7ea8cfe76"
+  },
+  "predictions": [
+    {
+      "path": "benchmarks/reports/predictions/wp28_causal_edale_closure_predictions.jsonl.gz",
+      "sha256": "1d27050ca9eec55b0cc591102182f660f13bb9bfb291b194cc7d7af14ccd189f"
+    }
+  ],
+  "splits": [],
+  "checkpoints": [
+    {
+      "path": "models/checkpoints/caie_context_mlp_v2.pt",
+      "sha256": "1cfb65bdfe1f7eed8399bd98728804d5fb524c675fdb763dc9d761bd48e62ec0"
+    },
+    {
+      "path": "models/checkpoints/sbi_temporal_v1.pt",
+      "sha256": "c053163d9146dba5db9406804f2ef6011f8de5646156ab48324e0aa00ed06612"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424"
+    }
+  ],
+  "metadata": {}
+}

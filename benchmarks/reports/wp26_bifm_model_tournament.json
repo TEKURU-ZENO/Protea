@@ -1,0 +1,531 @@
+{
+  "wp": "WP-26",
+  "title": "UnifiedBIFM Performance, Graph Neighborhood & External Calibration Closure",
+  "frozen_split_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+  "seeds": [42, 1337, 2025],
+  "human_family_disjoint_tournament": {
+    "wp15_triple_seq_dom_ctx_mlp": {
+      "auroc_mean": 0.8946,
+      "auroc_std": 0.0071,
+      "auprc_mean": 0.9056,
+      "ece_mean": 0.0429,
+      "brier_mean": 0.1333,
+      "seed42_protein_block_ci_95": {
+        "auroc": {
+          "low": 0.8582,
+          "high": 0.9135
+        },
+        "auprc": {
+          "low": 0.8706,
+          "high": 0.927
+        },
+        "n_unique_blocks": 355
+      },
+      "paired_block_delta_vs_triple_mlp": {
+        "delta_auroc": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "one_sided_p_approx": 1.0,
+        "n_unique_blocks": 355
+      },
+      "per_seed": [
+        {
+          "auroc": 0.8868,
+          "auprc": 0.9003,
+          "mcc": 0.6096,
+          "f1": 0.7941,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1373,
+          "log_loss": 0.4264,
+          "ece": 0.0402,
+          "calibration_slope": 1.0395,
+          "calibration_intercept": 0.2855,
+          "temperature": 2.0556,
+          "seed": 42
+        },
+        {
+          "auroc": 0.9039,
+          "auprc": 0.9118,
+          "mcc": 0.6278,
+          "f1": 0.8039,
+          "precision_at_10pct": 0.9955,
+          "recall_at_10pct": 0.1989,
+          "brier_score": 0.1267,
+          "log_loss": 0.3934,
+          "ece": 0.0285,
+          "calibration_slope": 1.0844,
+          "calibration_intercept": 0.2399,
+          "temperature": 2.091,
+          "seed": 1337
+        },
+        {
+          "auroc": 0.8931,
+          "auprc": 0.9046,
+          "mcc": 0.6192,
+          "f1": 0.7899,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1359,
+          "log_loss": 0.4227,
+          "ece": 0.0599,
+          "calibration_slope": 1.0451,
+          "calibration_intercept": 0.4675,
+          "temperature": 1.8387,
+          "seed": 2025
+        }
+      ]
+    },
+    "wp26_v4_evidence_gated_moe": {
+      "auroc_mean": 0.8788,
+      "auroc_std": 0.0006,
+      "auprc_mean": 0.8908,
+      "ece_mean": 0.0314,
+      "brier_mean": 0.1423,
+      "seed42_protein_block_ci_95": {
+        "auroc": {
+          "low": 0.8569,
+          "high": 0.9024
+        },
+        "auprc": {
+          "low": 0.8639,
+          "high": 0.9171
+        },
+        "n_unique_blocks": 355
+      },
+      "paired_block_delta_vs_triple_mlp": {
+        "delta_auroc": -0.0081,
+        "ci_95_low": -0.0306,
+        "ci_95_high": 0.0148,
+        "one_sided_p_approx": 0.26,
+        "n_unique_blocks": 355
+      },
+      "per_seed": [
+        {
+          "auroc": 0.8787,
+          "auprc": 0.8893,
+          "mcc": 0.5888,
+          "f1": 0.7945,
+          "precision_at_10pct": 0.9978,
+          "recall_at_10pct": 0.1994,
+          "brier_score": 0.1428,
+          "log_loss": 0.4323,
+          "ece": 0.0278,
+          "calibration_slope": 0.9313,
+          "calibration_intercept": -0.0031,
+          "seed": 42
+        },
+        {
+          "auroc": 0.8781,
+          "auprc": 0.8937,
+          "mcc": 0.6067,
+          "f1": 0.7881,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1421,
+          "log_loss": 0.4441,
+          "ece": 0.0444,
+          "calibration_slope": 0.9306,
+          "calibration_intercept": 0.2964,
+          "seed": 1337
+        },
+        {
+          "auroc": 0.8795,
+          "auprc": 0.8893,
+          "mcc": 0.5612,
+          "f1": 0.7845,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1421,
+          "log_loss": 0.4315,
+          "ece": 0.0221,
+          "calibration_slope": 1.0417,
+          "calibration_intercept": -0.1063,
+          "seed": 2025
+        }
+      ]
+    },
+    "wp26_v4_uniform_mean_gate": {
+      "auroc_mean": 0.8758,
+      "auroc_std": 0.0055,
+      "auprc_mean": 0.8851,
+      "ece_mean": 0.036,
+      "brier_mean": 0.145,
+      "seed42_protein_block_ci_95": {
+        "auroc": {
+          "low": 0.8568,
+          "high": 0.9004
+        },
+        "auprc": {
+          "low": 0.862,
+          "high": 0.9128
+        },
+        "n_unique_blocks": 355
+      },
+      "paired_block_delta_vs_triple_mlp": {
+        "delta_auroc": -0.0089,
+        "ci_95_low": -0.0273,
+        "ci_95_high": 0.0111,
+        "one_sided_p_approx": 0.196,
+        "n_unique_blocks": 355
+      },
+      "per_seed": [
+        {
+          "auroc": 0.8779,
+          "auprc": 0.8895,
+          "mcc": 0.5865,
+          "f1": 0.7856,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1439,
+          "log_loss": 0.4395,
+          "ece": 0.0339,
+          "calibration_slope": 0.9051,
+          "calibration_intercept": 0.1675,
+          "seed": 42
+        },
+        {
+          "auroc": 0.8683,
+          "auprc": 0.8768,
+          "mcc": 0.5637,
+          "f1": 0.7785,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1497,
+          "log_loss": 0.4545,
+          "ece": 0.0411,
+          "calibration_slope": 0.8872,
+          "calibration_intercept": 0.1213,
+          "seed": 1337
+        },
+        {
+          "auroc": 0.8813,
+          "auprc": 0.8889,
+          "mcc": 0.5861,
+          "f1": 0.7942,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1413,
+          "log_loss": 0.4315,
+          "ece": 0.033,
+          "calibration_slope": 1.0131,
+          "calibration_intercept": 0.0077,
+          "seed": 2025
+        }
+      ]
+    },
+    "wp26_v4_no_synergy_head": {
+      "auroc_mean": 0.8719,
+      "auroc_std": 0.0042,
+      "auprc_mean": 0.8882,
+      "ece_mean": 0.0264,
+      "brier_mean": 0.1449,
+      "seed42_protein_block_ci_95": {
+        "auroc": {
+          "low": 0.8434,
+          "high": 0.8968
+        },
+        "auprc": {
+          "low": 0.8607,
+          "high": 0.9144
+        },
+        "n_unique_blocks": 355
+      },
+      "paired_block_delta_vs_triple_mlp": {
+        "delta_auroc": -0.0177,
+        "ci_95_low": -0.0401,
+        "ci_95_high": 0.0078,
+        "one_sided_p_approx": 0.072,
+        "n_unique_blocks": 355
+      },
+      "per_seed": [
+        {
+          "auroc": 0.8691,
+          "auprc": 0.886,
+          "mcc": 0.5846,
+          "f1": 0.7849,
+          "precision_at_10pct": 0.9978,
+          "recall_at_10pct": 0.1994,
+          "brier_score": 0.1466,
+          "log_loss": 0.4487,
+          "ece": 0.0289,
+          "calibration_slope": 0.957,
+          "calibration_intercept": 0.099,
+          "seed": 42
+        },
+        {
+          "auroc": 0.8778,
+          "auprc": 0.8955,
+          "mcc": 0.5975,
+          "f1": 0.7932,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1411,
+          "log_loss": 0.4376,
+          "ece": 0.0303,
+          "calibration_slope": 0.961,
+          "calibration_intercept": 0.1133,
+          "seed": 1337
+        },
+        {
+          "auroc": 0.8688,
+          "auprc": 0.8832,
+          "mcc": 0.5725,
+          "f1": 0.7809,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1469,
+          "log_loss": 0.4526,
+          "ece": 0.0199,
+          "calibration_slope": 1.0342,
+          "calibration_intercept": 0.0536,
+          "seed": 2025
+        }
+      ]
+    },
+    "wp26_v4_force_coldstart_graph": {
+      "auroc_mean": 0.878,
+      "auroc_std": 0.0008,
+      "auprc_mean": 0.8909,
+      "ece_mean": 0.0368,
+      "brier_mean": 0.1429,
+      "seed42_protein_block_ci_95": {
+        "auroc": {
+          "low": 0.8563,
+          "high": 0.9005
+        },
+        "auprc": {
+          "low": 0.8623,
+          "high": 0.9139
+        },
+        "n_unique_blocks": 355
+      },
+      "paired_block_delta_vs_triple_mlp": {
+        "delta_auroc": -0.0097,
+        "ci_95_low": -0.032,
+        "ci_95_high": 0.0134,
+        "one_sided_p_approx": 0.224,
+        "n_unique_blocks": 355
+      },
+      "per_seed": [
+        {
+          "auroc": 0.8771,
+          "auprc": 0.888,
+          "mcc": 0.5802,
+          "f1": 0.7961,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1452,
+          "log_loss": 0.4382,
+          "ece": 0.0449,
+          "calibration_slope": 0.9247,
+          "calibration_intercept": -0.1306,
+          "seed": 42
+        },
+        {
+          "auroc": 0.8779,
+          "auprc": 0.8948,
+          "mcc": 0.6039,
+          "f1": 0.7944,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1413,
+          "log_loss": 0.4432,
+          "ece": 0.0424,
+          "calibration_slope": 0.9115,
+          "calibration_intercept": 0.2224,
+          "seed": 1337
+        },
+        {
+          "auroc": 0.879,
+          "auprc": 0.8899,
+          "mcc": 0.5622,
+          "f1": 0.7836,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1423,
+          "log_loss": 0.4314,
+          "ece": 0.0231,
+          "calibration_slope": 1.0309,
+          "calibration_intercept": -0.0994,
+          "seed": 2025
+        }
+      ]
+    },
+    "wp26_specialist_val_stack": {
+      "auroc_mean": 0.8811,
+      "auroc_std": 0.0012,
+      "auprc_mean": 0.8913,
+      "ece_mean": 0.0421,
+      "brier_mean": 0.1419,
+      "seed42_protein_block_ci_95": {
+        "auroc": {
+          "low": 0.8588,
+          "high": 0.9027
+        },
+        "auprc": {
+          "low": 0.8645,
+          "high": 0.9157
+        },
+        "n_unique_blocks": 355
+      },
+      "paired_block_delta_vs_triple_mlp": {
+        "delta_auroc": -0.007,
+        "ci_95_low": -0.0298,
+        "ci_95_high": 0.0153,
+        "one_sided_p_approx": 0.296,
+        "n_unique_blocks": 355
+      },
+      "per_seed": [
+        {
+          "auroc": 0.8799,
+          "auprc": 0.8899,
+          "mcc": 0.5941,
+          "f1": 0.7977,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1437,
+          "log_loss": 0.4427,
+          "ece": 0.0446,
+          "calibration_slope": 0.9391,
+          "calibration_intercept": 0.013,
+          "seed": 42,
+          "triple_plus_v4_blend_auroc": 0.906
+        },
+        {
+          "auroc": 0.8806,
+          "auprc": 0.8935,
+          "mcc": 0.6038,
+          "f1": 0.7922,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1408,
+          "log_loss": 0.4389,
+          "ece": 0.0434,
+          "calibration_slope": 0.9306,
+          "calibration_intercept": 0.1684,
+          "seed": 1337,
+          "triple_plus_v4_blend_auroc": 0.9096
+        },
+        {
+          "auroc": 0.8827,
+          "auprc": 0.8904,
+          "mcc": 0.5724,
+          "f1": 0.7846,
+          "precision_at_10pct": 0.9978,
+          "recall_at_10pct": 0.1994,
+          "brier_score": 0.1412,
+          "log_loss": 0.435,
+          "ece": 0.0383,
+          "calibration_slope": 1.041,
+          "calibration_intercept": 0.1152,
+          "seed": 2025,
+          "triple_plus_v4_blend_auroc": 0.9094
+        }
+      ]
+    },
+    "wp26_triple_plus_v4_50_50_seed42": {
+      "auroc": 0.906,
+      "auprc": 0.9182,
+      "mcc": 0.6365,
+      "f1": 0.809,
+      "precision_at_10pct": 1.0,
+      "recall_at_10pct": 0.1998,
+      "brier_score": 0.1265,
+      "log_loss": 0.3951,
+      "ece": 0.0461,
+      "calibration_slope": 1.3773,
+      "calibration_intercept": 0.1943,
+      "paired_block_delta_vs_triple_mlp": {
+        "delta_auroc": 0.0192,
+        "ci_95_low": 0.0084,
+        "ci_95_high": 0.0317,
+        "one_sided_p_approx": 0.0001,
+        "n_unique_blocks": 355
+      }
+    }
+  },
+  "graph_coldstart_vs_observed_neighborhood": {
+    "heldout_eval_pairs": 3146,
+    "observed_neighborhood_edges_injected": 674,
+    "coldstart_deg0_graphsage_auroc": 0.5908,
+    "observed_30pct_neighborhood_graphsage_auroc": 0.5686
+  },
+  "external_calibration_split_validation": {
+    "bioplex_293t_calib_n": 1796,
+    "bioplex_293t_untouched_test_n": 1796,
+    "untouched_293t_test_unadjusted": {
+      "auroc": 0.6184,
+      "auprc": 0.6129,
+      "mcc": 0.1321,
+      "f1": 0.4186,
+      "precision_at_10pct": 0.7444,
+      "recall_at_10pct": 0.1509,
+      "brier_score": 0.2976,
+      "log_loss": 0.9196,
+      "ece": 0.2245,
+      "calibration_slope": 0.25,
+      "calibration_intercept": 0.2723
+    },
+    "untouched_293t_test_platt_from_calib": {
+      "auroc": 0.6184,
+      "auprc": 0.6129,
+      "mcc": 0.151,
+      "f1": 0.5824,
+      "precision_at_10pct": 0.7444,
+      "recall_at_10pct": 0.1509,
+      "brier_score": 0.2395,
+      "log_loss": 0.6716,
+      "ece": 0.0465,
+      "calibration_slope": 0.7686,
+      "calibration_intercept": -0.0197
+    },
+    "untouched_293t_test_isotonic_from_calib": {
+      "auroc": 0.6227,
+      "auprc": 0.5972,
+      "mcc": 0.2118,
+      "f1": 0.6379,
+      "precision_at_10pct": 0.7167,
+      "recall_at_10pct": 0.1453,
+      "brier_score": 0.2384,
+      "log_loss": 0.6885,
+      "ece": 0.0253,
+      "calibration_slope": 0.4506,
+      "calibration_intercept": -0.0042
+    },
+    "untouched_hct116_unadjusted": {
+      "auroc": 0.6614,
+      "auprc": 0.6692,
+      "mcc": 0.204,
+      "f1": 0.4741,
+      "precision_at_10pct": 0.8323,
+      "recall_at_10pct": 0.1665,
+      "brier_score": 0.276,
+      "log_loss": 0.8374,
+      "ece": 0.1961,
+      "calibration_slope": 0.3514,
+      "calibration_intercept": 0.37
+    },
+    "untouched_hct116_platt_from_293t_calib": {
+      "auroc": 0.6614,
+      "auprc": 0.6692,
+      "mcc": 0.2149,
+      "f1": 0.6222,
+      "precision_at_10pct": 0.8323,
+      "recall_at_10pct": 0.1665,
+      "brier_score": 0.229,
+      "log_loss": 0.649,
+      "ece": 0.0343,
+      "calibration_slope": 1.0802,
+      "calibration_intercept": -0.0406
+    },
+    "negative_sampling_sensitivity_293t": {
+      "degree_matched_hard_auroc": 0.6359,
+      "uniform_random_neg_auroc": 0.6293
+    }
+  },
+  "predictions_path": "benchmarks/reports/predictions/wp26_bifm_model_tournament_predictions.jsonl.gz",
+  "predictions_sha256": "6ddd061cf2a5ca7968bdc98fd40373c75134a19588072d3263c12fc0bea0564f",
+  "prediction_rows": 4494,
+  "elapsed_seconds": 820.04
+}
