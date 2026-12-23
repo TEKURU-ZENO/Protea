@@ -80,4 +80,9 @@ __all__ = [
     "BenchmarkManifestRecord",
     "compute_content_sha256",
     "build_provenance_envelope",
+    "RELEASE_CANDIDATE_ID",
+    "RESEARCH_MATURITY_LEVEL",
 ]
+
+RELEASE_CANDIDATE_ID = "protea-v2.0.0-l2-rc1"
+RESEARCH_MATURITY_LEVEL = "L2"

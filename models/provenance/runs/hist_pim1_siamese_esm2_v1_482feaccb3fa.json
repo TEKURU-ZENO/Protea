@@ -1,0 +1,92 @@
+{
+  "schema_version": "protea.training_run.v1",
+  "run_id": "hist_pim1_siamese_esm2_v1_482feaccb3fa",
+  "model_id": "pim1_siamese_esm2_v1",
+  "model_version": "1.0.0",
+  "architecture": "SiamesePairESM2 (640 -> 256 -> 128 + Hadamard/Diff/Mean MLP)",
+  "classification": "reproducible_with_limitations",
+  "recorded_at_utc": "2026-12-23T04:40:09.338300+00:00",
+  "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194",
+  "working_tree_dirty": false,
+  "training_script": "training/ppi/train_pim1.py",
+  "command_line": "python training/ppi/train_pim1.py [reconstructed historical pre-WP33 run]",
+  "seed": 42,
+  "duration_seconds": 0.0,
+  "hyperparameters": {
+    "reconstructed_from_checkpoint": true,
+    "in_dim": 640,
+    "proj_dim": 128,
+    "temperature": 2.439210017488467
+  },
+  "config_sha256": "a230611701c04f9ff5dbe035a0f41f42db67faa00e2740290043542c5b2b13ff",
+  "checkpoint": {
+    "path": "models/checkpoints/pim1_siamese_esm2_v1.pt",
+    "sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4",
+    "exists": true
+  },
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "exists": true
+    }
+  ],
+  "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+      "exists": true
+    }
+  ],
+  "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+  "software_versions": {
+    "python": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.8.0",
+    "torch": "2.14.1+cu130",
+    "torch_geometric": "2.7.0",
+    "xgboost": "3.2.0"
+  },
+  "hardware_metadata": {
+    "machine": "AMD64",
+    "processor": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "device_count": 1
+  },
+  "metrics": {
+    "family_disjoint_auroc": 0.8412,
+    "mouse_zero_shot_auroc": 0.7389,
+    "yeast_zero_shot_auroc": 0.7222,
+    "metrics": {
+      "auroc": 0.8412,
+      "auprc": 0.8293,
+      "mcc": 0.5221,
+      "f1": 0.7641,
+      "precision_at_10pct": 0.9089,
+      "recall_at_10pct": 0.1819,
+      "brier_score": 0.179,
+      "log_loss": 0.5397,
+      "ece": 0.1175,
+      "calibration_slope": 2.2381,
+      "calibration_intercept": 0.0652,
+      "temperature": 2.4392,
+      "ci_95": {
+        "auroc": {
+          "low": 0.8303,
+          "high": 0.8511
+        },
+        "auprc": {
+          "low": 0.8175,
+          "high": 0.8405
+        }
+      }
+    }
+  },
+  "notes": "Historical pre-WP33 checkpoint; provenance reconstructed retrospectively from tracked training script, embedded checkpoint metadata, and historical git commit history rather than recorded live at training time.",
+  "run_record_sha256": "58560dab818ce0cd1371a2f611d83d83e72cecaac6d03015d8ef15db68238a23"
+}

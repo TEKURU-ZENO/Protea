@@ -5,7 +5,7 @@
   "checkpoint_path": "models/checkpoints/pim1_siamese_esm2_v1.pt",
   "checkpoint_sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4",
   "training_dataset": "STRING v12.0 Human (Sequence-Cluster Disjoint + Degree-Matched Negatives)",
-  "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+  "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
   "architecture": "SiamesePairESM2 (640 -> 256 -> 128 + Hadamard/Diff/Mean MLP)",
   "calibration_method": "validation_temperature_scaling (T=2.4392)",
   "primary_split": "sequence_cluster_disjoint + degree_matched_hard_negatives",
@@ -96,6 +96,10 @@
     "Cross-species zero-shot performance decreases across distant orthologs (Mouse/Yeast)."
   ],
   "canonical_registry_version": "2.1.0",
-  "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
-  "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194"
+  "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+  "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194",
+  "training_run_id": "hist_pim1_siamese_esm2_v1_482feaccb3fa",
+  "training_script": "training/ppi/train_pim1.py",
+  "config_sha256": "a230611701c04f9ff5dbe035a0f41f42db67faa00e2740290043542c5b2b13ff",
+  "provenance_classification": "reproducible_with_limitations"
 }

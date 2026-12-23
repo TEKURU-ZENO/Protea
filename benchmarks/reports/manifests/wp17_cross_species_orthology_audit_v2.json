@@ -1,0 +1,72 @@
+{
+  "schema_version": "protea.benchmark_manifest.v2",
+  "benchmark_id": "wp17_cross_species_orthology_audit",
+  "manifest_version": 2,
+  "recorded_at_utc": "2026-12-23T04:36:54.365985+00:00",
+  "dataset_ids": [
+    "string_v12_human_2000_manifest",
+    "string_v12_mouse_1000_manifest",
+    "string_v12_yeast_1000_manifest"
+  ],
+  "split_ids": [
+    "frozen_wp14_human_family_disjoint",
+    "frozen_wp14_cross_species_eval"
+  ],
+  "report": {
+    "path": "benchmarks/reports/wp17_cross_species_orthology_audit.json",
+    "sha256": "60d088562897325cc2d338c5d10b54066dc6d58b1ba7f8eb4b63a40a58cd9699"
+  },
+  "predictions": [
+    {
+      "path": "benchmarks/reports/predictions/wp17_cross_species_orthology_audit_predictions.jsonl.gz",
+      "sha256": "2129076280df4c3df5ae92c3dc5fdba2da4880756d3f14cd3a950da10cb728d4"
+    }
+  ],
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639"
+    },
+    {
+      "path": "datasets/manifests/frozen_wp14_cross_species_eval.json",
+      "sha256": "c142258e21b5a01e5e032c662bfe38c5451d835236aba55affc09647006df07a"
+    }
+  ],
+  "checkpoints": [
+    {
+      "path": "models/checkpoints/unified_bifm_v3.pt",
+      "sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3"
+    },
+    {
+      "path": "models/checkpoints/pim1_v2_ensemble.pt",
+      "sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47"
+    },
+    {
+      "path": "models/checkpoints/pim1_siamese_esm2_v1.pt",
+      "sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424"
+    },
+    {
+      "path": "datasets/manifests/string_v12_mouse_1000_manifest.json",
+      "sha256": "37623fa3e2d30acb7fdb5c87590f3559dedd1569435ce52b4898947d4ff82bf2"
+    },
+    {
+      "path": "datasets/manifests/string_v12_yeast_1000_manifest.json",
+      "sha256": "39be40de91ec83a6ebfa4a0057fcf58a4c9ac7ec5803ede4230e6f3463b12f14"
+    }
+  ],
+  "metadata": {
+    "wp32_prediction_export": true,
+    "row_count": 12000
+  },
+  "supersedes": {
+    "path": "benchmarks/reports/manifests/wp17_cross_species_orthology_audit.json",
+    "sha256": "e7356353a3c6ea84816f10dd738edd04f0e192f0262428f628b2c0f3089aff4f"
+  },
+  "manifest_content_sha256": "d62dfc64d8a6ce36f2eb8b0341e39dfa7c58bcdfb8fe29849d1b28b9bde7f1a5"
+}

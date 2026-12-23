@@ -5,9 +5,9 @@
   "architecture": "PIM1v2_BilinearSwiGLU_CrossAttn_MetaEnsemble",
   "checkpoint_path": "models/checkpoints/pim1_v2_ensemble.pt",
   "checkpoint_sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47",
-  "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+  "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
   "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
-  "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+  "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
   "training_dataset": "STRING v12.0 Human Pure Sequence (Frozen WP-14 Family-Disjoint)",
   "maturity_level": "L2",
   "status": "PROVISIONAL_L2",
@@ -21,5 +21,9 @@
     "human_family_disjoint_ece_3seed_mean": 0.032,
     "bioplex_293t_swiglu_zero_shot_auroc": 0.5984,
     "yeast_swiglu_zero_shot_auroc": 0.7421
-  }
+  },
+  "training_run_id": "hist_pim1_v2_ensemble_2e889de28be8",
+  "training_script": "training/ppi/train_pim1_v2.py",
+  "config_sha256": "f686541d68ae1b170041eca8936b8adeba005af375111af818dffc252b632f06",
+  "provenance_classification": "reproducible_with_limitations"
 }

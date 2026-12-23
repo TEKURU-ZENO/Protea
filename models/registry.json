@@ -1,7 +1,7 @@
 {
   "registry_version": "2.1.0",
   "canonical_source": "ai/bifm/canonical_registry.py",
-  "updated_at_utc": "2026-12-22T18:56:46.511353+00:00",
+  "updated_at_utc": "2026-12-23T04:40:20.295065+00:00",
   "models": {
     "graphsage_string_v1": {
       "model_id": "graphsage_string_v1",
@@ -29,8 +29,12 @@
       ],
       "checkpoint_sha256": "a11b1ee3e4a215f4922b6d373b968ac24d7b7b0689294152f62bc0da1ca805c6",
       "checkpoint_exists": true,
-      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
-      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_run_id": "hist_graphsage_string_v1_a11b1ee3e4a2",
+      "training_script": "training/bifm/train_unified_bifm.py",
+      "config_sha256": "3b30c505ddd1ff2073a357ba777ca618c99a5648a275a0fa04c0e699290f700a",
+      "provenance_classification": "reproducible_with_limitations",
+      "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
       "training_commit_sha": "7adcf122a751d77acc84d3f284de345983481550"
     },
     "unified_bifm_v1": {
@@ -58,9 +62,13 @@
       ],
       "checkpoint_sha256": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665",
       "checkpoint_exists": true,
-      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
-      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
-      "training_commit_sha": "25a25c69cceb4e6a5cf04e9e01aff7954f7963d8"
+      "training_run_id": "hist_unified_bifm_v1_365827afba2f",
+      "training_script": "training/bifm/train_unified_bifm.py",
+      "config_sha256": "2fc5387b03f8722584d139b1139b22229c56356f0b8c3f1654aa305857391473",
+      "provenance_classification": "reproducible_with_limitations",
+      "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+      "training_commit_sha": "410ef1871968b596d2a9485dd86f30f9e1034740"
     },
     "unified_bifm_v3": {
       "model_id": "unified_bifm_v3",
@@ -89,8 +97,12 @@
       ],
       "checkpoint_sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
       "checkpoint_exists": true,
-      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
-      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_run_id": "hist_unified_bifm_v3_651ab0af5213",
+      "training_script": "training/bifm/train_unified_bifm.py",
+      "config_sha256": "f485f48fbd59e4e1fde5b6929630b47cfce0052ddaa9ad6608779c84b5696048",
+      "provenance_classification": "reproducible_with_limitations",
+      "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
       "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee"
     },
     "pim1_siamese_esm2_v1": {
@@ -118,8 +130,12 @@
       ],
       "checkpoint_sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4",
       "checkpoint_exists": true,
-      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
-      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_run_id": "hist_pim1_siamese_esm2_v1_482feaccb3fa",
+      "training_script": "training/ppi/train_pim1.py",
+      "config_sha256": "a230611701c04f9ff5dbe035a0f41f42db67faa00e2740290043542c5b2b13ff",
+      "provenance_classification": "reproducible_with_limitations",
+      "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
       "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194"
     },
     "pim1_cross_attn_v1": {
@@ -144,8 +160,12 @@
       ],
       "checkpoint_sha256": "b81a188701fa9690e05db543f57a2262ab9a4bf3a2de43a8bbb183079e2e860c",
       "checkpoint_exists": true,
-      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
-      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_run_id": "hist_pim1_cross_attn_v1_b81a188701fa",
+      "training_script": "training/ppi/train_pim1.py",
+      "config_sha256": "c14e4257db068843c82250c83fb019bd52a240fd41df8c25b2f126eb91d4902a",
+      "provenance_classification": "reproducible_with_limitations",
+      "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
       "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194"
     },
     "pim5_affinity_v1": {
@@ -171,6 +191,10 @@
       ],
       "checkpoint_sha256": "dc6c58cf35fc8a09b75f867f8174fd6e82b549ee1e81ab2b5ead26b4b6390960",
       "checkpoint_exists": true,
+      "training_run_id": "hist_pim5_affinity_v1_dc6c58cf35fc",
+      "training_script": "training/structure/train_pim_phase3_4.py",
+      "config_sha256": "34968812c238128bf67398dbbbbe453c697a2da0b3d9b18aa02434cbe121ee17",
+      "provenance_classification": "reproducible_with_limitations",
       "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
       "split_manifest_sha256": "d31b43b76b2f5c0f6f05d29a9c053dcfcaf5a1880141ecbabaecbceaf026ce28",
       "training_commit_sha": "9ebfe4bb2bd0d155bb4742acc41d6d4e85822306"
@@ -198,6 +222,10 @@
       ],
       "checkpoint_sha256": "20068a1645f7a2007d1b9e0da102938ff388c0e6084fa995639c809a63821258",
       "checkpoint_exists": true,
+      "training_run_id": "hist_pim7_rewiring_v1_20068a1645f7",
+      "training_script": "training/structure/train_pim_phase3_4.py",
+      "config_sha256": "4d6f12d9700ce1f5450d22e4a594a31889823bbe5afa773514681b7171a2e4af",
+      "provenance_classification": "reproducible_with_limitations",
       "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
       "split_manifest_sha256": "d31b43b76b2f5c0f6f05d29a9c053dcfcaf5a1880141ecbabaecbceaf026ce28",
       "training_commit_sha": "9ebfe4bb2bd0d155bb4742acc41d6d4e85822306"
@@ -225,6 +253,10 @@
       ],
       "checkpoint_sha256": "1cfb65bdfe1f7eed8399bd98728804d5fb524c675fdb763dc9d761bd48e62ec0",
       "checkpoint_exists": true,
+      "training_run_id": "hist_caie_context_mlp_v2_1cfb65bdfe1f",
+      "training_script": "training/context/train_phases_5_6_7.py",
+      "config_sha256": "e150f225c08fa90a5a7bc8ef5c3d735a840a1cac4a6c42206a784ea1380d4d45",
+      "provenance_classification": "reproducible_with_limitations",
       "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
       "split_manifest_sha256": "26b53d559dc3dbe8a6b270cc940719fe9c071c11aba1830d2b067cb07638a5bd",
       "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a"
@@ -250,6 +282,10 @@
       ],
       "checkpoint_sha256": "c053163d9146dba5db9406804f2ef6011f8de5646156ab48324e0aa00ed06612",
       "checkpoint_exists": true,
+      "training_run_id": "hist_sbi_temporal_v1_c053163d9146",
+      "training_script": "training/context/train_phases_5_6_7.py",
+      "config_sha256": "8a3e9d32b559bb9af26265e0dc9d670b748f3ddd9ef2048592d3cb4e13673653",
+      "provenance_classification": "reproducible_with_limitations",
       "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
       "split_manifest_sha256": "26b53d559dc3dbe8a6b270cc940719fe9c071c11aba1830d2b067cb07638a5bd",
       "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a"
@@ -284,8 +320,12 @@
       ],
       "checkpoint_sha256": "3ecde0ed2341a81f9c279af3ac8e01f242ac6931b6442f11744a6ae6de95e33f",
       "checkpoint_exists": true,
-      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
-      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_run_id": "hist_unified_bifm_v4_3ecde0ed2341",
+      "training_script": "training/bifm/train_unified_bifm_v4.py",
+      "config_sha256": "9825f812084986570e6ace382b3b4ccc5f9090d7b97d9a7ee9be7993420f040b",
+      "provenance_classification": "reproducible_with_limitations",
+      "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
       "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee"
     },
     "pim1_v2_ensemble": {
@@ -313,8 +353,12 @@
       ],
       "checkpoint_sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47",
       "checkpoint_exists": true,
-      "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
-      "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+      "training_run_id": "hist_pim1_v2_ensemble_2e889de28be8",
+      "training_script": "training/ppi/train_pim1_v2.py",
+      "config_sha256": "f686541d68ae1b170041eca8936b8adeba005af375111af818dffc252b632f06",
+      "provenance_classification": "reproducible_with_limitations",
+      "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
       "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee"
     },
     "saii_v2_egnn": {
@@ -341,6 +385,10 @@
       ],
       "checkpoint_sha256": "575b3c06aee3a17636ac1195cd449c2236e24990ea082ac8de2bc918e3bf7648",
       "checkpoint_exists": true,
+      "training_run_id": "hist_saii_v2_egnn_575b3c06aee3",
+      "training_script": "training/structure/run_wp18_saii_v2.py",
+      "config_sha256": "7e15977e48c7e90e582184a97a7f9ce9cff11fd572b1de84d6fad46194057536",
+      "provenance_classification": "reproducible_with_limitations",
       "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
       "split_manifest_sha256": "d54a6a547a2e591ce5ba6b5c2fb92ec7c9bc7204de41b3e06807a62f7c80d13a",
       "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee"

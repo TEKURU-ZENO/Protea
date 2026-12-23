@@ -20,7 +20,11 @@
     "mouse_cross_species_roc_auc": 0.7155,
     "yeast_cross_species_roc_auc": 0.6742
   },
-  "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+  "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
   "training_commit_sha": "7adcf122a751d77acc84d3f284de345983481550",
-  "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
+  "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+  "training_run_id": "hist_graphsage_string_v1_a11b1ee3e4a2",
+  "training_script": "training/bifm/train_unified_bifm.py",
+  "config_sha256": "3b30c505ddd1ff2073a357ba777ca618c99a5648a275a0fa04c0e699290f700a",
+  "provenance_classification": "reproducible_with_limitations"
 }

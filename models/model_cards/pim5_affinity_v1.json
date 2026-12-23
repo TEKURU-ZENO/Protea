@@ -19,5 +19,9 @@
   },
   "split_manifest_sha256": "d31b43b76b2f5c0f6f05d29a9c053dcfcaf5a1880141ecbabaecbceaf026ce28",
   "training_commit_sha": "9ebfe4bb2bd0d155bb4742acc41d6d4e85822306",
-  "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87"
+  "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+  "training_run_id": "hist_pim5_affinity_v1_dc6c58cf35fc",
+  "training_script": "training/structure/train_pim_phase3_4.py",
+  "config_sha256": "34968812c238128bf67398dbbbbe453c697a2da0b3d9b18aa02434cbe121ee17",
+  "provenance_classification": "reproducible_with_limitations"
 }

@@ -1,7 +1,7 @@
 """
-PROTEA API Security, Authentication, Key Rotation, Revocation, OIDC & RBAC (WP-11 / WP-29)
+PROTEA API Security, Authentication, Key Rotation, Revocation, OIDC & RBAC (WP-11 / WP-29 / WP-31)
 Implements signed HMAC-SHA256 Bearer tokens with `kid` key rotation & JTI revocation,
-optional OIDC/JWKS RS256 token verification, tenant/owner principal tracking, and RBAC.
+hardened OIDC/JWKS RS256 verification via `services.api.core.oidc`, tenant/owner tracking, and RBAC.
 """
 
 from __future__ import annotations
@@ -15,22 +15,25 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass
-from typing import Any, Dict, FrozenSet, Optional, Tuple
-from urllib.parse import urlparse
-
-import httpx
+from typing import Dict, FrozenSet, Optional, Tuple
 
 from fastapi import HTTPException, Request
+
+from services.api.core.oidc import (
+    OIDC_ALLOWED_ALGORITHMS,
+    clear_jwks_cache,
+    validate_tenant_id,
+    verify_oidc_token,
+)
 
 ALLOWED_ROLES: FrozenSet[str] = frozenset(
     {"researcher", "scientific_reviewer", "release_engineer", "admin"}
 )
-_DEV_FALLBACK_SECRET = "protea-dev-only-hmac-secret-change-in-prod"
+# Explicit dev-only fallback secret; production startup blocks unconditionally if unset or short.
+_DEV_FALLBACK_SECRET = "protea-dev-only-hmac-secret-change-in-prod"  # nosec B105
 
 _REVOKED_LOCK = threading.Lock()
 _REVOKED_JTIS: Dict[str, float] = {}
-_JWKS_CACHE_LOCK = threading.Lock()
-_JWKS_CACHE: Dict[str, Tuple[float, Dict[str, Any]]] = {}
 
 
 def _auth_secret() -> bytes:
@@ -137,7 +140,7 @@ def issue_bearer_token(
 ) -> str:
     clean_uid = user_id.strip()
     clean_role = role.strip()
-    clean_tenant = (tenant_id or "default").strip() or "default"
+    clean_tenant = validate_tenant_id(tenant_id)
     if not clean_uid or clean_role not in ALLOWED_ROLES:
         raise ValueError(
             f"Invalid subject '{user_id}' or role '{role}'. Allowed: {sorted(ALLOWED_ROLES)}"
@@ -168,88 +171,6 @@ def issue_bearer_token(
     return f"{header}.{payload}.{_b64url_encode(sig)}"
 
 
-def _load_oidc_jwks() -> Dict[str, Any]:
-    raw_json = os.getenv("PROTEA_OIDC_JWKS_JSON", "").strip()
-    if raw_json:
-        return json.loads(raw_json)
-    url = os.getenv("PROTEA_OIDC_JWKS_URL", "").strip()
-    if not url:
-        return {}
-    parsed = urlparse(url)
-    if parsed.scheme not in ("https", "http") or not parsed.netloc:
-        raise HTTPException(status_code=401, detail="Invalid OIDC JWKS URL scheme.")
-    now = time.time()
-    with _JWKS_CACHE_LOCK:
-        cached = _JWKS_CACHE.get(url)
-        if cached and (now - cached[0]) < 300.0:
-            return cached[1]
-    resp = httpx.get(url, timeout=3.0)
-    resp.raise_for_status()
-    jwks = resp.json()
-    with _JWKS_CACHE_LOCK:
-        _JWKS_CACHE[url] = (now, jwks)
-    return jwks
-
-
-def _verify_oidc_rs256(token: str, header: Dict[str, Any]) -> Principal:
-    import jwt
-
-    jwks = _load_oidc_jwks()
-    keys = jwks.get("keys", []) if isinstance(jwks, dict) else []
-    if not keys:
-        raise HTTPException(status_code=401, detail="OIDC JWKS not configured.")
-    kid = header.get("kid")
-    matched = [k for k in keys if (kid is None or k.get("kid") == kid)]
-    if not matched:
-        raise HTTPException(status_code=401, detail="Unknown OIDC signing kid.")
-
-    issuer = os.getenv("PROTEA_OIDC_ISSUER", "").strip() or None
-    audience = os.getenv("PROTEA_OIDC_AUDIENCE", "").strip() or None
-    last_err: Optional[Exception] = None
-    for jwk_dict in matched:
-        try:
-            pub_key = jwt.algorithms.RSAAlgorithm.from_jwk(json.dumps(jwk_dict))
-            decode_kwargs: Dict[str, Any] = {
-                "algorithms": ["RS256"],
-                "options": {
-                    "verify_aud": audience is not None,
-                    "verify_iss": issuer is not None,
-                },
-            }
-            if issuer:
-                decode_kwargs["issuer"] = issuer
-            if audience:
-                decode_kwargs["audience"] = audience
-            payload = jwt.decode(token, pub_key, **decode_kwargs)
-            jti = str(payload.get("jti", "")).strip()
-            if is_token_revoked(jti):
-                raise HTTPException(
-                    status_code=401, detail="Bearer token has been revoked."
-                )
-            sub = str(payload.get("sub", "")).strip()
-            role = str(payload.get("role", "researcher")).strip()
-            if role not in ALLOWED_ROLES:
-                raise HTTPException(status_code=401, detail="OIDC role claim invalid.")
-            tenant = str(payload.get("tenant_id", "default")).strip() or "default"
-            if not sub:
-                raise HTTPException(
-                    status_code=401, detail="OIDC subject claim missing."
-                )
-            return Principal(
-                user_id=sub,
-                role=role,
-                authenticated=True,
-                tenant_id=tenant,
-                jti=jti,
-                auth_method="oidc_rs256",
-            )
-        except HTTPException:
-            raise
-        except Exception as exc:
-            last_err = exc
-    raise HTTPException(status_code=401, detail=f"Invalid OIDC token: {last_err}")
-
-
 def verify_bearer_token(token: str) -> Principal:
     parts = token.strip().split(".")
     if len(parts) != 3:
@@ -259,12 +180,28 @@ def verify_bearer_token(token: str) -> Principal:
         header = json.loads(_b64url_decode(header_b64).decode("utf-8"))
         actual_sig = _b64url_decode(sig_b64)
         payload = json.loads(_b64url_decode(payload_b64).decode("utf-8"))
-    except Exception:
+    except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
         raise HTTPException(status_code=401, detail="Invalid token encoding.")
 
-    alg = str(header.get("alg", "HS256")).upper()
-    if alg == "RS256":
-        return _verify_oidc_rs256(token.strip(), header)
+    if not isinstance(header, dict) or not isinstance(payload, dict):
+        raise HTTPException(status_code=401, detail="Invalid token JSON object.")
+
+    alg = str(header.get("alg", "")).strip().upper()
+    if alg in OIDC_ALLOWED_ALGORITHMS:
+        oidc_claims = verify_oidc_token(
+            token=token.strip(),
+            header=header,
+            allowed_roles=ALLOWED_ROLES,
+            is_revoked_fn=is_token_revoked,
+        )
+        return Principal(
+            user_id=oidc_claims["user_id"],
+            role=oidc_claims["role"],
+            authenticated=True,
+            tenant_id=oidc_claims["tenant_id"],
+            jti=oidc_claims["jti"],
+            auth_method=oidc_claims["auth_method"],
+        )
     if alg != "HS256":
         raise HTTPException(
             status_code=401, detail=f"Unsupported token algorithm '{alg}'."
@@ -273,9 +210,15 @@ def verify_bearer_token(token: str) -> Principal:
     signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
     _, ring = _hmac_keyring()
     kid = header.get("kid")
-    candidate_keys = (
-        [ring[kid]] if (kid and kid in ring) else ([] if kid else list(ring.values()))
-    )
+    if kid is not None and not isinstance(kid, str):
+        raise HTTPException(status_code=401, detail="Malformed token key identifier.")
+    if kid:
+        if kid not in ring:
+            raise HTTPException(status_code=401, detail=f"Unknown signing key '{kid}'.")
+        candidate_keys = [ring[kid]]
+    else:
+        candidate_keys = list(ring.values())
+
     if not candidate_keys or not any(
         hmac.compare_digest(
             actual_sig, hmac.new(key, signing_input, hashlib.sha256).digest()
@@ -292,11 +235,22 @@ def verify_bearer_token(token: str) -> Principal:
     if is_token_revoked(jti):
         raise HTTPException(status_code=401, detail="Bearer token has been revoked.")
 
-    sub = str(payload.get("sub", "")).strip()
-    role = str(payload.get("role", "")).strip()
-    tenant = str(payload.get("tenant_id", "default")).strip() or "default"
+    raw_sub = payload.get("sub")
+    raw_role = payload.get("role")
+    sub = raw_sub.strip() if isinstance(raw_sub, str) else ""
+    role = raw_role.strip() if isinstance(raw_role, str) else ""
     if not sub or role not in ALLOWED_ROLES:
         raise HTTPException(status_code=401, detail="Token subject or role invalid.")
+
+    if "tenant_id" in payload:
+        tenant = validate_tenant_id(payload.get("tenant_id"))
+    elif os.getenv("PROTEA_REQUIRE_TENANT", "false").lower() in ("1", "true", "yes"):
+        raise HTTPException(
+            status_code=401, detail="Token missing required tenant_id claim."
+        )
+    else:
+        tenant = "default"
+
     return Principal(
         user_id=sub,
         role=role,
@@ -367,3 +321,19 @@ def extract_principal(
             status_code=401, detail="Missing Bearer authorization token."
         )
     return None
+
+
+__all__ = [
+    "ALLOWED_ROLES",
+    "Principal",
+    "assert_resource_access",
+    "auth_enforcement_enabled",
+    "clear_jwks_cache",
+    "clear_revoked_tokens",
+    "extract_principal",
+    "is_token_revoked",
+    "issue_bearer_token",
+    "revoke_token",
+    "validate_tenant_id",
+    "verify_bearer_token",
+]

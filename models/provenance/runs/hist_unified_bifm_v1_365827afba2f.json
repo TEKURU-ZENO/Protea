@@ -1,0 +1,117 @@
+{
+  "schema_version": "protea.training_run.v1",
+  "run_id": "hist_unified_bifm_v1_365827afba2f",
+  "model_id": "unified_bifm_v1",
+  "model_version": "2.0.0",
+  "architecture": "UnifiedBIFMv2Net_LeakageFree (Cross-Attention over Seq/TrainGraph/Domain/HPA)",
+  "classification": "reproducible_with_limitations",
+  "recorded_at_utc": "2026-12-23T04:40:09.053341+00:00",
+  "training_commit_sha": "410ef1871968b596d2a9485dd86f30f9e1034740",
+  "working_tree_dirty": false,
+  "training_script": "training/bifm/train_unified_bifm.py",
+  "command_line": "python training/bifm/train_unified_bifm.py [reconstructed historical pre-WP33 run]",
+  "seed": 42,
+  "duration_seconds": 0.0,
+  "hyperparameters": {
+    "reconstructed_from_checkpoint": true,
+    "architecture": "UnifiedBIFMv2Net_LeakageFree",
+    "temperature": 5.466448980723513,
+    "final_train_loss": 1.4327,
+    "cross_modal_retrieval_seq_to_ctx": {
+      "recall_at_1": 0.0375,
+      "recall_at_5": 0.1025,
+      "recall_at_10": 0.17
+    },
+    "cross_modal_retrieval_seq_to_dom": {
+      "recall_at_1": 0.0,
+      "recall_at_5": 0.005,
+      "recall_at_10": 0.025
+    }
+  },
+  "config_sha256": "2fc5387b03f8722584d139b1139b22229c56356f0b8c3f1654aa305857391473",
+  "checkpoint": {
+    "path": "models/checkpoints/unified_bifm_v1.pt",
+    "sha256": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665",
+    "exists": true
+  },
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "exists": true
+    }
+  ],
+  "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+      "exists": true
+    }
+  ],
+  "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+  "software_versions": {
+    "python": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.8.0",
+    "torch": "2.14.1+cu130",
+    "torch_geometric": "2.7.0",
+    "xgboost": "3.2.0"
+  },
+  "hardware_metadata": {
+    "machine": "AMD64",
+    "processor": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "device_count": 1
+  },
+  "metrics": {
+    "multimodal_auroc": 0.8067,
+    "missing_interactome_dropout_auroc": 0.8036,
+    "leakage_invariance_max_abs_diff": 0.0,
+    "metrics_full": {
+      "auroc": 0.8067,
+      "auprc": 0.8265,
+      "mcc": 0.4765,
+      "f1": 0.6877,
+      "precision_at_10pct": 0.969,
+      "recall_at_10pct": 0.1939,
+      "brier_score": 0.1854,
+      "log_loss": 0.5547,
+      "ece": 0.069,
+      "calibration_slope": 1.4679,
+      "calibration_intercept": 0.498
+    },
+    "metrics_missing_interactome": {
+      "auroc": 0.8036,
+      "auprc": 0.8218,
+      "mcc": 0.4821,
+      "f1": 0.7041,
+      "precision_at_10pct": 0.9516,
+      "recall_at_10pct": 0.1904,
+      "brier_score": 0.1843,
+      "log_loss": 0.5526,
+      "ece": 0.0577,
+      "calibration_slope": 1.3887,
+      "calibration_intercept": 0.3951
+    },
+    "metrics_sequence_only": {
+      "auroc": 0.7858,
+      "auprc": 0.7977,
+      "mcc": 0.4426,
+      "f1": 0.6793,
+      "precision_at_10pct": 0.9167,
+      "recall_at_10pct": 0.1834,
+      "brier_score": 0.192,
+      "log_loss": 0.5692,
+      "ece": 0.0574,
+      "calibration_slope": 1.2869,
+      "calibration_intercept": 0.3544
+    }
+  },
+  "notes": "Historical pre-WP33 checkpoint; provenance reconstructed retrospectively from tracked training script, embedded checkpoint metadata, and historical git commit history rather than recorded live at training time.",
+  "run_record_sha256": "569f786cb93f410e18a8da872f0710cda62f4d19dd30b14f8c0145b606c4eea3"
+}

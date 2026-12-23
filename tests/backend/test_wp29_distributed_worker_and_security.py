@@ -12,7 +12,9 @@ import sys
 import tempfile
 
 import jwt
+import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from services.api.biological_execution.artifacts import ArtifactStore, artifact_store
@@ -49,24 +51,22 @@ def test_wp29_hmac_key_rotation_and_revocation():
         assert p1.user_id == "Dr.Alice" and p1.tenant_id == "lab_genomics"
         assert p2.user_id == "Dr.Bob" and p2.jti != p1.jti
 
-        # Retire k2026_01 completely -> tok_k1 immediately fails
+        # Retire k2026_01 completely -> tok_k1 immediately fails with HTTPException(401)
         os.environ["PROTEA_AUTH_KEYS_JSON"] = json.dumps(
             {"k2026_02": "protea-rotation-secret-key-02-beta"}
         )
-        try:
+        with pytest.raises(HTTPException) as exc_retired:
             verify_bearer_token(tok_k1)
-            raise AssertionError("Retired key k2026_01 should have failed verification.")
-        except Exception:
-            pass
+        assert exc_retired.value.status_code == 401
+        assert "Unknown signing key" in str(exc_retired.value.detail)
         assert verify_bearer_token(tok_k2).user_id == "Dr.Bob"
 
         # Revoke tok_k2 by jti -> immediate 401
         revoke_token(p2.jti)
-        try:
+        with pytest.raises(HTTPException) as exc_revoked:
             verify_bearer_token(tok_k2)
-            raise AssertionError("Revoked token jti should have been rejected.")
-        except Exception:
-            pass
+        assert exc_revoked.value.status_code == 401
+        assert "revoked" in str(exc_revoked.value.detail).lower()
     finally:
         clear_revoked_tokens()
         if old_keys is None:
@@ -115,13 +115,12 @@ def test_wp29_oidc_jwks_rs256_verification():
         assert principal.tenant_id == "tenant_bio"
         assert principal.auth_method == "oidc_rs256"
 
-        # Revoking OIDC jti blocks it cleanly
+        # Revoking OIDC jti blocks it cleanly with HTTPException(401)
         revoke_token("oidc-jti-001")
-        try:
+        with pytest.raises(HTTPException) as exc_oidc_rev:
             verify_bearer_token(tok)
-            raise AssertionError("Revoked OIDC token should fail.")
-        except Exception:
-            pass
+        assert exc_oidc_rev.value.status_code == 401
+        assert "revoked" in str(exc_oidc_rev.value.detail).lower()
     finally:
         clear_revoked_tokens()
         if old_jwks is None:

@@ -4,12 +4,22 @@ Verifies multi-family simulation alignment (Deterministic ODE + Qualitative Bool
 with explicit parameter provenance and domain-of-validity statements.
 """
 
+from enum import Enum
 from typing import Any, Dict, List
 import numpy as np
 from scipy.optimize import minimize_scalar
 from packages.biological_contracts import EvidenceClass, SimulationRecord
 from ai.cellular_simulation.deterministic.ode_engine import ODEDynamicsEngine
 from ai.cellular_simulation.model_builder.model_factory import ModelFactory
+
+
+class TrajectoryProvenance(str, Enum):
+    """Explicit classification distinguishing experimental measurements from SBML/synthetic simulations."""
+
+    EXPERIMENTALLY_MEASURED = "experimentally_measured"
+    SIMULATED_FROM_PUBLISHED_SBML = "simulated_from_published_sbml"
+    SYNTHETIC_BENCHMARK = "synthetic_benchmark"
+    DERIVED = "derived"
 
 
 class CellularSimulationV2Suite:
@@ -71,6 +81,8 @@ class CellularSimulationV2Suite:
             identifiability_status="locally_identifiable" if identifiable else "non_identifiable_flat",
         )
         return {
+            "trajectory_provenance": TrajectoryProvenance.SIMULATED_FROM_PUBLISHED_SBML.value,
+            "validation_scope_note": "Model-based synthetic parameter recovery under internal ODE model assumptions; not experimental lab timecourse validation.",
             "true_kf_multiplier": true_kf_multiplier,
             "estimated_kf_multiplier": round(est_mult, 4),
             "train_timepoints_rmse": round(train_rmse, 6),
@@ -242,6 +254,11 @@ class CellularSimulationV2Suite:
 
         return {
             "source_model": "BioModels_BIOMD0000000010_Kholodenko2000",
+            "trajectory_provenance": TrajectoryProvenance.SIMULATED_FROM_PUBLISHED_SBML.value,
+            "validation_scope_note": (
+                "Noisy ODE trajectories are simulated from published BioModels BIOMD0000000010 SBML kinetics; "
+                "measures mathematical parameter recovery & identifiability rather than physical lab wet-bench measurement."
+            ),
             "true_multipliers": {"V1": m_v1, "k7": m_k7},
             "solver_comparison": solver_comparison,
             "noise_sensitivity_recovery": noise_runs,

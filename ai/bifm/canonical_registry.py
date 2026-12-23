@@ -316,7 +316,48 @@ def _load_manifest_sha(path: str) -> Optional[str]:
         return compute_sha256_or_none(path)
 
 
-def _resolve_provenance_hashes(mid: str, spec: Dict[str, Any], ckpt_meta: Dict[str, Any]) -> Dict[str, str]:
+def _load_matching_training_run(mid: str, ckpt_sha: Optional[str], runs_dir: str = "models/provenance/runs") -> Optional[Dict[str, Any]]:
+    if not os.path.isdir(runs_dir):
+        return None
+    matches: List[Dict[str, Any]] = []
+    for fname in sorted(os.listdir(runs_dir)):
+        if not fname.endswith(".json"):
+            continue
+        fpath = os.path.join(runs_dir, fname)
+        try:
+            with open(fpath, "r", encoding="utf-8") as f:
+                rec = json.load(f)
+            if rec.get("model_id") != mid:
+                continue
+            rec_sha = rec.get("checkpoint", {}).get("sha256")
+            if ckpt_sha and rec_sha == ckpt_sha:
+                matches.append(rec)
+        except Exception:
+            continue
+    if not matches:
+        return None
+    matches.sort(key=lambda r: r.get("recorded_at_utc", ""))
+    return matches[-1]
+
+
+def _resolve_provenance_hashes(
+    mid: str,
+    spec: Dict[str, Any],
+    ckpt_meta: Dict[str, Any],
+    ckpt_sha: Optional[str] = None,
+) -> Dict[str, Any]:
+    run_rec = _load_matching_training_run(mid, ckpt_sha)
+    if run_rec is not None:
+        return {
+            "training_run_id": run_rec["run_id"],
+            "training_script": run_rec.get("training_script"),
+            "config_sha256": run_rec.get("config_sha256"),
+            "provenance_classification": run_rec.get("classification", "reproducible_with_limitations"),
+            "dataset_manifest_sha256": str(run_rec.get("dataset_manifest_sha256") or "unavailable"),
+            "split_manifest_sha256": str(run_rec.get("split_manifest_sha256") or "unavailable"),
+            "training_commit_sha": str(run_rec.get("training_commit_sha") or "unavailable"),
+        }
+
     dataset_sha = (
         ckpt_meta.get("dataset_manifest_sha256")
         or spec.get("dataset_manifest_sha256")
@@ -343,14 +384,15 @@ def _resolve_provenance_hashes(mid: str, spec: Dict[str, Any], ckpt_meta: Dict[s
     elif mid in ("caie_context_mlp_v2", "sbi_temporal_v1"):
         split_sha = compute_sha256_or_none("benchmarks/reports/phase5_6_7_caie_sbi_cpie.json") or split_sha
 
-    commit_sha = (
-        str(ckpt_meta.get("git_commit_sha") or "")
-        or _git_last_commit_for_path(spec["checkpoint_path"])
-    )
+    commit_sha = str(ckpt_meta.get("git_commit_sha") or "unrecorded_pre_wp33")
     return {
+        "training_run_id": None,
+        "training_script": None,
+        "config_sha256": None,
+        "provenance_classification": "unavailable_or_unverified",
         "dataset_manifest_sha256": str(dataset_sha),
         "split_manifest_sha256": str(split_sha),
-        "training_commit_sha": str(commit_sha),
+        "training_commit_sha": commit_sha,
     }
 
 
@@ -377,7 +419,7 @@ def build_canonical_registry_payload() -> Dict[str, Any]:
         ckpt_meta = _read_checkpoint_provenance(ckpt_path)
         if ckpt_meta.get("architecture"):
             entry["architecture"] = str(ckpt_meta["architecture"])
-        prov = _resolve_provenance_hashes(mid, spec, ckpt_meta)
+        prov = _resolve_provenance_hashes(mid, spec, ckpt_meta, ckpt_sha=ckpt_sha)
         entry.update(prov)
         models_out[mid] = entry
     return {
@@ -424,9 +466,13 @@ def sync_canonical_registry_files(
                 "architecture": card_data.get("architecture_name", entry["architecture"]) if use_existing_meta else entry["architecture"],
                 "checkpoint_path": entry["checkpoint_path"],
                 "checkpoint_sha256": entry["checkpoint_sha256"],
-                "split_manifest_sha256": card_data.get("split_manifest_sha256") or entry.get("split_manifest_sha256"),
-                "training_commit_sha": card_data.get("training_commit_sha") or entry.get("training_commit_sha"),
-                "dataset_manifest_sha256": card_data.get("dataset_manifest_sha256") or entry.get("dataset_manifest_sha256"),
+                "training_run_id": entry.get("training_run_id") or card_data.get("training_run_id"),
+                "training_script": entry.get("training_script") or card_data.get("training_script"),
+                "config_sha256": entry.get("config_sha256") or card_data.get("config_sha256"),
+                "provenance_classification": entry.get("provenance_classification") or card_data.get("provenance_classification"),
+                "split_manifest_sha256": entry.get("split_manifest_sha256") or card_data.get("split_manifest_sha256"),
+                "training_commit_sha": entry.get("training_commit_sha") or card_data.get("training_commit_sha"),
+                "dataset_manifest_sha256": entry.get("dataset_manifest_sha256") or card_data.get("dataset_manifest_sha256"),
                 "training_dataset": entry["dataset"],
                 "maturity_level": entry["maturity_level"],
                 "status": entry["status"],

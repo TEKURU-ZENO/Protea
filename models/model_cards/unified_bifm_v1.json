@@ -6,7 +6,7 @@
   "checkpoint_path": "models/checkpoints/unified_bifm_v1.pt",
   "checkpoint_sha256": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665",
   "training_dataset": "STRING v12.0 + UniProtKB + HPA (Family-Disjoint)",
-  "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+  "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
   "modalities": [
     "sequence_esm2_664d",
     "train_only_inductive_sage_64d",
@@ -272,6 +272,10 @@
     "Lacks universal pretraining across structural coordinates and spatial transcriptomics."
   ],
   "canonical_registry_version": "2.1.0",
-  "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
-  "training_commit_sha": "25a25c69cceb4e6a5cf04e9e01aff7954f7963d8"
+  "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+  "training_commit_sha": "410ef1871968b596d2a9485dd86f30f9e1034740",
+  "training_run_id": "hist_unified_bifm_v1_365827afba2f",
+  "training_script": "training/bifm/train_unified_bifm.py",
+  "config_sha256": "2fc5387b03f8722584d139b1139b22229c56356f0b8c3f1654aa305857391473",
+  "provenance_classification": "reproducible_with_limitations"
 }

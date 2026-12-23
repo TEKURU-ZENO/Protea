@@ -21,5 +21,9 @@
     "heldout_family_top5_best_dockq": 0.6893,
     "heldout_family_hybrid_top5_dockq": 0.6978,
     "se3_invariance_max_abs_diff": 0.0
-  }
+  },
+  "training_run_id": "hist_saii_v2_egnn_575b3c06aee3",
+  "training_script": "training/structure/run_wp18_saii_v2.py",
+  "config_sha256": "7e15977e48c7e90e582184a97a7f9ce9cff11fd572b1de84d6fad46194057536",
+  "provenance_classification": "reproducible_with_limitations"
 }

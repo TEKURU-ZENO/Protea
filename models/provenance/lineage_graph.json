@@ -1,0 +1,1282 @@
+{
+  "schema_version": "protea.lineage_graph.v1",
+  "release_tag": "protea-v2.0.0-l2-rc1",
+  "generated_at_utc": "2026-12-23T11:53:31.346872+00:00",
+  "nodes": {
+    "datasets": [
+      {
+        "id": "dataset:datasets/provenance/external_sources_manifest.json",
+        "path": "datasets/provenance/external_sources_manifest.json",
+        "sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87"
+      },
+      {
+        "id": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+        "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+        "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424"
+      },
+      {
+        "id": "dataset:datasets/manifests/string_v12_mouse_1000_manifest.json",
+        "path": "datasets/manifests/string_v12_mouse_1000_manifest.json",
+        "sha256": "37623fa3e2d30acb7fdb5c87590f3559dedd1569435ce52b4898947d4ff82bf2"
+      },
+      {
+        "id": "dataset:datasets/manifests/string_v12_yeast_1000_manifest.json",
+        "path": "datasets/manifests/string_v12_yeast_1000_manifest.json",
+        "sha256": "39be40de91ec83a6ebfa4a0057fcf58a4c9ac7ec5803ede4230e6f3463b12f14"
+      }
+    ],
+    "splits": [
+      {
+        "id": "split:benchmarks/reports/phase5_6_7_caie_sbi_cpie.json",
+        "path": "benchmarks/reports/phase5_6_7_caie_sbi_cpie.json",
+        "sha256": "26b53d559dc3dbe8a6b270cc940719fe9c071c11aba1830d2b067cb07638a5bd"
+      },
+      {
+        "id": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+        "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+        "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639"
+      },
+      {
+        "id": "split:benchmarks/reports/wp08_independent_biological_validation.json",
+        "path": "benchmarks/reports/wp08_independent_biological_validation.json",
+        "sha256": "d31b43b76b2f5c0f6f05d29a9c053dcfcaf5a1880141ecbabaecbceaf026ce28"
+      },
+      {
+        "id": "split:benchmarks/reports/wp18_saii_v2_structure.json",
+        "path": "benchmarks/reports/wp18_saii_v2_structure.json",
+        "sha256": "d54a6a547a2e591ce5ba6b5c2fb92ec7c9bc7204de41b3e06807a62f7c80d13a"
+      },
+      {
+        "id": "split:datasets/manifests/frozen_wp14_cross_species_eval.json",
+        "path": "datasets/manifests/frozen_wp14_cross_species_eval.json",
+        "sha256": "c142258e21b5a01e5e032c662bfe38c5451d835236aba55affc09647006df07a"
+      }
+    ],
+    "training_runs": [
+      {
+        "id": "run:hist_caie_context_mlp_v2_1cfb65bdfe1f",
+        "run_id": "hist_caie_context_mlp_v2_1cfb65bdfe1f",
+        "model_id": "caie_context_mlp_v2",
+        "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a",
+        "training_script": "training/context/train_phases_5_6_7.py",
+        "config_sha256": "e150f225c08fa90a5a7bc8ef5c3d735a840a1cac4a6c42206a784ea1380d4d45",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_caie_context_mlp_v2_1cfb65bdfe1f.json"
+      },
+      {
+        "id": "run:hist_graphsage_string_v1_a11b1ee3e4a2",
+        "run_id": "hist_graphsage_string_v1_a11b1ee3e4a2",
+        "model_id": "graphsage_string_v1",
+        "training_commit_sha": "7adcf122a751d77acc84d3f284de345983481550",
+        "training_script": "training/bifm/train_unified_bifm.py",
+        "config_sha256": "3b30c505ddd1ff2073a357ba777ca618c99a5648a275a0fa04c0e699290f700a",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_graphsage_string_v1_a11b1ee3e4a2.json"
+      },
+      {
+        "id": "run:hist_pim1_cross_attn_v1_b81a188701fa",
+        "run_id": "hist_pim1_cross_attn_v1_b81a188701fa",
+        "model_id": "pim1_cross_attn_v1",
+        "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194",
+        "training_script": "training/ppi/train_pim1.py",
+        "config_sha256": "c14e4257db068843c82250c83fb019bd52a240fd41df8c25b2f126eb91d4902a",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_pim1_cross_attn_v1_b81a188701fa.json"
+      },
+      {
+        "id": "run:hist_pim1_siamese_esm2_v1_482feaccb3fa",
+        "run_id": "hist_pim1_siamese_esm2_v1_482feaccb3fa",
+        "model_id": "pim1_siamese_esm2_v1",
+        "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194",
+        "training_script": "training/ppi/train_pim1.py",
+        "config_sha256": "a230611701c04f9ff5dbe035a0f41f42db67faa00e2740290043542c5b2b13ff",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_pim1_siamese_esm2_v1_482feaccb3fa.json"
+      },
+      {
+        "id": "run:hist_pim1_v2_ensemble_2e889de28be8",
+        "run_id": "hist_pim1_v2_ensemble_2e889de28be8",
+        "model_id": "pim1_v2_ensemble",
+        "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
+        "training_script": "training/ppi/train_pim1_v2.py",
+        "config_sha256": "f686541d68ae1b170041eca8936b8adeba005af375111af818dffc252b632f06",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_pim1_v2_ensemble_2e889de28be8.json"
+      },
+      {
+        "id": "run:hist_pim5_affinity_v1_dc6c58cf35fc",
+        "run_id": "hist_pim5_affinity_v1_dc6c58cf35fc",
+        "model_id": "pim5_affinity_v1",
+        "training_commit_sha": "9ebfe4bb2bd0d155bb4742acc41d6d4e85822306",
+        "training_script": "training/structure/train_pim_phase3_4.py",
+        "config_sha256": "34968812c238128bf67398dbbbbe453c697a2da0b3d9b18aa02434cbe121ee17",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_pim5_affinity_v1_dc6c58cf35fc.json"
+      },
+      {
+        "id": "run:hist_pim7_rewiring_v1_20068a1645f7",
+        "run_id": "hist_pim7_rewiring_v1_20068a1645f7",
+        "model_id": "pim7_rewiring_v1",
+        "training_commit_sha": "9ebfe4bb2bd0d155bb4742acc41d6d4e85822306",
+        "training_script": "training/structure/train_pim_phase3_4.py",
+        "config_sha256": "4d6f12d9700ce1f5450d22e4a594a31889823bbe5afa773514681b7171a2e4af",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_pim7_rewiring_v1_20068a1645f7.json"
+      },
+      {
+        "id": "run:hist_saii_v2_egnn_575b3c06aee3",
+        "run_id": "hist_saii_v2_egnn_575b3c06aee3",
+        "model_id": "saii_v2_egnn",
+        "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
+        "training_script": "training/structure/run_wp18_saii_v2.py",
+        "config_sha256": "7e15977e48c7e90e582184a97a7f9ce9cff11fd572b1de84d6fad46194057536",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_saii_v2_egnn_575b3c06aee3.json"
+      },
+      {
+        "id": "run:hist_sbi_temporal_v1_c053163d9146",
+        "run_id": "hist_sbi_temporal_v1_c053163d9146",
+        "model_id": "sbi_temporal_v1",
+        "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a",
+        "training_script": "training/context/train_phases_5_6_7.py",
+        "config_sha256": "8a3e9d32b559bb9af26265e0dc9d670b748f3ddd9ef2048592d3cb4e13673653",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_sbi_temporal_v1_c053163d9146.json"
+      },
+      {
+        "id": "run:hist_unified_bifm_v1_365827afba2f",
+        "run_id": "hist_unified_bifm_v1_365827afba2f",
+        "model_id": "unified_bifm_v1",
+        "training_commit_sha": "410ef1871968b596d2a9485dd86f30f9e1034740",
+        "training_script": "training/bifm/train_unified_bifm.py",
+        "config_sha256": "2fc5387b03f8722584d139b1139b22229c56356f0b8c3f1654aa305857391473",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_unified_bifm_v1_365827afba2f.json"
+      },
+      {
+        "id": "run:hist_unified_bifm_v3_651ab0af5213",
+        "run_id": "hist_unified_bifm_v3_651ab0af5213",
+        "model_id": "unified_bifm_v3",
+        "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
+        "training_script": "training/bifm/train_unified_bifm.py",
+        "config_sha256": "f485f48fbd59e4e1fde5b6929630b47cfce0052ddaa9ad6608779c84b5696048",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_unified_bifm_v3_651ab0af5213.json"
+      },
+      {
+        "id": "run:hist_unified_bifm_v4_3ecde0ed2341",
+        "run_id": "hist_unified_bifm_v4_3ecde0ed2341",
+        "model_id": "unified_bifm_v4",
+        "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
+        "training_script": "training/bifm/train_unified_bifm_v4.py",
+        "config_sha256": "9825f812084986570e6ace382b3b4ccc5f9090d7b97d9a7ee9be7993420f040b",
+        "seed": 42,
+        "classification": "reproducible_with_limitations",
+        "record_path": "models/provenance/runs/hist_unified_bifm_v4_3ecde0ed2341.json"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "checkpoint:caie_context_mlp_v2",
+        "model_id": "caie_context_mlp_v2",
+        "path": "models/checkpoints/caie_context_mlp_v2.pt",
+        "sha256": "1cfb65bdfe1f7eed8399bd98728804d5fb524c675fdb763dc9d761bd48e62ec0",
+        "registry_sha256": "1cfb65bdfe1f7eed8399bd98728804d5fb524c675fdb763dc9d761bd48e62ec0",
+        "sha_matches": true
+      },
+      {
+        "id": "checkpoint:graphsage_string_v1",
+        "model_id": "graphsage_string_v1",
+        "path": "models/checkpoints/graphsage_string_v1.pt",
+        "sha256": "a11b1ee3e4a215f4922b6d373b968ac24d7b7b0689294152f62bc0da1ca805c6",
+        "registry_sha256": "a11b1ee3e4a215f4922b6d373b968ac24d7b7b0689294152f62bc0da1ca805c6",
+        "sha_matches": true
+      },
+      {
+        "id": "checkpoint:pim1_cross_attn_v1",
+        "model_id": "pim1_cross_attn_v1",
+        "path": "models/checkpoints/pim1_cross_attn_v1.pt",
+        "sha256": "b81a188701fa9690e05db543f57a2262ab9a4bf3a2de43a8bbb183079e2e860c",
+        "registry_sha256": "b81a188701fa9690e05db543f57a2262ab9a4bf3a2de43a8bbb183079e2e860c",
+        "sha_matches": true
+      },
+      {
+        "id": "checkpoint:pim1_siamese_esm2_v1",
+        "model_id": "pim1_siamese_esm2_v1",
+        "path": "models/checkpoints/pim1_siamese_esm2_v1.pt",
+        "sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4",
+        "registry_sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4",
+        "sha_matches": true
+      },
+      {
+        "id": "checkpoint:pim1_v2_ensemble",
+        "model_id": "pim1_v2_ensemble",
+        "path": "models/checkpoints/pim1_v2_ensemble.pt",
+        "sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47",
+        "registry_sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47",
+        "sha_matches": true
+      },
+      {
+        "id": "checkpoint:pim5_affinity_v1",
+        "model_id": "pim5_affinity_v1",
+        "path": "models/checkpoints/pim5_affinity_v1.pt",
+        "sha256": "dc6c58cf35fc8a09b75f867f8174fd6e82b549ee1e81ab2b5ead26b4b6390960",
+        "registry_sha256": "dc6c58cf35fc8a09b75f867f8174fd6e82b549ee1e81ab2b5ead26b4b6390960",
+        "sha_matches": true
+      },
+      {
+        "id": "checkpoint:pim7_rewiring_v1",
+        "model_id": "pim7_rewiring_v1",
+        "path": "models/checkpoints/pim7_rewiring_v1.pt",
+        "sha256": "20068a1645f7a2007d1b9e0da102938ff388c0e6084fa995639c809a63821258",
+        "registry_sha256": "20068a1645f7a2007d1b9e0da102938ff388c0e6084fa995639c809a63821258",
+        "sha_matches": true
+      },
+      {
+        "id": "checkpoint:saii_v2_egnn",
+        "model_id": "saii_v2_egnn",
+        "path": "models/checkpoints/saii_v2_egnn.pt",
+        "sha256": "575b3c06aee3a17636ac1195cd449c2236e24990ea082ac8de2bc918e3bf7648",
+        "registry_sha256": "575b3c06aee3a17636ac1195cd449c2236e24990ea082ac8de2bc918e3bf7648",
+        "sha_matches": true
+      },
+      {
+        "id": "checkpoint:sbi_temporal_v1",
+        "model_id": "sbi_temporal_v1",
+        "path": "models/checkpoints/sbi_temporal_v1.pt",
+        "sha256": "c053163d9146dba5db9406804f2ef6011f8de5646156ab48324e0aa00ed06612",
+        "registry_sha256": "c053163d9146dba5db9406804f2ef6011f8de5646156ab48324e0aa00ed06612",
+        "sha_matches": true
+      },
+      {
+        "id": "checkpoint:unified_bifm_v1",
+        "model_id": "unified_bifm_v1",
+        "path": "models/checkpoints/unified_bifm_v1.pt",
+        "sha256": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665",
+        "registry_sha256": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665",
+        "sha_matches": true
+      },
+      {
+        "id": "checkpoint:unified_bifm_v3",
+        "model_id": "unified_bifm_v3",
+        "path": "models/checkpoints/unified_bifm_v3.pt",
+        "sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
+        "registry_sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
+        "sha_matches": true
+      },
+      {
+        "id": "checkpoint:unified_bifm_v4",
+        "model_id": "unified_bifm_v4",
+        "path": "models/checkpoints/unified_bifm_v4.pt",
+        "sha256": "3ecde0ed2341a81f9c279af3ac8e01f242ac6931b6442f11744a6ae6de95e33f",
+        "registry_sha256": "3ecde0ed2341a81f9c279af3ac8e01f242ac6931b6442f11744a6ae6de95e33f",
+        "sha_matches": true
+      }
+    ],
+    "evaluations": [
+      {
+        "id": "evaluation:wp15_ablation_tournament_v1",
+        "benchmark_id": "wp15_ablation_tournament",
+        "manifest_version": 1,
+        "manifest_path": "benchmarks/reports/manifests/wp15_ablation_tournament.json",
+        "report_path": "benchmarks/reports/wp15_ablation_tournament.json",
+        "report_sha256": "bdf5781e9848a162b8babe72794e7c79f747a7ecd2db09fe2cb9805c947837c6",
+        "prediction_rows": 4494,
+        "prediction_valid": true,
+        "classification": "fully_reproducible"
+      },
+      {
+        "id": "evaluation:wp16_pim1_v2_benchmark_v1",
+        "benchmark_id": "wp16_pim1_v2_benchmark",
+        "manifest_version": 1,
+        "manifest_path": "benchmarks/reports/manifests/wp16_pim1_v2_benchmark.json",
+        "report_path": "benchmarks/reports/wp16_pim1_v2_benchmark.json",
+        "report_sha256": "b7bab276d3dfd2f1cb3234c453c7877b6c16fea8297e2cc33a2c16cc0d9162fb",
+        "prediction_rows": 4494,
+        "prediction_valid": true,
+        "classification": "fully_reproducible"
+      },
+      {
+        "id": "evaluation:wp17_cross_species_orthology_audit_v2",
+        "benchmark_id": "wp17_cross_species_orthology_audit",
+        "manifest_version": 2,
+        "manifest_path": "benchmarks/reports/manifests/wp17_cross_species_orthology_audit_v2.json",
+        "report_path": "benchmarks/reports/wp17_cross_species_orthology_audit.json",
+        "report_sha256": "60d088562897325cc2d338c5d10b54066dc6d58b1ba7f8eb4b63a40a58cd9699",
+        "prediction_rows": 12000,
+        "prediction_valid": true,
+        "classification": "fully_reproducible"
+      },
+      {
+        "id": "evaluation:wp18_saii_v2_structure_v2",
+        "benchmark_id": "wp18_saii_v2_structure",
+        "manifest_version": 2,
+        "manifest_path": "benchmarks/reports/manifests/wp18_saii_v2_structure_v2.json",
+        "report_path": "benchmarks/reports/wp18_saii_v2_structure.json",
+        "report_sha256": "d54a6a547a2e591ce5ba6b5c2fb92ec7c9bc7204de41b3e06807a62f7c80d13a",
+        "prediction_rows": 140,
+        "prediction_valid": true,
+        "classification": "fully_reproducible"
+      },
+      {
+        "id": "evaluation:wp19_unified_bifm_v4_moe_v1",
+        "benchmark_id": "wp19_unified_bifm_v4_moe",
+        "manifest_version": 1,
+        "manifest_path": "benchmarks/reports/manifests/wp19_unified_bifm_v4_moe.json",
+        "report_path": "benchmarks/reports/wp19_unified_bifm_v4_moe.json",
+        "report_sha256": "3c94e551c3c0739c266a84f4caf4ba8c840227a7f243fd892b0ee46b781e3a7e",
+        "prediction_rows": 4494,
+        "prediction_valid": true,
+        "classification": "fully_reproducible"
+      },
+      {
+        "id": "evaluation:wp20_external_validation_v1",
+        "benchmark_id": "wp20_external_validation",
+        "manifest_version": 1,
+        "manifest_path": "benchmarks/reports/manifests/wp20_external_validation.json",
+        "report_path": "benchmarks/reports/wp20_external_validation.json",
+        "report_sha256": "057b588950ad2b46d325a037db32eed0d319d1160e1f328939b39da1b690d926",
+        "prediction_rows": 6692,
+        "prediction_valid": true,
+        "classification": "fully_reproducible"
+      },
+      {
+        "id": "evaluation:wp21_causal_edale_v2_v1",
+        "benchmark_id": "wp21_causal_edale_v2",
+        "manifest_version": 1,
+        "manifest_path": "benchmarks/reports/manifests/wp21_causal_edale_v2.json",
+        "report_path": "benchmarks/reports/wp21_causal_edale_v2.json",
+        "report_sha256": "04420a8290992a9097867ee81f1d908941a4f00221ac1ce61235f999c89453e3",
+        "prediction_rows": 0,
+        "prediction_valid": false,
+        "classification": "reproducible_with_limitations"
+      },
+      {
+        "id": "evaluation:wp25_cross_species_v4_strict_v1",
+        "benchmark_id": "wp25_cross_species_v4_strict",
+        "manifest_version": 1,
+        "manifest_path": "benchmarks/reports/manifests/wp25_cross_species_v4_strict.json",
+        "report_path": "benchmarks/reports/wp25_cross_species_v4_strict.json",
+        "report_sha256": "95ce8137153037210ad67c2faf60345c383166f097200882c767879cafe0a478",
+        "prediction_rows": 18000,
+        "prediction_valid": true,
+        "classification": "fully_reproducible"
+      },
+      {
+        "id": "evaluation:wp26_bifm_model_tournament_v1",
+        "benchmark_id": "wp26_bifm_model_tournament",
+        "manifest_version": 1,
+        "manifest_path": "benchmarks/reports/manifests/wp26_bifm_model_tournament.json",
+        "report_path": "benchmarks/reports/wp26_bifm_model_tournament.json",
+        "report_sha256": "23c62137cd61ea20d591c8ca498ce560201ae25a43a1947cdc8fff4b53fe01c5",
+        "prediction_rows": 4494,
+        "prediction_valid": true,
+        "classification": "fully_reproducible"
+      },
+      {
+        "id": "evaluation:wp27_saii_blind_docking_v1",
+        "benchmark_id": "wp27_saii_blind_docking",
+        "manifest_version": 1,
+        "manifest_path": "benchmarks/reports/manifests/wp27_saii_blind_docking.json",
+        "report_path": "benchmarks/reports/wp27_saii_blind_docking.json",
+        "report_sha256": "e3a474b7b2248ec8136b6ae62c2e8c0cf99afb24825cce3882ce33d849eb9026",
+        "prediction_rows": 900,
+        "prediction_valid": true,
+        "classification": "fully_reproducible"
+      },
+      {
+        "id": "evaluation:wp28_causal_edale_closure_v1",
+        "benchmark_id": "wp28_causal_edale_closure",
+        "manifest_version": 1,
+        "manifest_path": "benchmarks/reports/manifests/wp28_causal_edale_closure.json",
+        "report_path": "benchmarks/reports/wp28_causal_edale_closure.json",
+        "report_sha256": "7bd19797b3abb607a54bba15893ca5050b089875037eac07f41e7ad7ea8cfe76",
+        "prediction_rows": 11138,
+        "prediction_valid": true,
+        "classification": "fully_reproducible"
+      },
+      {
+        "id": "evaluation:wp34_scientific_closure_v1",
+        "benchmark_id": "wp34_scientific_closure",
+        "manifest_version": 1,
+        "manifest_path": "benchmarks/reports/manifests/wp34_scientific_closure.json",
+        "report_path": "benchmarks/reports/wp34_scientific_closure.json",
+        "report_sha256": "29a3936320bfcf7c389684d5832323e619e3a5d9e38e06170eb4534e8efc96a4",
+        "prediction_rows": 13531,
+        "prediction_valid": true,
+        "classification": "fully_reproducible"
+      }
+    ],
+    "releases": [
+      {
+        "id": "release:protea-v2.0.0-l2-rc1",
+        "release_tag": "protea-v2.0.0-l2-rc1",
+        "maturity_level": "L2",
+        "generated_at_utc": "2026-12-23T11:53:30.957370+00:00"
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "run:hist_caie_context_mlp_v2_1cfb65bdfe1f",
+      "to": "checkpoint:caie_context_mlp_v2",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/provenance/external_sources_manifest.json",
+      "to": "run:hist_caie_context_mlp_v2_1cfb65bdfe1f",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:benchmarks/reports/phase5_6_7_caie_sbi_cpie.json",
+      "to": "run:hist_caie_context_mlp_v2_1cfb65bdfe1f",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:caie_context_mlp_v2",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "run:hist_graphsage_string_v1_a11b1ee3e4a2",
+      "to": "checkpoint:graphsage_string_v1",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "run:hist_graphsage_string_v1_a11b1ee3e4a2",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "run:hist_graphsage_string_v1_a11b1ee3e4a2",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:graphsage_string_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "run:hist_pim1_cross_attn_v1_b81a188701fa",
+      "to": "checkpoint:pim1_cross_attn_v1",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "run:hist_pim1_cross_attn_v1_b81a188701fa",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "run:hist_pim1_cross_attn_v1_b81a188701fa",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:pim1_cross_attn_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "run:hist_pim1_siamese_esm2_v1_482feaccb3fa",
+      "to": "checkpoint:pim1_siamese_esm2_v1",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "run:hist_pim1_siamese_esm2_v1_482feaccb3fa",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "run:hist_pim1_siamese_esm2_v1_482feaccb3fa",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:pim1_siamese_esm2_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "run:hist_pim1_v2_ensemble_2e889de28be8",
+      "to": "checkpoint:pim1_v2_ensemble",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "run:hist_pim1_v2_ensemble_2e889de28be8",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "run:hist_pim1_v2_ensemble_2e889de28be8",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:pim1_v2_ensemble",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "run:hist_pim5_affinity_v1_dc6c58cf35fc",
+      "to": "checkpoint:pim5_affinity_v1",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/provenance/external_sources_manifest.json",
+      "to": "run:hist_pim5_affinity_v1_dc6c58cf35fc",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:benchmarks/reports/wp08_independent_biological_validation.json",
+      "to": "run:hist_pim5_affinity_v1_dc6c58cf35fc",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:pim5_affinity_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "run:hist_pim7_rewiring_v1_20068a1645f7",
+      "to": "checkpoint:pim7_rewiring_v1",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/provenance/external_sources_manifest.json",
+      "to": "run:hist_pim7_rewiring_v1_20068a1645f7",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:benchmarks/reports/wp08_independent_biological_validation.json",
+      "to": "run:hist_pim7_rewiring_v1_20068a1645f7",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:pim7_rewiring_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "run:hist_saii_v2_egnn_575b3c06aee3",
+      "to": "checkpoint:saii_v2_egnn",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/provenance/external_sources_manifest.json",
+      "to": "run:hist_saii_v2_egnn_575b3c06aee3",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:benchmarks/reports/wp18_saii_v2_structure.json",
+      "to": "run:hist_saii_v2_egnn_575b3c06aee3",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:saii_v2_egnn",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "run:hist_sbi_temporal_v1_c053163d9146",
+      "to": "checkpoint:sbi_temporal_v1",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/provenance/external_sources_manifest.json",
+      "to": "run:hist_sbi_temporal_v1_c053163d9146",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:benchmarks/reports/phase5_6_7_caie_sbi_cpie.json",
+      "to": "run:hist_sbi_temporal_v1_c053163d9146",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:sbi_temporal_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "run:hist_unified_bifm_v1_365827afba2f",
+      "to": "checkpoint:unified_bifm_v1",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "run:hist_unified_bifm_v1_365827afba2f",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "run:hist_unified_bifm_v1_365827afba2f",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "run:hist_unified_bifm_v3_651ab0af5213",
+      "to": "checkpoint:unified_bifm_v3",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "run:hist_unified_bifm_v3_651ab0af5213",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "run:hist_unified_bifm_v3_651ab0af5213",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v3",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "run:hist_unified_bifm_v4_3ecde0ed2341",
+      "to": "checkpoint:unified_bifm_v4",
+      "relation": "produced_checkpoint"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "run:hist_unified_bifm_v4_3ecde0ed2341",
+      "relation": "fed_training_run"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "run:hist_unified_bifm_v4_3ecde0ed2341",
+      "relation": "split_for_training_run"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v4",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "registered_in_release"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v3",
+      "to": "evaluation:wp15_ablation_tournament_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v1",
+      "to": "evaluation:wp15_ablation_tournament_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "evaluation:wp15_ablation_tournament_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "evaluation:wp15_ablation_tournament_v1",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "evaluation:wp15_ablation_tournament_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    },
+    {
+      "from": "checkpoint:pim1_v2_ensemble",
+      "to": "evaluation:wp16_pim1_v2_benchmark_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:pim1_siamese_esm2_v1",
+      "to": "evaluation:wp16_pim1_v2_benchmark_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "evaluation:wp16_pim1_v2_benchmark_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "evaluation:wp16_pim1_v2_benchmark_v1",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "evaluation:wp16_pim1_v2_benchmark_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v3",
+      "to": "evaluation:wp17_cross_species_orthology_audit_v2",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:pim1_v2_ensemble",
+      "to": "evaluation:wp17_cross_species_orthology_audit_v2",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:pim1_siamese_esm2_v1",
+      "to": "evaluation:wp17_cross_species_orthology_audit_v2",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "evaluation:wp17_cross_species_orthology_audit_v2",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_mouse_1000_manifest.json",
+      "to": "evaluation:wp17_cross_species_orthology_audit_v2",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_yeast_1000_manifest.json",
+      "to": "evaluation:wp17_cross_species_orthology_audit_v2",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "evaluation:wp17_cross_species_orthology_audit_v2",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_cross_species_eval.json",
+      "to": "evaluation:wp17_cross_species_orthology_audit_v2",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "evaluation:wp17_cross_species_orthology_audit_v2",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    },
+    {
+      "from": "checkpoint:saii_v2_egnn",
+      "to": "evaluation:wp18_saii_v2_structure_v2",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "evaluation:wp18_saii_v2_structure_v2",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v4",
+      "to": "evaluation:wp19_unified_bifm_v4_moe_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v3",
+      "to": "evaluation:wp19_unified_bifm_v4_moe_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v1",
+      "to": "evaluation:wp19_unified_bifm_v4_moe_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "evaluation:wp19_unified_bifm_v4_moe_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "evaluation:wp19_unified_bifm_v4_moe_v1",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "evaluation:wp19_unified_bifm_v4_moe_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v4",
+      "to": "evaluation:wp20_external_validation_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:pim1_v2_ensemble",
+      "to": "evaluation:wp20_external_validation_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:pim1_siamese_esm2_v1",
+      "to": "evaluation:wp20_external_validation_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "evaluation:wp20_external_validation_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "evaluation:wp20_external_validation_v1",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "evaluation:wp20_external_validation_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "evaluation:wp21_causal_edale_v2_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_mouse_1000_manifest.json",
+      "to": "evaluation:wp21_causal_edale_v2_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_yeast_1000_manifest.json",
+      "to": "evaluation:wp21_causal_edale_v2_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "evaluation:wp21_causal_edale_v2_v1",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_cross_species_eval.json",
+      "to": "evaluation:wp21_causal_edale_v2_v1",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "evaluation:wp21_causal_edale_v2_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v4",
+      "to": "evaluation:wp25_cross_species_v4_strict_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v3",
+      "to": "evaluation:wp25_cross_species_v4_strict_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:pim1_v2_ensemble",
+      "to": "evaluation:wp25_cross_species_v4_strict_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:pim1_siamese_esm2_v1",
+      "to": "evaluation:wp25_cross_species_v4_strict_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "evaluation:wp25_cross_species_v4_strict_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_mouse_1000_manifest.json",
+      "to": "evaluation:wp25_cross_species_v4_strict_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_yeast_1000_manifest.json",
+      "to": "evaluation:wp25_cross_species_v4_strict_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "evaluation:wp25_cross_species_v4_strict_v1",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_cross_species_eval.json",
+      "to": "evaluation:wp25_cross_species_v4_strict_v1",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "evaluation:wp25_cross_species_v4_strict_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v4",
+      "to": "evaluation:wp26_bifm_model_tournament_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:pim1_v2_ensemble",
+      "to": "evaluation:wp26_bifm_model_tournament_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "evaluation:wp26_bifm_model_tournament_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "evaluation:wp26_bifm_model_tournament_v1",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "evaluation:wp26_bifm_model_tournament_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    },
+    {
+      "from": "checkpoint:saii_v2_egnn",
+      "to": "evaluation:wp27_saii_blind_docking_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "dataset:datasets/provenance/external_sources_manifest.json",
+      "to": "evaluation:wp27_saii_blind_docking_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "evaluation:wp27_saii_blind_docking_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    },
+    {
+      "from": "checkpoint:caie_context_mlp_v2",
+      "to": "evaluation:wp28_causal_edale_closure_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:sbi_temporal_v1",
+      "to": "evaluation:wp28_causal_edale_closure_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "evaluation:wp28_causal_edale_closure_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "evaluation:wp28_causal_edale_closure_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v4",
+      "to": "evaluation:wp34_scientific_closure_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:unified_bifm_v3",
+      "to": "evaluation:wp34_scientific_closure_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:pim1_v2_ensemble",
+      "to": "evaluation:wp34_scientific_closure_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "checkpoint:pim1_siamese_esm2_v1",
+      "to": "evaluation:wp34_scientific_closure_v1",
+      "relation": "evaluated_in"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_human_2000_manifest.json",
+      "to": "evaluation:wp34_scientific_closure_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_mouse_1000_manifest.json",
+      "to": "evaluation:wp34_scientific_closure_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "dataset:datasets/manifests/string_v12_yeast_1000_manifest.json",
+      "to": "evaluation:wp34_scientific_closure_v1",
+      "relation": "evaluated_dataset"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "to": "evaluation:wp34_scientific_closure_v1",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "split:datasets/manifests/frozen_wp14_cross_species_eval.json",
+      "to": "evaluation:wp34_scientific_closure_v1",
+      "relation": "evaluated_split"
+    },
+    {
+      "from": "evaluation:wp34_scientific_closure_v1",
+      "to": "release:protea-v2.0.0-l2-rc1",
+      "relation": "supports_release"
+    }
+  ],
+  "summary": {
+    "total_registered_models": 12,
+    "models_by_classification": {
+      "fully_reproducible": 0,
+      "metrics_only_historical_result": 0,
+      "reproducible_with_limitations": 12,
+      "unavailable_or_unverified": 0
+    },
+    "benchmarks_by_classification": {
+      "fully_reproducible": 11,
+      "metrics_only_historical_result": 8,
+      "reproducible_with_limitations": 1,
+      "unavailable_or_unverified": 0
+    }
+  },
+  "models": {
+    "caie_context_mlp_v2": {
+      "model_id": "caie_context_mlp_v2",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "1cfb65bdfe1f7eed8399bd98728804d5fb524c675fdb763dc9d761bd48e62ec0",
+      "training_run_id": "hist_caie_context_mlp_v2_1cfb65bdfe1f",
+      "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a",
+      "config_sha256": "e150f225c08fa90a5a7bc8ef5c3d735a840a1cac4a6c42206a784ea1380d4d45"
+    },
+    "graphsage_string_v1": {
+      "model_id": "graphsage_string_v1",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "a11b1ee3e4a215f4922b6d373b968ac24d7b7b0689294152f62bc0da1ca805c6",
+      "training_run_id": "hist_graphsage_string_v1_a11b1ee3e4a2",
+      "training_commit_sha": "7adcf122a751d77acc84d3f284de345983481550",
+      "config_sha256": "3b30c505ddd1ff2073a357ba777ca618c99a5648a275a0fa04c0e699290f700a"
+    },
+    "pim1_cross_attn_v1": {
+      "model_id": "pim1_cross_attn_v1",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "b81a188701fa9690e05db543f57a2262ab9a4bf3a2de43a8bbb183079e2e860c",
+      "training_run_id": "hist_pim1_cross_attn_v1_b81a188701fa",
+      "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194",
+      "config_sha256": "c14e4257db068843c82250c83fb019bd52a240fd41df8c25b2f126eb91d4902a"
+    },
+    "pim1_siamese_esm2_v1": {
+      "model_id": "pim1_siamese_esm2_v1",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "482feaccb3fa3e443f88adaf5f84bc7c7c5550e9a0d873bfdb9c5e5727b7bed4",
+      "training_run_id": "hist_pim1_siamese_esm2_v1_482feaccb3fa",
+      "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194",
+      "config_sha256": "a230611701c04f9ff5dbe035a0f41f42db67faa00e2740290043542c5b2b13ff"
+    },
+    "pim1_v2_ensemble": {
+      "model_id": "pim1_v2_ensemble",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "2e889de28be8128526903ede3a317fb211654d086f6e8e4c4be55a369aeded47",
+      "training_run_id": "hist_pim1_v2_ensemble_2e889de28be8",
+      "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
+      "config_sha256": "f686541d68ae1b170041eca8936b8adeba005af375111af818dffc252b632f06"
+    },
+    "pim5_affinity_v1": {
+      "model_id": "pim5_affinity_v1",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "dc6c58cf35fc8a09b75f867f8174fd6e82b549ee1e81ab2b5ead26b4b6390960",
+      "training_run_id": "hist_pim5_affinity_v1_dc6c58cf35fc",
+      "training_commit_sha": "9ebfe4bb2bd0d155bb4742acc41d6d4e85822306",
+      "config_sha256": "34968812c238128bf67398dbbbbe453c697a2da0b3d9b18aa02434cbe121ee17"
+    },
+    "pim7_rewiring_v1": {
+      "model_id": "pim7_rewiring_v1",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "20068a1645f7a2007d1b9e0da102938ff388c0e6084fa995639c809a63821258",
+      "training_run_id": "hist_pim7_rewiring_v1_20068a1645f7",
+      "training_commit_sha": "9ebfe4bb2bd0d155bb4742acc41d6d4e85822306",
+      "config_sha256": "4d6f12d9700ce1f5450d22e4a594a31889823bbe5afa773514681b7171a2e4af"
+    },
+    "saii_v2_egnn": {
+      "model_id": "saii_v2_egnn",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "575b3c06aee3a17636ac1195cd449c2236e24990ea082ac8de2bc918e3bf7648",
+      "training_run_id": "hist_saii_v2_egnn_575b3c06aee3",
+      "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
+      "config_sha256": "7e15977e48c7e90e582184a97a7f9ce9cff11fd572b1de84d6fad46194057536"
+    },
+    "sbi_temporal_v1": {
+      "model_id": "sbi_temporal_v1",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "c053163d9146dba5db9406804f2ef6011f8de5646156ab48324e0aa00ed06612",
+      "training_run_id": "hist_sbi_temporal_v1_c053163d9146",
+      "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a",
+      "config_sha256": "8a3e9d32b559bb9af26265e0dc9d670b748f3ddd9ef2048592d3cb4e13673653"
+    },
+    "unified_bifm_v1": {
+      "model_id": "unified_bifm_v1",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "365827afba2fffb35aa8b9cb9302486f473cea7ade596b5fc3ba226954d3b665",
+      "training_run_id": "hist_unified_bifm_v1_365827afba2f",
+      "training_commit_sha": "410ef1871968b596d2a9485dd86f30f9e1034740",
+      "config_sha256": "2fc5387b03f8722584d139b1139b22229c56356f0b8c3f1654aa305857391473"
+    },
+    "unified_bifm_v3": {
+      "model_id": "unified_bifm_v3",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
+      "training_run_id": "hist_unified_bifm_v3_651ab0af5213",
+      "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
+      "config_sha256": "f485f48fbd59e4e1fde5b6929630b47cfce0052ddaa9ad6608779c84b5696048"
+    },
+    "unified_bifm_v4": {
+      "model_id": "unified_bifm_v4",
+      "classification": "reproducible_with_limitations",
+      "checkpoint_sha256": "3ecde0ed2341a81f9c279af3ac8e01f242ac6931b6442f11744a6ae6de95e33f",
+      "training_run_id": "hist_unified_bifm_v4_3ecde0ed2341",
+      "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
+      "config_sha256": "9825f812084986570e6ace382b3b4ccc5f9090d7b97d9a7ee9be7993420f040b"
+    }
+  },
+  "benchmarks": {
+    "wp15_ablation_tournament": {
+      "benchmark_id": "wp15_ablation_tournament",
+      "manifest_version": 1,
+      "classification": "fully_reproducible",
+      "prediction_valid": true,
+      "prediction_rows": 4494
+    },
+    "wp16_pim1_v2_benchmark": {
+      "benchmark_id": "wp16_pim1_v2_benchmark",
+      "manifest_version": 1,
+      "classification": "fully_reproducible",
+      "prediction_valid": true,
+      "prediction_rows": 4494
+    },
+    "wp17_cross_species_orthology_audit": {
+      "benchmark_id": "wp17_cross_species_orthology_audit",
+      "manifest_version": 2,
+      "classification": "fully_reproducible",
+      "prediction_valid": true,
+      "prediction_rows": 12000
+    },
+    "wp18_saii_v2_structure": {
+      "benchmark_id": "wp18_saii_v2_structure",
+      "manifest_version": 2,
+      "classification": "fully_reproducible",
+      "prediction_valid": true,
+      "prediction_rows": 140
+    },
+    "wp19_unified_bifm_v4_moe": {
+      "benchmark_id": "wp19_unified_bifm_v4_moe",
+      "manifest_version": 1,
+      "classification": "fully_reproducible",
+      "prediction_valid": true,
+      "prediction_rows": 4494
+    },
+    "wp20_external_validation": {
+      "benchmark_id": "wp20_external_validation",
+      "manifest_version": 1,
+      "classification": "fully_reproducible",
+      "prediction_valid": true,
+      "prediction_rows": 6692
+    },
+    "wp21_causal_edale_v2": {
+      "benchmark_id": "wp21_causal_edale_v2",
+      "manifest_version": 1,
+      "classification": "reproducible_with_limitations",
+      "prediction_valid": false,
+      "prediction_rows": 0
+    },
+    "wp25_cross_species_v4_strict": {
+      "benchmark_id": "wp25_cross_species_v4_strict",
+      "manifest_version": 1,
+      "classification": "fully_reproducible",
+      "prediction_valid": true,
+      "prediction_rows": 18000
+    },
+    "wp26_bifm_model_tournament": {
+      "benchmark_id": "wp26_bifm_model_tournament",
+      "manifest_version": 1,
+      "classification": "fully_reproducible",
+      "prediction_valid": true,
+      "prediction_rows": 4494
+    },
+    "wp27_saii_blind_docking": {
+      "benchmark_id": "wp27_saii_blind_docking",
+      "manifest_version": 1,
+      "classification": "fully_reproducible",
+      "prediction_valid": true,
+      "prediction_rows": 900
+    },
+    "wp28_causal_edale_closure": {
+      "benchmark_id": "wp28_causal_edale_closure",
+      "manifest_version": 1,
+      "classification": "fully_reproducible",
+      "prediction_valid": true,
+      "prediction_rows": 11138
+    },
+    "wp34_scientific_closure": {
+      "benchmark_id": "wp34_scientific_closure",
+      "manifest_version": 1,
+      "classification": "fully_reproducible",
+      "prediction_valid": true,
+      "prediction_rows": 13531
+    },
+    "phase2_pim1_benchmark": {
+      "benchmark_id": "phase2_pim1_benchmark",
+      "manifest_version": 0,
+      "classification": "metrics_only_historical_result",
+      "prediction_valid": false,
+      "prediction_rows": 0
+    },
+    "phase3_4_pim_advanced": {
+      "benchmark_id": "phase3_4_pim_advanced",
+      "manifest_version": 0,
+      "classification": "metrics_only_historical_result",
+      "prediction_valid": false,
+      "prediction_rows": 0
+    },
+    "phase5_6_7_caie_sbi_cpie": {
+      "benchmark_id": "phase5_6_7_caie_sbi_cpie",
+      "manifest_version": 0,
+      "classification": "metrics_only_historical_result",
+      "prediction_valid": false,
+      "prediction_rows": 0
+    },
+    "phase11_unified_bifm_validation": {
+      "benchmark_id": "phase11_unified_bifm_validation",
+      "manifest_version": 0,
+      "classification": "metrics_only_historical_result",
+      "prediction_valid": false,
+      "prediction_rows": 0
+    },
+    "wp04_cse_edale_validation": {
+      "benchmark_id": "wp04_cse_edale_validation",
+      "manifest_version": 0,
+      "classification": "metrics_only_historical_result",
+      "prediction_valid": false,
+      "prediction_rows": 0
+    },
+    "wp06_biel_governance_release_audit": {
+      "benchmark_id": "wp06_biel_governance_release_audit",
+      "manifest_version": 0,
+      "classification": "metrics_only_historical_result",
+      "prediction_valid": false,
+      "prediction_rows": 0
+    },
+    "wp08_independent_biological_validation": {
+      "benchmark_id": "wp08_independent_biological_validation",
+      "manifest_version": 0,
+      "classification": "metrics_only_historical_result",
+      "prediction_valid": false,
+      "prediction_rows": 0
+    },
+    "wp09_causal_and_experimental_validation": {
+      "benchmark_id": "wp09_causal_and_experimental_validation",
+      "manifest_version": 0,
+      "classification": "metrics_only_historical_result",
+      "prediction_valid": false,
+      "prediction_rows": 0
+    }
+  }
+}

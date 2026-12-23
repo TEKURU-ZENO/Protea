@@ -1,0 +1,139 @@
+{
+  "schema_version": "protea.training_run.v1",
+  "run_id": "hist_unified_bifm_v4_3ecde0ed2341",
+  "model_id": "unified_bifm_v4",
+  "model_version": "4.0.0",
+  "architecture": "UnifiedBIFMv4MoENet_EvidenceGated (Sequence SwiGLU + Domain + HPA Context + Relational Graph Experts)",
+  "classification": "reproducible_with_limitations",
+  "recorded_at_utc": "2026-12-23T04:40:10.160897+00:00",
+  "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
+  "working_tree_dirty": false,
+  "training_script": "training/bifm/train_unified_bifm_v4.py",
+  "command_line": "python training/bifm/train_unified_bifm_v4.py [reconstructed historical pre-WP33 run]",
+  "seed": 42,
+  "duration_seconds": 0.0,
+  "hyperparameters": {
+    "reconstructed_from_checkpoint": true,
+    "architecture": "UnifiedBIFMv4MoENet_EvidenceGated",
+    "seq_dim": 670,
+    "dom_dim": 80,
+    "ctx_dim": 64,
+    "net_dim": 128,
+    "latent_dim": 64,
+    "temperature": 1.3647610328183866,
+    "frozen_split_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc"
+  },
+  "config_sha256": "9825f812084986570e6ace382b3b4ccc5f9090d7b97d9a7ee9be7993420f040b",
+  "checkpoint": {
+    "path": "models/checkpoints/unified_bifm_v4.pt",
+    "sha256": "3ecde0ed2341a81f9c279af3ac8e01f242ac6931b6442f11744a6ae6de95e33f",
+    "exists": true
+  },
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "exists": true
+    }
+  ],
+  "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+      "exists": true
+    }
+  ],
+  "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+  "software_versions": {
+    "python": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.8.0",
+    "torch": "2.14.1+cu130",
+    "torch_geometric": "2.7.0",
+    "xgboost": "3.2.0"
+  },
+  "hardware_metadata": {
+    "machine": "AMD64",
+    "processor": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "device_count": 1
+  },
+  "metrics": {
+    "human_family_disjoint_multimodal_auroc_3seed_mean": 0.8792,
+    "human_family_disjoint_seed42_auroc": 0.8839,
+    "human_family_disjoint_ece_3seed_mean": 0.0351,
+    "bioplex_293t_zero_shot_auroc": 0.6379,
+    "bioplex_hct116_zero_shot_auroc": 0.6684,
+    "mouse_sequence_only_zero_shot_auroc": 0.8738,
+    "yeast_sequence_only_zero_shot_auroc": 0.7422,
+    "leakage_invariance_max_abs_diff": 7.15e-7,
+    "metrics": {
+      "auroc_mean": 0.8792,
+      "auroc_std": 0.0045,
+      "auprc_mean": 0.891,
+      "ece_mean": 0.0351,
+      "brier_mean": 0.1419,
+      "seed42_gate_weights": {
+        "seq": 0.1571,
+        "dom": 0.3156,
+        "ctx": 0.0745,
+        "rel_graph": 0.0,
+        "synergy": 0.4527
+      },
+      "per_seed": [
+        {
+          "auroc": 0.8839,
+          "auprc": 0.8961,
+          "mcc": 0.6058,
+          "f1": 0.7895,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1395,
+          "log_loss": 0.4291,
+          "ece": 0.0417,
+          "calibration_slope": 0.9732,
+          "calibration_intercept": 0.2417,
+          "seed": 42,
+          "temperature": 1.3648
+        },
+        {
+          "auroc": 0.8732,
+          "auprc": 0.8868,
+          "mcc": 0.5746,
+          "f1": 0.789,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1449,
+          "log_loss": 0.4409,
+          "ece": 0.0328,
+          "calibration_slope": 0.9738,
+          "calibration_intercept": 0.0389,
+          "seed": 1337,
+          "temperature": 1.2587
+        },
+        {
+          "auroc": 0.8806,
+          "auprc": 0.8902,
+          "mcc": 0.5563,
+          "f1": 0.7767,
+          "precision_at_10pct": 1.0,
+          "recall_at_10pct": 0.1998,
+          "brier_score": 0.1414,
+          "log_loss": 0.4289,
+          "ece": 0.0309,
+          "calibration_slope": 1.0948,
+          "calibration_intercept": 0.0281,
+          "seed": 2025,
+          "temperature": 1.3183
+        }
+      ]
+    }
+  },
+  "notes": "Historical pre-WP33 checkpoint; provenance reconstructed retrospectively from tracked training script, embedded checkpoint metadata, and historical git commit history rather than recorded live at training time.",
+  "run_record_sha256": "747da5d7147fefe9c87ab1418e59802dc4507a0c63b935e27bbab17133c3d484"
+}

@@ -120,8 +120,8 @@ def run_worker_loop(
     for sig in (signal.SIGINT, signal.SIGTERM):
         try:
             signal.signal(sig, _handle_sig)
-        except Exception:
-            pass
+        except (ValueError, OSError, RuntimeError) as exc:
+            logger.debug(f"Signal handler registration skipped for {sig}: {exc}")
 
     processed = 0
     last_reclaim = 0.0

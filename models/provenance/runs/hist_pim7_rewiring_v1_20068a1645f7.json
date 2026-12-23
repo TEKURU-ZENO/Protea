@@ -1,0 +1,66 @@
+{
+  "schema_version": "protea.training_run.v1",
+  "run_id": "hist_pim7_rewiring_v1_20068a1645f7",
+  "model_id": "pim7_rewiring_v1",
+  "model_version": "1.0.0",
+  "architecture": "PIM7MutationRewiringNet (Residual DeltaDeltaG MLP)",
+  "classification": "reproducible_with_limitations",
+  "recorded_at_utc": "2026-12-23T04:40:09.748108+00:00",
+  "training_commit_sha": "9ebfe4bb2bd0d155bb4742acc41d6d4e85822306",
+  "working_tree_dirty": false,
+  "training_script": "training/structure/train_pim_phase3_4.py",
+  "command_line": "python training/structure/train_pim_phase3_4.py [reconstructed historical pre-WP33 run]",
+  "seed": 42,
+  "duration_seconds": 0.0,
+  "hyperparameters": {
+    "reconstructed_from_checkpoint": true,
+    "in_dim": 14,
+    "target_unit": "DeltaDeltaG_kcal_mol",
+    "dataset": "SKEMPI_v2.0"
+  },
+  "config_sha256": "4d6f12d9700ce1f5450d22e4a594a31889823bbe5afa773514681b7171a2e4af",
+  "checkpoint": {
+    "path": "models/checkpoints/pim7_rewiring_v1.pt",
+    "sha256": "20068a1645f7a2007d1b9e0da102938ff388c0e6084fa995639c809a63821258",
+    "exists": true
+  },
+  "datasets": [
+    {
+      "path": "datasets/provenance/external_sources_manifest.json",
+      "sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+      "exists": true
+    }
+  ],
+  "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+  "splits": [
+    {
+      "path": "benchmarks/reports/wp08_independent_biological_validation.json",
+      "sha256": "d31b43b76b2f5c0f6f05d29a9c053dcfcaf5a1880141ecbabaecbceaf026ce28",
+      "exists": true
+    }
+  ],
+  "split_manifest_sha256": "d31b43b76b2f5c0f6f05d29a9c053dcfcaf5a1880141ecbabaecbceaf026ce28",
+  "software_versions": {
+    "python": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.8.0",
+    "torch": "2.14.1+cu130",
+    "torch_geometric": "2.7.0",
+    "xgboost": "3.2.0"
+  },
+  "hardware_metadata": {
+    "machine": "AMD64",
+    "processor": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "device_count": 1
+  },
+  "metrics": {
+    "pdb_disjoint_ddg_pearson_r": 0.5175
+  },
+  "notes": "Historical pre-WP33 checkpoint; provenance reconstructed retrospectively from tracked training script, embedded checkpoint metadata, and historical git commit history rather than recorded live at training time.",
+  "run_record_sha256": "e8d0f25672210b695bb03e12fd002e55a27d3e9b380138f248631a247838c8cf"
+}

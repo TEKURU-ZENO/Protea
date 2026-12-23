@@ -1,0 +1,65 @@
+{
+  "schema_version": "protea.training_run.v1",
+  "run_id": "hist_caie_context_mlp_v2_1cfb65bdfe1f",
+  "model_id": "caie_context_mlp_v2",
+  "model_version": "2.0.0",
+  "architecture": "ContextConditionedInteractionMLP (HPA Tissue RNA + Subcell IF + STRING escore)",
+  "classification": "reproducible_with_limitations",
+  "recorded_at_utc": "2026-12-23T04:40:09.886524+00:00",
+  "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a",
+  "working_tree_dirty": false,
+  "training_script": "training/context/train_phases_5_6_7.py",
+  "command_line": "python training/context/train_phases_5_6_7.py [reconstructed historical pre-WP33 run]",
+  "seed": 42,
+  "duration_seconds": 0.0,
+  "hyperparameters": {
+    "reconstructed_from_checkpoint": true,
+    "temperature": 2.8959828243487844
+  },
+  "config_sha256": "e150f225c08fa90a5a7bc8ef5c3d735a840a1cac4a6c42206a784ea1380d4d45",
+  "checkpoint": {
+    "path": "models/checkpoints/caie_context_mlp_v2.pt",
+    "sha256": "1cfb65bdfe1f7eed8399bd98728804d5fb524c675fdb763dc9d761bd48e62ec0",
+    "exists": true
+  },
+  "datasets": [
+    {
+      "path": "datasets/provenance/external_sources_manifest.json",
+      "sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+      "exists": true
+    }
+  ],
+  "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+  "splits": [
+    {
+      "path": "benchmarks/reports/phase5_6_7_caie_sbi_cpie.json",
+      "sha256": "26b53d559dc3dbe8a6b270cc940719fe9c071c11aba1830d2b067cb07638a5bd",
+      "exists": true
+    }
+  ],
+  "split_manifest_sha256": "26b53d559dc3dbe8a6b270cc940719fe9c071c11aba1830d2b067cb07638a5bd",
+  "software_versions": {
+    "python": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.8.0",
+    "torch": "2.14.1+cu130",
+    "torch_geometric": "2.7.0",
+    "xgboost": "3.2.0"
+  },
+  "hardware_metadata": {
+    "machine": "AMD64",
+    "processor": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "device_count": 1
+  },
+  "metrics": {
+    "protein_disjoint_auroc": 0.7429,
+    "heldout_tissue_disjoint_auroc": 0.7521
+  },
+  "notes": "Historical pre-WP33 checkpoint; provenance reconstructed retrospectively from tracked training script, embedded checkpoint metadata, and historical git commit history rather than recorded live at training time.",
+  "run_record_sha256": "dd794cac182237b759055d4dfbfd6aad1e8ca59c5843b41ae1f5395b51513d43"
+}

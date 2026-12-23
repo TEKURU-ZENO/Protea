@@ -1,58 +1,88 @@
 """
-WP-24: Research Artifact Integrity, Per-Example Predictions, Benchmark Manifests & Block Bootstrap.
-
-Provides:
-  1. Per-example gzipped JSONL prediction export (`benchmarks/reports/predictions/`) with
-     stable protein/pair IDs, split membership, model & checkpoint SHAs, seeds,
-     calibration outputs, negative sampling policy, and provenance metadata.
-  2. Immutable SHA-256 benchmark manifests (`benchmarks/reports/manifests/`).
-  3. Protein-block & orthogroup-block bootstrap confidence intervals (`protein_block_bootstrap_ci`)
-     and paired block bootstrap comparison (`paired_protein_block_delta`).
-  4. Automated zero-collision registry & checkpoint integrity validator (`validate_registry_integrity`).
+WP-24 / WP-32: Research Artifact Integrity, Deterministic Gzip Predictions,
+Write-Once Benchmark Manifests & Multiplicity-Preserving Block Bootstrap.
 """
 
 from __future__ import annotations
 
-import datetime
 import gzip
 import hashlib
 import json
+import math
 import os
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-import numpy as np
-from sklearn.metrics import average_precision_score, roc_auc_score
+from benchmarks.core.bootstrap import (
+    cluster_block_bootstrap_ci,
+    holm_bonferroni_adjust,
+    paired_cluster_bootstrap_delta,
+)
+from benchmarks.core.manifest_registry import (
+    ManifestExistsError,
+    compute_sha256,
+    write_immutable_manifest,
+)
+
+SERIALIZATION_VERSION = "protea.prediction_archive.v1"
 
 
 def sha256_file(path: str) -> Optional[str]:
-    if not path or not os.path.exists(path):
-        return None
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    return compute_sha256(path)
+
+
+def _normalize_value(val: Any) -> Any:
+    if isinstance(val, float):
+        if not math.isfinite(val):
+            raise ValueError(f"Non-finite float cannot be deterministically serialized: {val!r}")
+        # Fixed precision avoids cross-platform decimal repr drift while retaining 1e-8 resolution
+        return float(f"{val:.8g}") if abs(val) < 1e-4 and val != 0.0 else round(val, 8)
+    if isinstance(val, dict):
+        return {str(k): _normalize_value(v) for k, v in val.items()}
+    if isinstance(val, (list, tuple)):
+        return [_normalize_value(x) for x in val]
+    return val
+
+
+def _record_sort_key(r: Dict[str, Any]) -> Tuple[str, str, str, str]:
+    ex = str(r.get("example_id") or r.get("pair_id") or r.get("complex_id") or r.get("bound_id") or r.get("time_s") or "")
+    sp = str(r.get("split_name") or r.get("split") or "")
+    mid = str(r.get("model_id") or r.get("task") or "")
+    sd = str(r.get("seed", ""))
+    return (sp, mid, sd, ex)
 
 
 def write_per_example_predictions(
     report_name: str,
     records: Iterable[Dict[str, Any]],
     output_dir: str = "benchmarks/reports/predictions",
+    sort_records: bool = True,
 ) -> Tuple[str, str, int]:
     """
-    Writes deterministic gzipped JSONL per-example predictions and returns
-    (output_path, sha256_hex, row_count).
+    Writes deterministic gzipped JSONL per-example predictions (`mtime=0`, empty filename
+    in gzip header, sorted JSON keys, normalized floats, LF line endings) and returns
+    `(output_path, sha256_hex, row_count)`.
     """
     os.makedirs(output_dir, exist_ok=True)
     out_path = os.path.join(output_dir, f"{report_name}_predictions.jsonl.gz").replace("\\", "/")
     tmp_path = f"{out_path}.tmp"
-    count = 0
-    with gzip.open(tmp_path, "wt", encoding="utf-8", compresslevel=6) as gz:
-        for row in records:
-            gz.write(json.dumps(row, sort_keys=True) + "\n")
-            count += 1
+
+    normalized: List[Dict[str, Any]] = []
+    for row in records:
+        norm_row = _normalize_value(dict(row))
+        norm_row.setdefault("serialization_version", SERIALIZATION_VERSION)
+        normalized.append(norm_row)
+
+    if sort_records:
+        normalized.sort(key=_record_sort_key)
+
+    with open(tmp_path, "wb") as raw_f:
+        with gzip.GzipFile(filename="", mode="wb", compresslevel=6, fileobj=raw_f, mtime=0) as gz:
+            for norm_row in normalized:
+                line = (json.dumps(norm_row, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+                gz.write(line)
+
     os.replace(tmp_path, out_path)
-    return out_path, sha256_file(out_path) or "", count
+    return out_path, sha256_file(out_path) or "", len(normalized)
 
 
 def write_immutable_benchmark_manifest(
@@ -64,80 +94,46 @@ def write_immutable_benchmark_manifest(
     dataset_manifest_paths: List[str],
     extra_metadata: Optional[Dict[str, Any]] = None,
     output_dir: str = "benchmarks/reports/manifests",
+    allow_overwrite: bool = False,
+    version_if_exists: bool = False,
+    dataset_ids: Optional[List[str]] = None,
+    split_ids: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
-    os.makedirs(output_dir, exist_ok=True)
-    report_norm = report_path.replace("\\", "/")
-    manifest = {
-        "schema_version": "protea.benchmark_manifest.v1",
-        "benchmark_id": report_name,
-        "recorded_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "report": {"path": report_norm, "sha256": sha256_file(report_norm)},
-        "predictions": [{"path": p.replace("\\", "/"), "sha256": sha256_file(p)} for p in prediction_paths],
-        "splits": [{"path": p.replace("\\", "/"), "sha256": sha256_file(p)} for p in split_manifest_paths],
-        "checkpoints": [{"path": p.replace("\\", "/"), "sha256": sha256_file(p)} for p in checkpoint_paths],
-        "datasets": [{"path": p.replace("\\", "/"), "sha256": sha256_file(p)} for p in dataset_manifest_paths],
-        "metadata": extra_metadata or {},
-    }
-    out_path = os.path.join(output_dir, f"{report_name}.json")
-    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(manifest, indent=2) + "\n")
-    return manifest
+    return write_immutable_manifest(
+        report_name=report_name,
+        report_path=report_path,
+        prediction_paths=prediction_paths,
+        split_manifest_paths=split_manifest_paths,
+        checkpoint_paths=checkpoint_paths,
+        dataset_manifest_paths=dataset_manifest_paths,
+        extra_metadata=extra_metadata,
+        output_dir=output_dir,
+        allow_overwrite=allow_overwrite,
+        version_if_exists=version_if_exists,
+        dataset_ids=dataset_ids,
+        split_ids=split_ids,
+    )
 
 
 def protein_block_bootstrap_ci(
     y_true: Sequence[int],
     y_prob: Sequence[float],
     blocks_a: Sequence[str],
-    blocks_b: Sequence[str],
+    blocks_b: Optional[Sequence[str]] = None,
     n_resamples: int = 300,
     seed: int = 42,
-) -> Dict[str, Dict[str, float]]:
-    """
-    Cluster/block bootstrap resampling proteins (or orthogroups) with replacement rather than
-    independent edge rows, preserving hub-node correlation uncertainty.
-    A pair i is included in a resample whenever BOTH blocks_a[i] and blocks_b[i] survive
-    (weighted by multiplicity, or once per sampled block pair).
-    """
-    yt = np.asarray(y_true, dtype=np.int64)
-    yp = np.asarray(y_prob, dtype=np.float64)
-    ba = list(blocks_a)
-    bb = list(blocks_b)
-    unique_blocks = sorted(set(ba) | set(bb))
-    if len(unique_blocks) < 4 or len(yt) < 10:
-        return {"auroc": {"low": 0.5, "high": 0.5}, "auprc": {"low": 0.5, "high": 0.5}}
-
-    block_to_idx: Dict[str, List[int]] = {b: [] for b in unique_blocks}
-    for i, (a, b) in enumerate(zip(ba, bb)):
-        block_to_idx[a].append(i)
-        if b != a:
-            block_to_idx[b].append(i)
-
-    rng = np.random.default_rng(seed)
-    n_b = len(unique_blocks)
-    aurocs, auprcs = [], []
-    for _ in range(n_resamples):
-        sampled = rng.integers(0, n_b, size=n_b)
-        sampled_set = set(unique_blocks[k] for k in sampled)
-        idx = [i for i, (a, b) in enumerate(zip(ba, bb)) if a in sampled_set and b in sampled_set]
-        if len(idx) < 20:
-            continue
-        ys = yt[idx]
-        if len(np.unique(ys)) < 2:
-            continue
-        ps = yp[idx]
-        aurocs.append(float(roc_auc_score(ys, ps)))
-        auprcs.append(float(average_precision_score(ys, ps)))
-
-    if not aurocs:
-        auc = float(roc_auc_score(yt, yp)) if len(np.unique(yt)) >= 2 else 0.5
-        ap = float(average_precision_score(yt, yp)) if len(np.unique(yt)) >= 2 else 0.5
-        return {"auroc": {"low": round(auc, 4), "high": round(auc, 4)}, "auprc": {"low": round(ap, 4), "high": round(ap, 4)}}
-
-    return {
-        "auroc": {"low": round(float(np.percentile(aurocs, 2.5)), 4), "high": round(float(np.percentile(aurocs, 97.5)), 4)},
-        "auprc": {"low": round(float(np.percentile(auprcs, 2.5)), 4), "high": round(float(np.percentile(auprcs, 97.5)), 4)},
-        "n_unique_blocks": len(unique_blocks),
-    }
+    cluster_level: str = "protein",
+) -> Dict[str, Any]:
+    """Multiplicity-preserving protein/orthogroup cluster bootstrap confidence intervals."""
+    return cluster_block_bootstrap_ci(
+        y_true=y_true,
+        y_prob=y_prob,
+        blocks_a=blocks_a,
+        blocks_b=blocks_b,
+        n_resamples=n_resamples,
+        seed=seed,
+        cluster_level=cluster_level,
+    )
 
 
 def paired_protein_block_delta(
@@ -145,39 +141,22 @@ def paired_protein_block_delta(
     prob_a: Sequence[float],
     prob_b: Sequence[float],
     blocks_a: Sequence[str],
-    blocks_b: Sequence[str],
+    blocks_b: Optional[Sequence[str]] = None,
     n_resamples: int = 300,
     seed: int = 42,
+    cluster_level: str = "protein",
 ) -> Dict[str, Any]:
-    """Paired protein/orthogroup-block bootstrap delta AUROC(A) - AUROC(B)."""
-    yt = np.asarray(y_true, dtype=np.int64)
-    pa = np.asarray(prob_a, dtype=np.float64)
-    pb = np.asarray(prob_b, dtype=np.float64)
-    ba = list(blocks_a)
-    bb = list(blocks_b)
-    unique_blocks = sorted(set(ba) | set(bb))
-    obs = float(roc_auc_score(yt, pa) - roc_auc_score(yt, pb))
-    rng = np.random.default_rng(seed)
-    n_b = len(unique_blocks)
-    deltas = []
-    for _ in range(n_resamples):
-        sampled = rng.integers(0, n_b, size=n_b)
-        s_set = {unique_blocks[k] for k in sampled}
-        idx = [i for i, (a, b) in enumerate(zip(ba, bb)) if a in s_set and b in s_set]
-        if len(idx) < 20 or len(np.unique(yt[idx])) < 2:
-            continue
-        deltas.append(float(roc_auc_score(yt[idx], pa[idx]) - roc_auc_score(yt[idx], pb[idx])))
-    if not deltas:
-        return {"delta_auroc": round(obs, 4), "ci_95_low": round(obs, 4), "ci_95_high": round(obs, 4), "p_approx": 1.0}
-    arr = np.asarray(deltas, dtype=np.float64)
-    p_non = float(np.mean(arr <= 0.0)) if obs >= 0 else float(np.mean(arr >= 0.0))
-    return {
-        "delta_auroc": round(obs, 4),
-        "ci_95_low": round(float(np.percentile(arr, 2.5)), 4),
-        "ci_95_high": round(float(np.percentile(arr, 97.5)), 4),
-        "one_sided_p_approx": round(min(1.0, max(1e-4, p_non)), 4),
-        "n_unique_blocks": n_b,
-    }
+    """Paired multiplicity-preserving cluster bootstrap delta using identical replicates."""
+    return paired_cluster_bootstrap_delta(
+        y_true=y_true,
+        prob_a=prob_a,
+        prob_b=prob_b,
+        blocks_a=blocks_a,
+        blocks_b=blocks_b,
+        n_resamples=n_resamples,
+        seed=seed,
+        cluster_level=cluster_level,
+    )
 
 
 def validate_registry_integrity(
@@ -185,10 +164,9 @@ def validate_registry_integrity(
     cards_dir: str = "models/model_cards",
 ) -> Dict[str, Any]:
     """
-    WP-24 strict artifact integrity validator:
-      - Verifies every model checkpoint exists and live SHA-256 matches registry & model card.
-      - Fails immediately if ANY two distinct model_ids resolve to the same checkpoint SHA-256 or path.
-      - Verifies split_manifest_sha256, dataset_manifest_sha256, and training_commit_sha are populated.
+    Validates model registry checkpoint existence, SHA-256 uniqueness, metadata completeness,
+    and model card consistency. Supports explicit historical metrics-only entries marked
+    `checkpoint_available=False` (WP-33).
     """
     with open(registry_path, "r", encoding="utf-8") as f:
         reg = json.load(f)
@@ -197,8 +175,13 @@ def validate_registry_integrity(
     seen_shas: Dict[str, str] = {}
     seen_paths: Dict[str, str] = {}
     errors: List[str] = []
+    historical_only: List[str] = []
 
     for mid, entry in models.items():
+        if entry.get("checkpoint_available") is False or entry.get("lineage_status") == "metrics_only_historical_result":
+            historical_only.append(mid)
+            continue
+
         cpath = entry.get("checkpoint_path")
         csha = entry.get("checkpoint_sha256")
         if not cpath or not os.path.exists(cpath):
@@ -229,11 +212,25 @@ def validate_registry_integrity(
                 errors.append(f"{mid}: model card checkpoint_sha256 mismatch")
 
     if errors:
-        raise AssertionError("WP-24 Registry Integrity Failed:\n  - " + "\n  - ".join(errors))
+        raise AssertionError("Registry Integrity Failed:\n  - " + "\n  - ".join(errors))
 
     return {
         "valid": True,
         "model_count": len(models),
         "unique_checkpoint_shas": len(seen_shas),
+        "historical_metrics_only_count": len(historical_only),
         "zero_collisions": True,
     }
+
+
+__all__ = [
+    "ManifestExistsError",
+    "SERIALIZATION_VERSION",
+    "holm_bonferroni_adjust",
+    "paired_protein_block_delta",
+    "protein_block_bootstrap_ci",
+    "sha256_file",
+    "validate_registry_integrity",
+    "write_immutable_benchmark_manifest",
+    "write_per_example_predictions",
+]

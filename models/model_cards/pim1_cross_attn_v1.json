@@ -16,7 +16,11 @@
   "metrics": {
     "family_disjoint_auroc": 0.818
   },
-  "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+  "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
   "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194",
-  "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281"
+  "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+  "training_run_id": "hist_pim1_cross_attn_v1_b81a188701fa",
+  "training_script": "training/ppi/train_pim1.py",
+  "config_sha256": "c14e4257db068843c82250c83fb019bd52a240fd41df8c25b2f126eb91d4902a",
+  "provenance_classification": "reproducible_with_limitations"
 }

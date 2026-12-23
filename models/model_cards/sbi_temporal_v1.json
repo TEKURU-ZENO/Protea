@@ -18,5 +18,9 @@
   },
   "split_manifest_sha256": "26b53d559dc3dbe8a6b270cc940719fe9c071c11aba1830d2b067cb07638a5bd",
   "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a",
-  "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87"
+  "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+  "training_run_id": "hist_sbi_temporal_v1_c053163d9146",
+  "training_script": "training/context/train_phases_5_6_7.py",
+  "config_sha256": "8a3e9d32b559bb9af26265e0dc9d670b748f3ddd9ef2048592d3cb4e13673653",
+  "provenance_classification": "reproducible_with_limitations"
 }

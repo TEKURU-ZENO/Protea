@@ -72,8 +72,12 @@ class ProvenanceTracker:
                     try:
                         env = ProvenanceEnvelope(**json.loads(line))
                         records[env.trace_id] = env
-                    except Exception:
-                        continue
+                    except (ValueError, json.JSONDecodeError) as exc:
+                        import logging
+
+                        logging.getLogger(__name__).debug(
+                            f"Skipping malformed provenance ledger line: {exc}"
+                        )
         return records
 
     def replay_chain(self, trace_id: str) -> List[Dict[str, Any]]:

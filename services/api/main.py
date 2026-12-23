@@ -233,5 +233,9 @@ async def get_readiness():
 
 @app.get("/metrics", tags=["Observability"])
 def get_metrics():
-    """Exposes Prometheus scraper metrics."""
+    """Exposes Prometheus scraper metrics including live BIEL queue & DLQ depth."""
+    from services.api.biological_execution.jobs import job_manager
+    from services.api.biological_execution.metrics import refresh_biel_gauges
+
+    refresh_biel_gauges(job_manager)
     return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)

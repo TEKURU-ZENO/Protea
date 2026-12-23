@@ -173,8 +173,12 @@ class GraphService:
                         "dataset": "STRING v12 Human Core PPI Graph",
                         "status": "active_local_graph",
                     }
-                except Exception:
-                    pass
+                except Exception as exc:
+                    import logging
+
+                    logging.getLogger(__name__).debug(
+                        f"Fallback local graph inspection skipped: {exc}"
+                    )
             return {"proteins": 0, "interactions": 0, "status": "neo4j_offline"}
 
         try:

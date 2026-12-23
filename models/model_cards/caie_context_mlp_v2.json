@@ -19,5 +19,9 @@
   },
   "split_manifest_sha256": "26b53d559dc3dbe8a6b270cc940719fe9c071c11aba1830d2b067cb07638a5bd",
   "training_commit_sha": "4872d18bc59ab4cd17204cc47fb26065efd33f8a",
-  "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87"
+  "dataset_manifest_sha256": "cbea5a941e601d207750bce60c353757f3ee56f9d3ad4082d5f7650d0bf36e87",
+  "training_run_id": "hist_caie_context_mlp_v2_1cfb65bdfe1f",
+  "training_script": "training/context/train_phases_5_6_7.py",
+  "config_sha256": "e150f225c08fa90a5a7bc8ef5c3d735a840a1cac4a6c42206a784ea1380d4d45",
+  "provenance_classification": "reproducible_with_limitations"
 }

@@ -221,3 +221,11 @@ def test_phase10_workflows_a_to_f_and_phase11_unified_bifm(tmp_path):
 
     wp06_rep = "benchmarks/reports/wp06_biel_governance_release_audit.json"
     assert os.path.exists(wp06_rep)
+
+    from benchmarks.core.manifest_registry import verify_all_manifests
+    from benchmarks.core.provenance_validator import validate_model_and_benchmark_lineage
+
+    manifests = verify_all_manifests()
+    assert len(manifests) >= 13 and all(m["valid"] is True for m in manifests)
+    lineage_res = validate_model_and_benchmark_lineage(require_no_unverified_models=True)
+    assert lineage_res["valid"] is True

@@ -98,8 +98,15 @@ def predict_batch(payload: BatchPredictionPayload):
                         "model": res.get("model", payload.model_name),
                     }
                 )
-            except Exception:
-                continue
+            except Exception as exc:
+                results.append(
+                    {
+                        "source": src,
+                        "target": tgt,
+                        "error": str(exc),
+                        "model": payload.model_name,
+                    }
+                )
     return {"status": "success", "results": results}
 
 

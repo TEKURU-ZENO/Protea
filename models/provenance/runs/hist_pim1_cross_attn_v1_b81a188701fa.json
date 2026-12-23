@@ -1,0 +1,88 @@
+{
+  "schema_version": "protea.training_run.v1",
+  "run_id": "hist_pim1_cross_attn_v1_b81a188701fa",
+  "model_id": "pim1_cross_attn_v1",
+  "model_version": "1.0.0",
+  "architecture": "CrossAttentionPairNet (ESM-2 multi-head cross-attention + MLP)",
+  "classification": "reproducible_with_limitations",
+  "recorded_at_utc": "2026-12-23T04:40:09.472676+00:00",
+  "training_commit_sha": "fa393fa45d87f6b3b32753f73d4c1f8f4b6c4194",
+  "working_tree_dirty": false,
+  "training_script": "training/ppi/train_pim1.py",
+  "command_line": "python training/ppi/train_pim1.py [reconstructed historical pre-WP33 run]",
+  "seed": 42,
+  "duration_seconds": 0.0,
+  "hyperparameters": {
+    "reconstructed_from_checkpoint": true,
+    "temperature": 1.3050677433441806
+  },
+  "config_sha256": "c14e4257db068843c82250c83fb019bd52a240fd41df8c25b2f126eb91d4902a",
+  "checkpoint": {
+    "path": "models/checkpoints/pim1_cross_attn_v1.pt",
+    "sha256": "b81a188701fa9690e05db543f57a2262ab9a4bf3a2de43a8bbb183079e2e860c",
+    "exists": true
+  },
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "exists": true
+    }
+  ],
+  "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+      "exists": true
+    }
+  ],
+  "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+  "software_versions": {
+    "python": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.8.0",
+    "torch": "2.14.1+cu130",
+    "torch_geometric": "2.7.0",
+    "xgboost": "3.2.0"
+  },
+  "hardware_metadata": {
+    "machine": "AMD64",
+    "processor": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "device_count": 1
+  },
+  "metrics": {
+    "family_disjoint_auroc": 0.818,
+    "metrics": {
+      "auroc": 0.8,
+      "auprc": 0.7888,
+      "mcc": 0.4513,
+      "f1": 0.7477,
+      "precision_at_10pct": 0.8779,
+      "recall_at_10pct": 0.1756,
+      "brier_score": 0.1953,
+      "log_loss": 0.5765,
+      "ece": 0.0941,
+      "calibration_slope": 2.0928,
+      "calibration_intercept": -0.219,
+      "temperature": 1.3051,
+      "ci_95": {
+        "auroc": {
+          "low": 0.7882,
+          "high": 0.8109
+        },
+        "auprc": {
+          "low": 0.7748,
+          "high": 0.8026
+        }
+      }
+    }
+  },
+  "notes": "Historical pre-WP33 checkpoint; provenance reconstructed retrospectively from tracked training script, embedded checkpoint metadata, and historical git commit history rather than recorded live at training time.",
+  "run_record_sha256": "e17b9785da210e594869cb9f2cab17fb0495ad75bb27fc5c5cea4d2fafb0d56e"
+}

@@ -12,6 +12,16 @@ from sqlalchemy import create_engine, text
 from packages.biological_contracts import JobStatus, ScientificArtifact, ScientificJob
 from packages.biological_contracts.contracts import utc_now_iso
 from services.api.biological_execution.artifacts import artifact_store
+from services.api.biological_execution.metrics import (
+    BIEL_HEARTBEATS,
+    BIEL_JOB_EXECUTION_SECONDS,
+    BIEL_JOB_RETRIES,
+    BIEL_JOB_WAIT_SECONDS,
+    BIEL_JOBS_COMPLETED,
+    BIEL_JOBS_FAILED,
+    BIEL_JOBS_SUBMITTED,
+    BIEL_LEASE_EXPIRATIONS,
+)
 from services.api.core.logging import logger
 
 
@@ -197,16 +207,20 @@ class JobManager:
                 conn.close()
 
     def _save_job(
-        self, job: ScientificJob, idempotency_key: Optional[str] = None
+        self,
+        job: ScientificJob,
+        idempotency_key: Optional[str] = None,
+        max_retries: Optional[int] = None,
     ) -> None:
+        resolved_max_retries = 2 if max_retries is None else max(0, int(max_retries))
         if self._pg_engine is not None:
             with self._pg_engine.begin() as conn:
                 conn.execute(
                     text("""
                         INSERT INTO biel_jobs (
                             job_id, workflow_name, status, progress, created_at, updated_at,
-                            payload_json, artifact_id, error, idempotency_key, owner_id, tenant_id, worker_id
-                        ) VALUES (:job_id, :wf, :st, :prog, :ca, :ua, :pj, :aid, :err, :ikey, :oid, :tid, :wid)
+                            payload_json, artifact_id, error, idempotency_key, max_retries, owner_id, tenant_id, worker_id
+                        ) VALUES (:job_id, :wf, :st, :prog, :ca, :ua, :pj, :aid, :err, :ikey, :mr, :oid, :tid, :wid)
                         ON CONFLICT(job_id) DO UPDATE SET
                             status = EXCLUDED.status,
                             progress = EXCLUDED.progress,
@@ -226,6 +240,7 @@ class JobManager:
                         "aid": job.artifact_id,
                         "err": job.error,
                         "ikey": idempotency_key,
+                        "mr": resolved_max_retries,
                         "oid": job.owner_id,
                         "tid": job.tenant_id,
                         "wid": job.worker_id,
@@ -240,8 +255,8 @@ class JobManager:
                     """
                     INSERT INTO biel_jobs (
                         job_id, workflow_name, status, progress, created_at, updated_at,
-                        payload_json, artifact_id, error, idempotency_key, owner_id, tenant_id, worker_id
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        payload_json, artifact_id, error, idempotency_key, max_retries, owner_id, tenant_id, worker_id
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(job_id) DO UPDATE SET
                         status = excluded.status,
                         progress = excluded.progress,
@@ -261,6 +276,7 @@ class JobManager:
                         job.artifact_id,
                         job.error,
                         idempotency_key,
+                        resolved_max_retries,
                         job.owner_id,
                         job.tenant_id,
                         job.worker_id,
@@ -269,6 +285,41 @@ class JobManager:
                 conn.commit()
             finally:
                 conn.close()
+
+    @staticmethod
+    def _observe_queue_wait(job: ScientificJob) -> None:
+        try:
+            import datetime as _dt
+
+            c_at = _dt.datetime.fromisoformat(job.created_at.replace("Z", "+00:00"))
+            delta = max(
+                0.0, (_dt.datetime.now(_dt.timezone.utc) - c_at).total_seconds()
+            )
+            BIEL_JOB_WAIT_SECONDS.labels(workflow_name=job.workflow_name).observe(delta)
+        except Exception as exc:
+            logger.debug(f"BIEL queue wait histogram skipped: {exc}")
+
+    @staticmethod
+    def _record_heartbeat_result(ok: bool) -> bool:
+        if ok:
+            BIEL_HEARTBEATS.inc()
+        return ok
+
+    @staticmethod
+    def _observe_completion(job: ScientificJob) -> None:
+        BIEL_JOBS_COMPLETED.labels(workflow_name=job.workflow_name).inc()
+        try:
+            import datetime as _dt
+
+            c_at = _dt.datetime.fromisoformat(job.created_at.replace("Z", "+00:00"))
+            delta = max(
+                0.0, (_dt.datetime.now(_dt.timezone.utc) - c_at).total_seconds()
+            )
+            BIEL_JOB_EXECUTION_SECONDS.labels(workflow_name=job.workflow_name).observe(
+                delta
+            )
+        except Exception as exc:
+            logger.debug(f"BIEL queue wait histogram skipped: {exc}")
 
     @staticmethod
     def _row_to_job(row: tuple) -> ScientificJob:
@@ -451,7 +502,8 @@ class JobManager:
         )
         cancel_ev = threading.Event()
         self._cancel_events[job.job_id] = cancel_ev
-        self._save_job(job, idempotency_key=idempotency_key)
+        self._save_job(job, idempotency_key=idempotency_key, max_retries=max_retries)
+        BIEL_JOBS_SUBMITTED.labels(workflow_name=workflow_name).inc()
         if self._redis_sync is not None:
             self._redis_sync.rpush(
                 "protea:biel:queue",
@@ -659,7 +711,10 @@ class JobManager:
                     ),
                     {"jid": candidate_id},
                 ).fetchone()
-                return self._row_to_job(row_out) if row_out else None
+                claimed_job = self._row_to_job(row_out) if row_out else None
+                if claimed_job:
+                    self._observe_queue_wait(claimed_job)
+                return claimed_job
 
         with self._lock:
             conn = self._connect()
@@ -712,7 +767,10 @@ class JobManager:
                     (candidate_id,),
                 ).fetchone()
                 conn.commit()
-                return self._row_to_job(row_out) if row_out else None
+                claimed_job = self._row_to_job(row_out) if row_out else None
+                if claimed_job:
+                    self._observe_queue_wait(claimed_job)
+                return claimed_job
             finally:
                 conn.close()
 
@@ -737,8 +795,8 @@ class JobManager:
                     f"protea:biel:heartbeat:{job_id}",
                     mapping={"worker_id": worker_id, "lease_expires_at": lease_iso},
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning(f"Redis heartbeat skipped for job {job_id}: {exc}")
         if self._pg_engine is not None:
             with self._pg_engine.begin() as conn:
                 if progress is not None:
@@ -770,7 +828,7 @@ class JobManager:
                             "st": JobStatus.RUNNING.value,
                         },
                     )
-                return res.rowcount == 1
+                return self._record_heartbeat_result(res.rowcount == 1)
         with self._lock:
             conn = self._connect()
             try:
@@ -801,7 +859,7 @@ class JobManager:
                         ),
                     )
                 conn.commit()
-                return cur.rowcount == 1
+                return self._record_heartbeat_result(cur.rowcount == 1)
             finally:
                 conn.close()
 
@@ -841,6 +899,7 @@ class JobManager:
                         "wid": worker_id,
                     },
                 )
+            self._observe_completion(job)
             return saved_art
         with self._lock:
             conn = self._connect()
@@ -860,6 +919,7 @@ class JobManager:
                 conn.commit()
             finally:
                 conn.close()
+        self._observe_completion(job)
         return saved_art
 
     def fail_job(
@@ -868,6 +928,9 @@ class JobManager:
         """Requeues failed job if retries remain, else moves to terminal FAILED + DLQ."""
         now_iso = utc_now_iso()
         if self._pg_engine is not None:
+            requeued = False
+            dlq_job: Optional[ScientificJob] = None
+            dlq_attempts = 0
             with self._pg_engine.begin() as conn:
                 row = conn.execute(
                     text(
@@ -881,12 +944,13 @@ class JobManager:
                 wf, attempts, max_retries, pj, oid, tid = (
                     row[0],
                     int(row[1] or 0),
-                    int(row[2] or 2),
+                    int(row[2] if row[2] is not None else 2),
                     row[3],
                     row[4],
                     row[5],
                 )
                 if attempts <= max_retries:
+                    requeued = True
                     conn.execute(
                         text(
                             "UPDATE biel_jobs SET status = :q, worker_id = NULL, lease_expires_at = NULL, "
@@ -899,7 +963,6 @@ class JobManager:
                             "jid": job_id,
                         },
                     )
-                    self._push_redis_job(job_id, wf)
                 else:
                     conn.execute(
                         text(
@@ -913,19 +976,22 @@ class JobManager:
                             "jid": job_id,
                         },
                     )
-                    self._record_dead_letter(
-                        ScientificJob(
-                            job_id=job_id,
-                            workflow_name=wf,
-                            status=JobStatus.FAILED,
-                            payload=json.loads(pj),
-                            error=error_msg,
-                            owner_id=oid,
-                            tenant_id=tid,
-                        ),
-                        attempts,
-                        error_msg,
+                    dlq_attempts = attempts
+                    dlq_job = ScientificJob(
+                        job_id=job_id,
+                        workflow_name=wf,
+                        status=JobStatus.FAILED,
+                        payload=json.loads(pj),
+                        error=error_msg,
+                        owner_id=oid,
+                        tenant_id=tid,
                     )
+            if requeued:
+                self._push_redis_job(job_id, wf)
+                BIEL_JOB_RETRIES.labels(workflow_name=wf).inc()
+            elif dlq_job is not None:
+                BIEL_JOBS_FAILED.labels(workflow_name=wf).inc()
+                self._record_dead_letter(dlq_job, dlq_attempts, error_msg)
             return self.get_job(job_id)
 
         with self._lock:
@@ -961,7 +1027,9 @@ class JobManager:
                 conn.close()
         if requeued:
             self._push_redis_job(job_id, wf)
+            BIEL_JOB_RETRIES.labels(workflow_name=wf).inc()
         else:
+            BIEL_JOBS_FAILED.labels(workflow_name=wf).inc()
             self._record_dead_letter(
                 ScientificJob(
                     job_id=job_id,
@@ -1019,6 +1087,8 @@ class JobManager:
                                 "jid": jid,
                             },
                         )
+            if reclaimed:
+                BIEL_LEASE_EXPIRATIONS.inc(len(reclaimed))
             return reclaimed
         with self._lock:
             conn = self._connect()
@@ -1061,6 +1131,8 @@ class JobManager:
                 conn.close()
         for jid, wf in to_push:
             self._push_redis_job(jid, wf)
+        if reclaimed:
+            BIEL_LEASE_EXPIRATIONS.inc(len(reclaimed))
         return reclaimed
 
     def get_job(self, job_id: str) -> Optional[ScientificJob]:

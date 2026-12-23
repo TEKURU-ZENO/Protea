@@ -1,0 +1,122 @@
+{
+  "schema_version": "protea.training_run.v1",
+  "run_id": "hist_unified_bifm_v3_651ab0af5213",
+  "model_id": "unified_bifm_v3",
+  "model_version": "3.0.0",
+  "architecture": "UnifiedBIFMv3Net_LeakageFree (Cross-Attention + 80-d Pfam/InterPro/SLiM/PTM InfoNCE)",
+  "classification": "reproducible_with_limitations",
+  "recorded_at_utc": "2026-12-23T04:40:09.203890+00:00",
+  "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
+  "working_tree_dirty": false,
+  "training_script": "training/bifm/train_unified_bifm.py",
+  "command_line": "python training/bifm/train_unified_bifm.py [reconstructed historical pre-WP33 run]",
+  "seed": 42,
+  "duration_seconds": 0.0,
+  "hyperparameters": {
+    "reconstructed_from_checkpoint": true,
+    "architecture": "UnifiedBIFMv3Net_LeakageFree",
+    "seq_dim": 664,
+    "dom_dim": 80,
+    "ctx_dim": 64,
+    "temperature": 4.869349080746176,
+    "final_train_loss": 0.6785,
+    "cross_modal_retrieval_seq_to_ctx": {
+      "recall_at_1": 0.0197,
+      "recall_at_5": 0.0702,
+      "recall_at_10": 0.1264
+    },
+    "cross_modal_retrieval_seq_to_dom": {
+      "recall_at_1": 0.0253,
+      "recall_at_5": 0.0927,
+      "recall_at_10": 0.132
+    }
+  },
+  "config_sha256": "f485f48fbd59e4e1fde5b6929630b47cfce0052ddaa9ad6608779c84b5696048",
+  "checkpoint": {
+    "path": "models/checkpoints/unified_bifm_v3.pt",
+    "sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
+    "exists": true
+  },
+  "datasets": [
+    {
+      "path": "datasets/manifests/string_v12_human_2000_manifest.json",
+      "sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+      "exists": true
+    }
+  ],
+  "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
+  "splits": [
+    {
+      "path": "datasets/manifests/frozen_wp14_human_family_disjoint.json",
+      "sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+      "exists": true
+    }
+  ],
+  "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
+  "software_versions": {
+    "python": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.8.0",
+    "torch": "2.14.1+cu130",
+    "torch_geometric": "2.7.0",
+    "xgboost": "3.2.0"
+  },
+  "hardware_metadata": {
+    "machine": "AMD64",
+    "processor": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD",
+    "cpu_count": 16,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "device_count": 1
+  },
+  "metrics": {
+    "multimodal_auroc": 0.7857,
+    "missing_interactome_dropout_auroc": 0.7819,
+    "seq_to_uniprot_domain_ptm_recall_at_10": 0.132,
+    "mouse_sequence_only_zero_shot_auroc": 0.7844,
+    "leakage_invariance_max_abs_diff": 7.15e-7,
+    "metrics_full": {
+      "auroc": 0.7857,
+      "auprc": 0.8052,
+      "mcc": 0.4527,
+      "f1": 0.6527,
+      "precision_at_10pct": 0.9399,
+      "recall_at_10pct": 0.1878,
+      "brier_score": 0.1991,
+      "log_loss": 0.588,
+      "ece": 0.1148,
+      "calibration_slope": 1.0473,
+      "calibration_intercept": 0.6628
+    },
+    "metrics_missing_interactome": {
+      "auroc": 0.7819,
+      "auprc": 0.8033,
+      "mcc": 0.4431,
+      "f1": 0.6407,
+      "precision_at_10pct": 0.9443,
+      "recall_at_10pct": 0.1887,
+      "brier_score": 0.2011,
+      "log_loss": 0.5929,
+      "ece": 0.1178,
+      "calibration_slope": 1.0353,
+      "calibration_intercept": 0.6712
+    },
+    "metrics_sequence_only": {
+      "auroc": 0.7243,
+      "auprc": 0.7487,
+      "mcc": 0.3663,
+      "f1": 0.5775,
+      "precision_at_10pct": 0.9065,
+      "recall_at_10pct": 0.1811,
+      "brier_score": 0.2262,
+      "log_loss": 0.6525,
+      "ece": 0.1306,
+      "calibration_slope": 0.8464,
+      "calibration_intercept": 0.5723
+    }
+  },
+  "notes": "Historical pre-WP33 checkpoint; provenance reconstructed retrospectively from tracked training script, embedded checkpoint metadata, and historical git commit history rather than recorded live at training time.",
+  "run_record_sha256": "0902bd3a75dd2c0ae0934bfdac9b47fd6d102004c22fa10247be5c8ba6a2146c"
+}

@@ -5,9 +5,9 @@
   "architecture": "UnifiedBIFMv3Net_LeakageFree",
   "checkpoint_path": "models/checkpoints/unified_bifm_v3.pt",
   "checkpoint_sha256": "651ab0af52138285be5b9d858067a83f0118b828b8277ea00b69494d0e2252e3",
-  "split_manifest_sha256": "10110a45530c6951ddf165009d42156d304d09772cda529317974ae1b6e622dc",
+  "split_manifest_sha256": "8082dc1f6fe7fb415e045688b22e1056a41434885ae28c799d51da637748f639",
   "training_commit_sha": "3413eee562dfae7ba22ddc393dc019629cd67bee",
-  "dataset_manifest_sha256": "278178b5abc69dc621cb083a16e0df9bc796d7679001c32740332f0649bec281",
+  "dataset_manifest_sha256": "76766258bd4eeedd8477dc994672a39487a8a3f01dde62a67b1e36b4c59e0424",
   "training_dataset": "STRING v12.0 + UniProtKB + HPA (Frozen WP-14 Family-Disjoint)",
   "maturity_level": "L2",
   "status": "PROVISIONAL_L2",
@@ -23,5 +23,9 @@
     "seq_to_uniprot_domain_ptm_recall_at_10": 0.132,
     "mouse_sequence_only_zero_shot_auroc": 0.7844,
     "leakage_invariance_max_abs_diff": 7.15e-7
-  }
+  },
+  "training_run_id": "hist_unified_bifm_v3_651ab0af5213",
+  "training_script": "training/bifm/train_unified_bifm.py",
+  "config_sha256": "f485f48fbd59e4e1fde5b6929630b47cfce0052ddaa9ad6608779c84b5696048",
+  "provenance_classification": "reproducible_with_limitations"
 }
